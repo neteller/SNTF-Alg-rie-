@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "dataVersion": "1.0.0",
   "minAppVersionCode": 1,
-  "publishedAt": "2026-12-19T15:18:34Z",
-  "baseUrl": "https://raw.githubusercontent.com/<OWNER>/<REPO>/main/ota",
+  "publishedAt": "2026-12-19T15:22:31Z",
+  "baseUrl": "https://raw.githubusercontent.com/neteller/SNTF-Alg-rie-/main/ota",
   "releaseNotesFr": "Programme officiel SNTF du 19 septembre 2026 (Banlieue d'Alger & Grandes lignes)",
   "releaseNotesAr": "البرنامج الرسمي SNTF ابتداءً من 19 سبتمبر 2026 (ضاحية الجزائر والخطوط الكبرى)",
   "files": [
