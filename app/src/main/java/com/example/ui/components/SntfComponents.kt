@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwapVert
@@ -106,10 +105,16 @@ fun ruleAccentDot(rule: OperatingRule): Color = when (rule) {
 fun RuleBadge(
     rule: OperatingRule,
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
+    customLabel: String? = null,
+    monochromeBlue: Boolean = false
 ) {
-    val (container, content) = ruleColors(rule)
-    val dotColor = ruleAccentDot(rule)
+    val (container, content) = if (monochromeBlue) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) to MaterialTheme.colorScheme.primary
+    } else {
+        ruleColors(rule)
+    }
+    val dotColor = if (monochromeBlue) MaterialTheme.colorScheme.primary else ruleAccentDot(rule)
     Surface(
         modifier = modifier,
         shape = CircleShape,
@@ -131,7 +136,11 @@ fun RuleBadge(
             )
             val strings = LocalAppStrings.current
             Text(
-                text = if (compact) rule.code else rule.displayLabel(strings.isArabic),
+                text = when {
+                    customLabel != null -> customLabel
+                    compact -> rule.code
+                    else -> rule.displayLabel(strings.isArabic)
+                },
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = content,
                 maxLines = 1
@@ -144,17 +153,18 @@ fun RuleBadge(
 fun TrainNumberChip(
     number: String,
     isKabylie: Boolean = false,
+    monochromeBlue: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val bg = if (isKabylie) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.primaryContainer
+    val bg = when {
+        monochromeBlue -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        isKabylie -> MaterialTheme.colorScheme.secondaryContainer
+        else -> MaterialTheme.colorScheme.primaryContainer
     }
-    val fg = if (isKabylie) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onPrimaryContainer
+    val fg = when {
+        monochromeBlue -> MaterialTheme.colorScheme.primary
+        isKabylie -> MaterialTheme.colorScheme.onSecondaryContainer
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
     Surface(
         modifier = modifier,
@@ -176,38 +186,6 @@ fun TrainNumberChip(
                 text = number,
                 style = TrainBadgeCodeStyle,
                 color = fg
-            )
-        }
-    }
-}
-
-@Composable
-fun NoFridayHolidayNote(
-    isArabic: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val (container, content) = ruleColors(OperatingRule.EXCEPT_FRIDAY)
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = container.copy(alpha = 0.72f)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Info,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.size(14.dp)
-            )
-            val strings = LocalAppStrings.current
-            Text(
-                text = strings.nbNoFridayHolidays,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                color = content
             )
         }
     }
@@ -417,16 +395,17 @@ fun JourneyCard(
 ) {
     val isPast = journey.departureMinutes < currentMinutes && isNextDeparture.not()
     val containerColor = if (isNextDeparture) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {
         MaterialTheme.colorScheme.surface
     }
     val borderStroke = if (isNextDeparture) {
-        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
     } else {
         BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     }
     val minutesUntil = journey.departureMinutes - currentMinutes
+    val customRule = if (isArabic) journey.customDaysLabelAr else journey.customDaysLabelFr
 
     Card(
         onClick = onClick,
@@ -435,7 +414,7 @@ fun JourneyCard(
             .testTag("journey_card_${journey.key}"),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isNextDeparture) 2.dp else 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isNextDeparture) 1.dp else 0.dp),
         border = borderStroke
     ) {
         Column(
@@ -457,29 +436,37 @@ fun JourneyCard(
                     when (journey) {
                         is JourneyOption.Direct -> {
                             val isKabylie = journey.train.lineId.contains("oued_aissi")
-                            TrainNumberChip(number = journey.train.number, isKabylie = isKabylie)
+                            TrainNumberChip(
+                                number = SntfScheduleData.localizeLabel(journey.train.number, isArabic),
+                                isKabylie = isKabylie,
+                                monochromeBlue = isNextDeparture
+                            )
                             Text(
                                 text = strings.destArrow(SntfScheduleData.localizeLabel(journey.train.destinationLabel, isArabic)),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (isNextDeparture) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
                         is JourneyOption.WithTransfer -> {
                             TrainNumberChip(
-                                number = journey.firstLeg.train.number,
-                                isKabylie = journey.firstLeg.train.lineId.contains("oued_aissi")
+                                number = SntfScheduleData.localizeLabel(journey.firstLeg.train.number, isArabic),
+                                isKabylie = journey.firstLeg.train.lineId.contains("oued_aissi"),
+                                monochromeBlue = isNextDeparture
                             )
                             Icon(
                                 imageVector = Icons.Rounded.SwapHoriz,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (isNextDeparture) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
                             TrainNumberChip(
-                                number = journey.secondLeg.train.number,
-                                isKabylie = journey.secondLeg.train.lineId.contains("oued_aissi")
+                                number = SntfScheduleData.localizeLabel(journey.secondLeg.train.number, isArabic),
+                                isKabylie = journey.secondLeg.train.lineId.contains("oued_aissi"),
+                                monochromeBlue = isNextDeparture
                             )
                         }
                     }
@@ -488,7 +475,7 @@ fun JourneyCard(
                 if (isNextDeparture && minutesUntil >= 0) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = MaterialTheme.colorScheme.primary
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -498,18 +485,22 @@ fun JourneyCard(
                             Icon(
                                 imageVector = Icons.Rounded.Schedule,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondary,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 text = formatCountdownLocalized(minutesUntil, isArabic),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSecondary
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
                 } else {
-                    RuleBadge(rule = journey.primaryRule, compact = false)
+                    RuleBadge(
+                        rule = journey.primaryRule,
+                        compact = false,
+                        customLabel = customRule
+                    )
                 }
             }
 
@@ -536,7 +527,8 @@ fun JourneyCard(
                     Text(
                         text = formatDurationLocalized(journey.totalDurationMinutes, isArabic),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isNextDeparture) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                        else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(
@@ -553,27 +545,41 @@ fun JourneyCard(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(2.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant)
+                                .background(
+                                    if (isNextDeparture) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                    else MaterialTheme.colorScheme.outlineVariant
+                                )
                         )
                         if (journey is JourneyOption.WithTransfer) {
                             Box(
                                 modifier = Modifier
                                     .size(9.dp)
-                                    .border(2.dp, MaterialTheme.colorScheme.tertiary, CircleShape)
+                                    .border(
+                                        2.dp,
+                                        if (isNextDeparture) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.tertiary,
+                                        CircleShape
+                                    )
                                     .background(MaterialTheme.colorScheme.surface, CircleShape)
                             )
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(2.dp)
-                                    .background(MaterialTheme.colorScheme.outlineVariant)
+                                    .background(
+                                        if (isNextDeparture) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                        else MaterialTheme.colorScheme.outlineVariant
+                                    )
                             )
                         }
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.secondary)
+                                .background(
+                                    if (isNextDeparture) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.secondary
+                                )
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -590,10 +596,10 @@ fun JourneyCard(
                     Text(
                         text = stopSummary,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (journey is JourneyOption.WithTransfer) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        color = when {
+                            isNextDeparture -> MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                            journey is JourneyOption.WithTransfer -> MaterialTheme.colorScheme.tertiary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -603,7 +609,8 @@ fun JourneyCard(
                 Text(
                     text = formatMinutes(journey.arrivalMinutes),
                     style = TimeDisplayStyle,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = if (isNextDeparture) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -615,24 +622,21 @@ fun JourneyCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (isNextDeparture) {
-                        RuleBadge(rule = journey.primaryRule, compact = false)
+                        RuleBadge(
+                            rule = journey.primaryRule,
+                            compact = false,
+                            customLabel = customRule,
+                            monochromeBlue = true
+                        )
                     } else {
                         Spacer(modifier = Modifier.width(1.dp))
                     }
                     Text(
                         text = strings.viewStops,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-            }
-
-            if (journey.excludesFridayAndHolidays) {
-                Spacer(modifier = Modifier.height(10.dp))
-                NoFridayHolidayNote(
-                    isArabic = isArabic,
-                    modifier = Modifier.testTag("nb_no_friday_${journey.key}")
-                )
             }
         }
     }
@@ -648,6 +652,7 @@ fun CompactTrainRowCard(
     rule: OperatingRule,
     isKabylie: Boolean,
     isArabic: Boolean,
+    customRuleLabel: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -676,7 +681,10 @@ fun CompactTrainRowCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    TrainNumberChip(number = number, isKabylie = isKabylie)
+                    TrainNumberChip(
+                        number = SntfScheduleData.localizeLabel(number, isArabic),
+                        isKabylie = isKabylie
+                    )
                     Column {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -713,14 +721,7 @@ fun CompactTrainRowCard(
                         )
                     }
                 }
-                RuleBadge(rule = rule, compact = false)
-            }
-
-            if (rule == OperatingRule.EXCEPT_FRIDAY) {
-                NoFridayHolidayNote(
-                    isArabic = isArabic,
-                    modifier = Modifier.testTag("nb_no_friday_train_$number")
-                )
+                RuleBadge(rule = rule, compact = false, customLabel = customRuleLabel)
             }
         }
     }

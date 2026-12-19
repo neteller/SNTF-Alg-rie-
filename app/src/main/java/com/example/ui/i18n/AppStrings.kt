@@ -47,7 +47,6 @@ data class AppStrings(
     val allTrainsDepartedHint: String,
     val directNoStop: String,
     val viewStops: String,
-    val nbNoFridayHolidays: String,
 
     // Favorites screen
     val favoritesSubtitle: String,
@@ -76,6 +75,8 @@ data class AppStrings(
     val groupWest: String,
     val groupZeralda: String,
     val groupAirport: String,
+    val groupLongDistanceEast: String,
+    val groupLongDistanceWest: String,
     val transferBadgeShort: String,
     val willSwapLabel: String,
 
@@ -187,7 +188,6 @@ val FrenchStrings = AppStrings(
     allTrainsDepartedHint = "Désactivez « À venir » pour consulter les horaires complets de la journée.",
     directNoStop = "Direct • sans arrêt",
     viewStops = "Voir les arrêts",
-    nbNoFridayHolidays = "NB : Ne circule pas les vendredis et les jours fériés",
 
     favoritesSubtitle = "Vos trajets enregistrés pour un accès instantané",
     favoritesEmptyTitle = "Aucun trajet favori",
@@ -196,23 +196,25 @@ val FrenchStrings = AppStrings(
     noMoreDeparturesToday = "Plus de départ aujourd'hui",
     schedulesCta = "Horaires",
 
-    heroBannerTitle = "Réseau Banlieue d'Alger",
-    heroBannerSubtitle = "Est • Kabylie • El Affroun • Zéralda • Aéroport",
+    heroBannerTitle = "Réseau SNTF Algérie",
+    heroBannerSubtitle = "Thénia • Tizi-Ouzou • Ouest • Aéroport • Grandes lignes",
     sectionLegend = "Légende officielle",
     legendDailyDesc = "Circule tous les jours de la semaine",
     legendNoFridayDesc = "Ne circule pas les vendredis et les jours fériés (Samedi au Jeudi)",
     legendFridayOnlyDesc = "Circule uniquement les vendredis",
-    infoOtherLines = "Toutes les lignes de la banlieue d'Alger sont incluses. Pour les grandes lignes et réservations, consultez le site officiel.",
+    infoOtherLines = "Banlieue d'Alger et grandes lignes (Oran, Annaba, Batna, Touggourt) incluses. Pour les réservations, consultez le site officiel.",
     servedStationsHint = "Gares desservies (appuyez pour rechercher)",
 
     pickerDepartureTitle = "Gare de départ",
     pickerArrivalTitle = "Gare d'arrivée",
     groupCentral = "Centre • Alger – El Harrach",
-    groupEast = "Banlieue Est • Oued Smar – Thénia",
-    groupKabylie = "Branche Kabylie • Thénia – Oued Aissi",
+    groupEast = "Thénia • Oued Smar – Thénia",
+    groupKabylie = "Tizi-Ouzou • Thénia – Oued Aissi",
     groupWest = "Banlieue Ouest • El Affroun",
     groupZeralda = "Ligne Zéralda",
     groupAirport = "Navette Aéroport",
+    groupLongDistanceEast = "Grandes lignes • Annaba, Batna, Touggourt",
+    groupLongDistanceWest = "Grandes lignes • Oran",
     transferBadgeShort = "Corresp.",
     willSwapLabel = "(inversera)",
 
@@ -262,7 +264,6 @@ val ArabicStrings = AppStrings(
     allTrainsDepartedHint = "أوقف تفعيل « القادمة » لعرض جميع مواقيت اليوم.",
     directNoStop = "مباشر • دون توقف",
     viewStops = "عرض التوقفات",
-    nbNoFridayHolidays = "ملاحظة: لا يسير أيام الجمعة والأعياد الرسمية",
 
     favoritesSubtitle = "رحلاتك المحفوظة للوصول السريع للمواقيت",
     favoritesEmptyTitle = "لا توجد رحلات مفضلة",
@@ -271,23 +272,25 @@ val ArabicStrings = AppStrings(
     noMoreDeparturesToday = "لا توجد انطلاقات أخرى اليوم",
     schedulesCta = "المواقيت",
 
-    heroBannerTitle = "شبكة ضاحية الجزائر",
-    heroBannerSubtitle = "الشرق • القبائل • العفرون • زرالدة • المطار",
+    heroBannerTitle = "شبكة SNTF الجزائر",
+    heroBannerSubtitle = "الثنية • تيزي وزو • الغرب • المطار • الخطوط الكبرى",
     sectionLegend = "الدليل الرسمي",
     legendDailyDesc = "يسير كل أيام الأسبوع",
     legendNoFridayDesc = "لا يسير أيام الجمعة والأعياد الرسمية (السبت إلى الخميس)",
     legendFridayOnlyDesc = "يسير أيام الجمعة فقط",
-    infoOtherLines = "جميع خطوط ضاحية الجزائر متوفرة. للخطوط الكبرى وحجز التذاكر، يرجى زيارة الموقع الرسمي.",
+    infoOtherLines = "ضاحية الجزائر والخطوط الكبرى (وهران، عنابة، باتنة، تقرت) متوفرة. لحجز التذاكر، يرجى زيارة الموقع الرسمي.",
     servedStationsHint = "المحطات المخدومة (اضغط للبحث)",
 
     pickerDepartureTitle = "محطة الانطلاق",
     pickerArrivalTitle = "محطة الوصول",
     groupCentral = "الوسط • الجزائر – الحراش",
-    groupEast = "الضاحية الشرقية • وادي السمار – الثنية",
-    groupKabylie = "فرع القبائل • الثنية – واد عيسى",
+    groupEast = "الثنية • وادي السمار – الثنية",
+    groupKabylie = "تيزي وزو • الثنية – واد عيسى",
     groupWest = "الضاحية الغربية • العفرون",
     groupZeralda = "خط زرالدة",
     groupAirport = "قطار المطار",
+    groupLongDistanceEast = "الخطوط الكبرى • عنابة، باتنة، تقرت",
+    groupLongDistanceWest = "الخطوط الكبرى • وهران",
     transferBadgeShort = "تحويل",
     willSwapLabel = "(سيعكس)",
 
@@ -364,7 +367,17 @@ private val noteArMap: Map<String, String> = mapOf(
     "Ligne transversale Thénia → El Affroun" to "خط عابر الثنية ← العفرون",
     "Ligne transversale El Affroun → Thénia" to "خط عابر العفرون ← الثنية",
     "Ligne transversale Zéralda → Thénia" to "خط عابر زرالدة ← الثنية",
-    "Ligne transversale Thénia → Zéralda" to "خط عابر الثنية ← زرالدة"
+    "Ligne transversale Thénia → Zéralda" to "خط عابر الثنية ← زرالدة",
+    "Train de nuit • Samedi, Lundi et Mercredi" to "قطار ليلي • السبت، الإثنين والأربعاء",
+    "Train de nuit • Dimanche, Mardi et Jeudi" to "قطار ليلي • الأحد، الثلاثاء والخميس",
+    "Train de nuit • Lundi, Mercredi et Vendredi" to "قطار ليلي • الإثنين، الأربعاء والجمعة",
+    "Grande ligne quotidienne Agha → Batna" to "خط كبير يومي آغا ← باتنة",
+    "Grande ligne quotidienne Batna → Agha" to "خط كبير يومي باتنة ← آغا",
+    "Train grandes lignes Agha → Oran" to "قطار الخطوط الكبرى آغا ← وهران",
+    "Train grandes lignes Oran → Agha" to "قطار الخطوط الكبرى وهران ← آغا",
+    "Autorail rapide Coradia • 4h38" to "قطار كوراديا السريع • 4 س 38 د",
+    "Autorail rapide Coradia • 4h49" to "قطار كوراديا السريع • 4 س 49 د",
+    "Autorail rapide Coradia • 4h53" to "قطار كوراديا السريع • 4 س 53 د"
 )
 
 fun localizeNote(noteFr: String, isArabic: Boolean): String =

@@ -155,6 +155,7 @@ fun LineDetailScreen(
                     rule = train.rule,
                     isKabylie = train.lineId.contains("oued_aissi"),
                     isArabic = isArabic,
+                    customRuleLabel = if (isArabic) train.operatingDaysLabelAr else train.operatingDaysLabelFr,
                     onClick = { onTrainClick(train) },
                     modifier = Modifier.animateItem()
                 )

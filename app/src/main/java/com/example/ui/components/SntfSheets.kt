@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.JourneyOption
-import com.example.data.model.OperatingRule
 import com.example.data.model.RouteBranch
 import com.example.data.model.Station
 import com.example.data.model.TrainService
@@ -104,6 +103,12 @@ fun StationPickerSheet(
     }
     val airportStations = remember(filtered) {
         filtered.filter { it.branch == RouteBranch.AIRPORT }
+    }
+    val longDistanceEastStations = remember(filtered) {
+        filtered.filter { it.branch == RouteBranch.GRANDES_LIGNES_EST }
+    }
+    val longDistanceWestStations = remember(filtered) {
+        filtered.filter { it.branch == RouteBranch.GRANDES_LIGNES_ORAN }
     }
 
     ModalBottomSheet(
@@ -192,7 +197,9 @@ fun StationPickerSheet(
                     strings.groupKabylie to kabylieStations,
                     strings.groupWest to westStations,
                     strings.groupZeralda to zeraldaStations,
-                    strings.groupAirport to airportStations
+                    strings.groupAirport to airportStations,
+                    strings.groupLongDistanceWest to longDistanceWestStations,
+                    strings.groupLongDistanceEast to longDistanceEastStations
                 ).filter { it.second.isNotEmpty() }
 
                 groups.forEachIndexed { gIdx, (label, list) ->
@@ -405,7 +412,10 @@ fun JourneyDetailSheet(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    RuleBadge(rule = journey.primaryRule)
+                    RuleBadge(
+                        rule = journey.primaryRule,
+                        customLabel = if (isArabic) journey.customDaysLabelAr else journey.customDaysLabelFr
+                    )
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = formatMinutes(journey.arrivalMinutes),
@@ -543,7 +553,7 @@ fun TrainDetailSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     TrainNumberChip(
-                        number = train.number,
+                        number = SntfScheduleData.localizeLabel(train.number, isArabic),
                         isKabylie = train.lineId.contains("oued_aissi")
                     )
                     Column {
@@ -555,7 +565,7 @@ fun TrainDetailSheet(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = train.rule.displayLabel(isArabic),
+                            text = train.displayRuleLabel(isArabic),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -567,14 +577,6 @@ fun TrainDetailSheet(
                         contentDescription = strings.actionClose
                     )
                 }
-            }
-
-            if (train.rule == OperatingRule.EXCEPT_FRIDAY) {
-                Spacer(modifier = Modifier.height(10.dp))
-                NoFridayHolidayNote(
-                    isArabic = isArabic,
-                    modifier = Modifier.testTag("sheet_nb_no_friday_${train.number}")
-                )
             }
 
             if (train.noteFr != null) {
@@ -636,7 +638,7 @@ private fun LegHeader(train: TrainService, isArabic: Boolean) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TrainNumberChip(
-                number = train.number,
+                number = SntfScheduleData.localizeLabel(train.number, isArabic),
                 isKabylie = train.lineId.contains("oued_aissi")
             )
             val strings = LocalAppStrings.current
@@ -648,13 +650,10 @@ private fun LegHeader(train: TrainService, isArabic: Boolean) {
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.weight(1f))
-            RuleBadge(rule = train.rule, compact = true)
-        }
-        if (train.rule == OperatingRule.EXCEPT_FRIDAY) {
-            Spacer(modifier = Modifier.height(6.dp))
-            NoFridayHolidayNote(
-                isArabic = isArabic,
-                modifier = Modifier.testTag("leg_nb_no_friday_${train.number}")
+            RuleBadge(
+                rule = train.rule,
+                compact = true,
+                customLabel = if (isArabic) train.operatingDaysLabelAr else train.operatingDaysLabelFr
             )
         }
         if (train.noteFr != null) {

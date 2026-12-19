@@ -12,8 +12,8 @@ import com.example.data.model.TrainStop
 import com.example.data.model.TransitLine
 
 /**
- * Official SNTF Banlieue Est d'Alger timetables.
- * Effective date: 19 septembre 2026 (sourced strictly from the attached official PDF schedules).
+ * Official SNTF Banlieue d'Alger & Grandes Lignes timetables.
+ * Suburban effective date: 19 septembre 2026.
  */
 object SntfScheduleData {
 
@@ -78,7 +78,7 @@ object SntfScheduleData {
 
         // Airport branch
         Station("aeroport", "Aéroport H. Boumediene", "مطار هواري بومدين", "ALG-A", RouteBranch.AIRPORT, 43)
-    )
+    ) + SntfLongDistanceData.longDistanceStations
 
     val stationById: Map<String, Station> = stations.associateBy { it.id }
 
@@ -96,6 +96,12 @@ object SntfScheduleData {
             put("Réghaia", "رغاية")
             put("El Affroun", "العفرون")
             put("Zéralda", "زرالدة")
+            put("Touggourt", "تقرت")
+            put("Batna", "باتنة")
+            put("Oran", "وهران")
+            put("Annaba", "عنابة")
+            put("Coradia", "كوراديا")
+            put("Nuit", "ليلي")
         }
     }
 
@@ -103,13 +109,13 @@ object SntfScheduleData {
         if (isArabic) labelArMap[labelFr] ?: labelFr else labelFr
 
     val lines: List<TransitLine> = listOf(
-        // East & Kabylie
+        // Thénia & Tizi-Ouzou
         TransitLine(
             id = "alger_thenia",
             titleFr = "Alger → Thénia",
             titleAr = "الجزائر ← الثنية",
-            subtitleFr = "Banlieue Est • incl. directs Bouira & Oued Aissi",
-            subtitleAr = "الضاحية الشرقية • يشمل قطارات البويرة وواد عيسى",
+            subtitleFr = "Thénia • incl. directs Bouira & Oued Aissi",
+            subtitleAr = "الثنية • يشمل قطارات البويرة وواد عيسى",
             originStationId = "alger",
             destinationStationId = "thenia",
             reverseLineId = "thenia_alger",
@@ -121,8 +127,8 @@ object SntfScheduleData {
             id = "thenia_alger",
             titleFr = "Thénia → Alger",
             titleAr = "الثنية ← الجزائر",
-            subtitleFr = "Banlieue Est • incl. directs Oued Aissi & Bouira",
-            subtitleAr = "الضاحية الشرقية • يشمل قطارات واد عيسى والبويرة",
+            subtitleFr = "Thénia • incl. directs Oued Aissi & Bouira",
+            subtitleAr = "الثنية • يشمل قطارات واد عيسى والبويرة",
             originStationId = "thenia",
             destinationStationId = "alger",
             reverseLineId = "alger_thenia",
@@ -134,8 +140,8 @@ object SntfScheduleData {
             id = "thenia_oued_aissi",
             titleFr = "Alger / Thénia → Oued Aissi",
             titleAr = "الجزائر / الثنية ← واد عيسى",
-            subtitleFr = "Ligne Kabylie via Tizi Ouzou",
-            subtitleAr = "خط القبائل عبر تيزي وزو",
+            subtitleFr = "Ligne Tizi-Ouzou via Thénia",
+            subtitleAr = "خط تيزي وزو عبر الثنية",
             originStationId = "thenia",
             destinationStationId = "oued_aissi",
             reverseLineId = "oued_aissi_thenia",
@@ -147,8 +153,8 @@ object SntfScheduleData {
             id = "oued_aissi_thenia",
             titleFr = "Oued Aissi → Thénia / Agha",
             titleAr = "واد عيسى ← الثنية / آغا",
-            subtitleFr = "Ligne Kabylie via Tizi Ouzou",
-            subtitleAr = "خط القبائل عبر تيزي وزو",
+            subtitleFr = "Ligne Tizi-Ouzou via Thénia",
+            subtitleAr = "خط تيزي وزو عبر الثنية",
             originStationId = "oued_aissi",
             destinationStationId = "thenia",
             reverseLineId = "thenia_oued_aissi",
@@ -244,8 +250,8 @@ object SntfScheduleData {
             id = "thenia_el_affroun",
             titleFr = "Thénia → El Affroun",
             titleAr = "الثنية ← العفرون",
-            subtitleFr = "Transversale Est ↔ Ouest via Bab Ezzouar",
-            subtitleAr = "خط عابر شرق ↔ غرب عبر باب الزوار",
+            subtitleFr = "Transversale Thénia ↔ Ouest via Bab Ezzouar",
+            subtitleAr = "خط عابر الثنية ↔ غرب عبر باب الزوار",
             originStationId = "thenia",
             destinationStationId = "el_affroun",
             reverseLineId = "el_affroun_thenia",
@@ -257,8 +263,8 @@ object SntfScheduleData {
             id = "el_affroun_thenia",
             titleFr = "El Affroun → Thénia",
             titleAr = "العفرون ← الثنية",
-            subtitleFr = "Transversale Ouest ↔ Est via Bab Ezzouar",
-            subtitleAr = "خط عابر غرب ↔ شرق عبر باب الزوار",
+            subtitleFr = "Transversale Ouest ↔ Thénia via Bab Ezzouar",
+            subtitleAr = "خط عابر غرب ↔ الثنية عبر باب الزوار",
             originStationId = "el_affroun",
             destinationStationId = "thenia",
             reverseLineId = "thenia_el_affroun",
@@ -270,8 +276,8 @@ object SntfScheduleData {
             id = "thenia_zeralda",
             titleFr = "Thénia → Zéralda",
             titleAr = "الثنية ← زرالدة",
-            subtitleFr = "Transversale Est ↔ Zéralda via Birtouta",
-            subtitleAr = "خط عابر شرق ↔ زرالدة عبر بئر توتة",
+            subtitleFr = "Transversale Thénia ↔ Zéralda via Birtouta",
+            subtitleAr = "خط عابر الثنية ↔ زرالدة عبر بئر توتة",
             originStationId = "thenia",
             destinationStationId = "zeralda",
             reverseLineId = "zeralda_thenia",
@@ -283,24 +289,133 @@ object SntfScheduleData {
             id = "zeralda_thenia",
             titleFr = "Zéralda → Thénia",
             titleAr = "زرالدة ← الثنية",
-            subtitleFr = "Transversale Zéralda ↔ Est via Birtouta",
-            subtitleAr = "خط عابر زرالدة ↔ شرق عبر بئر توتة",
+            subtitleFr = "Transversale Zéralda ↔ Thénia via Birtouta",
+            subtitleAr = "خط عابر زرالدة ↔ الثنية عبر بئر توتة",
             originStationId = "zeralda",
             destinationStationId = "thenia",
             reverseLineId = "thenia_zeralda",
             isEastbound = true,
             isKabylieBranch = false,
             group = LineGroup.TRANSVERSAL
+        ),
+
+        // Grandes Lignes (Oran, Annaba, Batna, Touggourt)
+        TransitLine(
+            id = "agha_oran",
+            titleFr = "Alger (Agha) → Oran",
+            titleAr = "الجزائر (آغا) ← وهران",
+            subtitleFr = "Quotidien • Trains 1001, 1003 & Coradia",
+            subtitleAr = "يومي • القطارات 1001، 1003 وكوراديا",
+            originStationId = "agha",
+            destinationStationId = "oran",
+            reverseLineId = "oran_agha",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "oran_agha",
+            titleFr = "Oran → Alger (Agha)",
+            titleAr = "وهران ← الجزائر (آغا)",
+            subtitleFr = "Quotidien • Trains 1002, 1004 & Coradia",
+            subtitleAr = "يومي • القطارات 1002، 1004 وكوراديا",
+            originStationId = "oran",
+            destinationStationId = "agha",
+            reverseLineId = "agha_oran",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "agha_annaba",
+            titleFr = "Alger (Agha) → Annaba",
+            titleAr = "الجزائر (آغا) ← عنابة",
+            subtitleFr = "Train de nuit • Dim, Mar, Jeu via Constantine",
+            subtitleAr = "قطار ليلي • الأحد، الثلاثاء، الخميس عبر قسنطينة",
+            originStationId = "agha",
+            destinationStationId = "annaba",
+            reverseLineId = "annaba_agha",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "annaba_agha",
+            titleFr = "Annaba → Alger (Agha)",
+            titleAr = "عنابة ← الجزائر (آغا)",
+            subtitleFr = "Train de nuit • Lun, Mer, Ven via Constantine",
+            subtitleAr = "قطار ليلي • الإثنين، الأربعاء، الجمعة عبر قسنطينة",
+            originStationId = "annaba",
+            destinationStationId = "agha",
+            reverseLineId = "agha_annaba",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "agha_batna",
+            titleFr = "Alger (Agha) → Batna",
+            titleAr = "الجزائر (آغا) ← باتنة",
+            subtitleFr = "Quotidien • Via Bouira, BBA & M'Sila",
+            subtitleAr = "يومي • عبر البويرة، برج بوعريريج والمسيلة",
+            originStationId = "agha",
+            destinationStationId = "batna",
+            reverseLineId = "batna_agha",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "batna_agha",
+            titleFr = "Batna → Alger (Agha)",
+            titleAr = "باتنة ← الجزائر (آغا)",
+            subtitleFr = "Quotidien • Via M'Sila, BBA & Bouira",
+            subtitleAr = "يومي • عبر المسيلة، برج بوعريريج والبويرة",
+            originStationId = "batna",
+            destinationStationId = "agha",
+            reverseLineId = "agha_batna",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "agha_touggourt",
+            titleFr = "Alger (Agha) → Touggourt",
+            titleAr = "الجزائر (آغا) ← تقرت",
+            subtitleFr = "Train de nuit • Sam, Lun, Mer via Biskra",
+            subtitleAr = "قطار ليلي • السبت، الإثنين، الأربعاء عبر بسكرة",
+            originStationId = "agha",
+            destinationStationId = "touggourt",
+            reverseLineId = "touggourt_agha",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "touggourt_agha",
+            titleFr = "Touggourt → Alger (Agha)",
+            titleAr = "تقرت ← الجزائر (آغا)",
+            subtitleFr = "Train de nuit • Dim, Mar, Jeu via Biskra",
+            subtitleAr = "قطار ليلي • الأحد، الثلاثاء، الخميس عبر بسكرة",
+            originStationId = "touggourt",
+            destinationStationId = "agha",
+            reverseLineId = "agha_touggourt",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
         )
     )
 
     val popularSuggestions: List<RouteSuggestion> = listOf(
-        RouteSuggestion("alger", "thenia", "Banlieue Est", "الضاحية الشرقية"),
+        RouteSuggestion("alger", "thenia", "Thénia", "الثنية"),
         RouteSuggestion("agha", "aeroport", "Navette 20 min", "قطار المطار 20 د"),
+        RouteSuggestion("agha", "oran", "Grandes lignes • Coradia", "خطوط كبرى • كوراديا"),
+        RouteSuggestion("agha", "annaba", "Train de nuit", "قطار ليلي"),
+        RouteSuggestion("agha", "batna", "Quotidien", "يومي"),
+        RouteSuggestion("agha", "touggourt", "Train de nuit • via Biskra", "قطار ليلي • عبر بسكرة"),
         RouteSuggestion("alger", "blida", "Banlieue Ouest", "الضاحية الغربية"),
         RouteSuggestion("agha", "zeralda", "Via Sidi Abdellah", "عبر سيدي عبد الله"),
-        RouteSuggestion("agha", "tizi_ouzou", "Direct & corresp.", "مباشر وتحويل"),
-        RouteSuggestion("el_affroun", "alger", "Ouest → Alger", "الغرب ← الجزائر")
+        RouteSuggestion("agha", "tizi_ouzou", "Direct & corresp.", "مباشر وتحويل")
     )
 
     private fun t(hhmm: String): Int {
@@ -1049,6 +1164,7 @@ object SntfScheduleData {
             )
         )
         addAll(SntfWestScheduleData.allWestAndAirportTrains)
+        addAll(SntfLongDistanceData.longDistanceTrains)
     }
 
     /**
@@ -1104,6 +1220,33 @@ object SntfScheduleData {
             "sidi_abdellah_univ", "zeralda"
         ).map { station(it) }
         "zeralda_thenia" -> stationsForLine("thenia_zeralda").reversed()
+        "agha_touggourt" -> listOf(
+            "agha", "boumerdes", "thenia", "bouira", "beni_mansour", "bordj_bou_arreridj",
+            "msila", "barika", "seggana", "ain_touta", "el_kantara", "el_outaya",
+            "biskra", "el_meghaier", "djamaa", "touggourt"
+        ).map { station(it) }
+        "touggourt_agha" -> stationsForLine("agha_touggourt").reversed()
+        "agha_batna" -> listOf(
+            "agha", "boumerdes", "bouira", "beni_mansour", "bordj_bou_arreridj",
+            "msila", "berhoum", "barika", "seggana", "ain_touta", "batna"
+        ).map { station(it) }
+        "batna_agha" -> stationsForLine("agha_batna").reversed()
+        "agha_oran" -> listOf(
+            "agha", "el_harrach", "blida", "el_affroun", "khemis_miliana", "arib",
+            "ain_defla", "rouina", "el_attaf", "oued_fodda", "chlef", "boukadir",
+            "oued_rhiou", "relizane", "mohammadia", "sig", "oued_tlelat", "oran"
+        ).map { station(it) }
+        "oran_agha" -> stationsForLine("agha_oran").reversed()
+        "agha_annaba" -> listOf(
+            "agha", "thenia", "bouira", "beni_mansour", "mansourah", "bordj_bou_arreridj",
+            "setif", "el_eulma", "tadjenanet", "telerghma", "el_gourzi", "el_khroub",
+            "constantine", "el_harrouch", "ramdane_djamel", "azzaba", "annaba"
+        ).map { station(it) }
+        "annaba_agha" -> listOf(
+            "annaba", "azzaba", "ramdane_djamel", "el_harrouch", "constantine", "el_khroub",
+            "el_gourzi", "telerghma", "tadjenanet", "el_eulma", "setif", "bordj_bou_arreridj",
+            "mansourah", "beni_mansour", "bouira", "thenia", "el_harrach", "agha"
+        ).map { station(it) }
         else -> emptyList()
     }
 

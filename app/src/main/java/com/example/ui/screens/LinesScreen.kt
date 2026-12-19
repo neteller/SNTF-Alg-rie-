@@ -274,6 +274,7 @@ private fun LineOverviewCard(
     val iconContainer = when (line.group) {
         LineGroup.AIRPORT -> MaterialTheme.colorScheme.tertiaryContainer
         LineGroup.TRANSVERSAL -> MaterialTheme.colorScheme.secondaryContainer
+        LineGroup.LONG_DISTANCE -> MaterialTheme.colorScheme.primaryContainer
         LineGroup.EAST -> if (line.isKabylieBranch) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
@@ -284,6 +285,7 @@ private fun LineOverviewCard(
     val iconTint = when (line.group) {
         LineGroup.AIRPORT -> MaterialTheme.colorScheme.tertiary
         LineGroup.TRANSVERSAL -> MaterialTheme.colorScheme.secondary
+        LineGroup.LONG_DISTANCE -> MaterialTheme.colorScheme.primary
         LineGroup.EAST -> if (line.isKabylieBranch) {
             MaterialTheme.colorScheme.secondary
         } else {
@@ -294,6 +296,7 @@ private fun LineOverviewCard(
     val icon = when (line.group) {
         LineGroup.AIRPORT -> Icons.Rounded.Flight
         LineGroup.TRANSVERSAL -> Icons.Rounded.SwapHoriz
+        LineGroup.LONG_DISTANCE -> Icons.Rounded.DirectionsTransit
         LineGroup.EAST -> if (line.isKabylieBranch) Icons.Rounded.DirectionsTransit else Icons.Rounded.Train
         LineGroup.WEST -> Icons.Rounded.Train
     }

@@ -123,12 +123,13 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             allMatches
         }
+        val todayDow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
         val nextKey = allMatches.firstOrNull { option ->
             val runsToday = when (option) {
-                is JourneyOption.Direct -> option.train.rule.runsOn(state.todayDayFilter)
+                is JourneyOption.Direct -> option.train.runsOnDayOfWeek(todayDow, state.todayDayFilter)
                 is JourneyOption.WithTransfer ->
-                    option.firstLeg.train.rule.runsOn(state.todayDayFilter) &&
-                        option.secondLeg.train.rule.runsOn(state.todayDayFilter)
+                    option.firstLeg.train.runsOnDayOfWeek(todayDow, state.todayDayFilter) &&
+                        option.secondLeg.train.runsOnDayOfWeek(todayDow, state.todayDayFilter)
             }
             runsToday && option.departureMinutes >= state.currentMinutesOfDay
         }?.key
@@ -347,6 +348,8 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             com.example.data.model.RouteBranch.WEST_TRUNK -> "alger"
             com.example.data.model.RouteBranch.ALGER_THENIA,
             com.example.data.model.RouteBranch.HUB -> "alger"
+            com.example.data.model.RouteBranch.GRANDES_LIGNES_EST -> "agha"
+            com.example.data.model.RouteBranch.GRANDES_LIGNES_ORAN -> "agha"
         }
         selectRoute(fromId = stationId, toId = defaultDest, switchToRoutesTab = true)
     }

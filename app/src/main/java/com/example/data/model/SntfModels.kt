@@ -31,14 +31,17 @@ enum class RouteBranch {
     WEST_TRUNK,
     EL_AFFROUN,
     ZERALDA,
-    AIRPORT
+    AIRPORT,
+    GRANDES_LIGNES_EST,
+    GRANDES_LIGNES_ORAN
 }
 
 enum class LineGroup(val labelFr: String, val labelAr: String) {
-    EAST("Banlieue Est & Kabylie", "الضاحية الشرقية والقبائل"),
+    EAST("Thénia & Tizi-Ouzou", "الثنية وتيزي وزو"),
     WEST("Banlieue Ouest", "الضاحية الغربية"),
     AIRPORT("Navette Aéroport", "قطار المطار"),
-    TRANSVERSAL("Lignes transversales", "الخطوط العابرة");
+    TRANSVERSAL("Lignes transversales", "الخطوط العابرة"),
+    LONG_DISTANCE("Grandes lignes", "الخطوط الكبرى");
 
     fun displayLabel(isArabic: Boolean): String = if (isArabic) labelAr else labelFr
 }
@@ -71,8 +74,17 @@ data class TrainService(
     val originLabel: String,
     val destinationLabel: String,
     val stops: List<TrainStop>,
-    val noteFr: String? = null
-)
+    val noteFr: String? = null,
+    val operatingDaysLabelFr: String? = null,
+    val operatingDaysLabelAr: String? = null,
+    val operatingDays: Set<Int>? = null
+) {
+    fun displayRuleLabel(isArabic: Boolean): String =
+        (if (isArabic) operatingDaysLabelAr else operatingDaysLabelFr) ?: rule.displayLabel(isArabic)
+
+    fun runsOnDayOfWeek(dayOfWeek: Int, todayFilter: DayFilter): Boolean =
+        if (operatingDays != null) dayOfWeek in operatingDays else rule.runsOn(todayFilter)
+}
 
 @Immutable
 data class TransitLine(
@@ -99,7 +111,11 @@ sealed interface JourneyOption {
     val arrivalMinutes: Int
     val totalDurationMinutes: Int
     val primaryRule: OperatingRule
-    val excludesFridayAndHolidays: Boolean
+    val customDaysLabelFr: String?
+    val customDaysLabelAr: String?
+
+    fun displayRuleLabel(isArabic: Boolean): String =
+        (if (isArabic) customDaysLabelAr else customDaysLabelFr) ?: primaryRule.displayLabel(isArabic)
 
     @Immutable
     data class Direct(
@@ -113,7 +129,8 @@ sealed interface JourneyOption {
         override val arrivalMinutes: Int = toStop.arrivalMinutes
         override val totalDurationMinutes: Int = arrivalMinutes - departureMinutes
         override val primaryRule: OperatingRule = train.rule
-        override val excludesFridayAndHolidays: Boolean = train.rule == OperatingRule.EXCEPT_FRIDAY
+        override val customDaysLabelFr: String? = train.operatingDaysLabelFr
+        override val customDaysLabelAr: String? = train.operatingDaysLabelAr
     }
 
     @Immutable
@@ -134,9 +151,10 @@ sealed interface JourneyOption {
                 secondLeg.train.rule == OperatingRule.EXCEPT_FRIDAY -> OperatingRule.EXCEPT_FRIDAY
             else -> OperatingRule.DAILY
         }
-        override val excludesFridayAndHolidays: Boolean =
-            firstLeg.train.rule == OperatingRule.EXCEPT_FRIDAY ||
-                secondLeg.train.rule == OperatingRule.EXCEPT_FRIDAY
+        override val customDaysLabelFr: String? =
+            firstLeg.train.operatingDaysLabelFr ?: secondLeg.train.operatingDaysLabelFr
+        override val customDaysLabelAr: String? =
+            firstLeg.train.operatingDaysLabelAr ?: secondLeg.train.operatingDaysLabelAr
     }
 }
 
