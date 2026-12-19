@@ -395,12 +395,12 @@ fun JourneyCard(
 ) {
     val isPast = journey.departureMinutes < currentMinutes && isNextDeparture.not()
     val containerColor = if (isNextDeparture) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        MaterialTheme.colorScheme.primaryContainer
     } else {
         MaterialTheme.colorScheme.surface
     }
     val borderStroke = if (isNextDeparture) {
-        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
     } else {
         BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     }
@@ -414,7 +414,7 @@ fun JourneyCard(
             .testTag("journey_card_${journey.key}"),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isNextDeparture) 1.dp else 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = borderStroke
     ) {
         Column(
@@ -560,7 +560,7 @@ fun JourneyCard(
                                         else MaterialTheme.colorScheme.tertiary,
                                         CircleShape
                                     )
-                                    .background(MaterialTheme.colorScheme.surface, CircleShape)
+                                    .background(containerColor, CircleShape)
                             )
                             Box(
                                 modifier = Modifier
@@ -612,6 +612,73 @@ fun JourneyCard(
                     color = if (isNextDeparture) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurface
                 )
+            }
+
+            if (journey is JourneyOption.WithTransfer) {
+                Spacer(modifier = Modifier.height(10.dp))
+                val hubName = SntfScheduleData.station(journey.transferStationId).displayName(isArabic)
+                val stripBg = when {
+                    isNextDeparture -> MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                    journey.isTightConnection -> SntfAmberContainer.copy(alpha = 0.55f)
+                    else -> MaterialTheme.colorScheme.surfaceContainerLow
+                }
+                val stripFg = when {
+                    isNextDeparture -> MaterialTheme.colorScheme.primary
+                    journey.isTightConnection -> SntfOnAmberContainer
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = stripBg,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SwapHoriz,
+                                contentDescription = null,
+                                tint = stripFg,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = strings.transferLegTiming(
+                                    hub = hubName,
+                                    arr = formatMinutes(journey.hubArrivalMinutes),
+                                    dep = formatMinutes(journey.hubDepartureMinutes)
+                                ),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                color = stripFg,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (journey.isTightConnection) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                shape = CircleShape,
+                                color = if (isNextDeparture) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                else SntfAmber.copy(alpha = 0.22f)
+                            ) {
+                                Text(
+                                    text = strings.tightConnectionLabel,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = if (isNextDeparture) MaterialTheme.colorScheme.primary else SntfOnAmberContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             if (isNextDeparture || journey is JourneyOption.WithTransfer || isPast) {

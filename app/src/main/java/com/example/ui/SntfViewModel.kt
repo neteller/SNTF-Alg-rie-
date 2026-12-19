@@ -125,13 +125,8 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         }
         val todayDow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
         val nextKey = allMatches.firstOrNull { option ->
-            val runsToday = when (option) {
-                is JourneyOption.Direct -> option.train.runsOnDayOfWeek(todayDow, state.todayDayFilter)
-                is JourneyOption.WithTransfer ->
-                    option.firstLeg.train.runsOnDayOfWeek(todayDow, state.todayDayFilter) &&
-                        option.secondLeg.train.runsOnDayOfWeek(todayDow, state.todayDayFilter)
-            }
-            runsToday && option.departureMinutes >= state.currentMinutesOfDay
+            option.runsOnDayOfWeek(todayDow, state.todayDayFilter) &&
+                option.departureMinutes >= state.currentMinutesOfDay
         }?.key
         val currentFavId = FavoriteRouteEntity.makeId(state.fromStationId, state.toStationId)
         val isFav = favorites.any { it.id == currentFavId }

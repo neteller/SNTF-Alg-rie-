@@ -1362,130 +1362,25 @@ object SntfScheduleData {
     }
 
     /**
-     * Returns candidate transfer hub stations when origin and destination lie on different branches.
+     * Returns all valid transfer hub stations discovered dynamically from the network schedule.
      */
-    fun transferHubsFor(fromId: String, toId: String): List<String> {
-        val from = stationById[fromId] ?: return emptyList()
-        val to = stationById[toId] ?: return emptyList()
-        if (from.branch == to.branch) return emptyList()
-        val hubs = mutableListOf<String>()
-        val branches = setOf(from.branch, to.branch)
-        if (RouteBranch.THENIA_OUED_AISSI in branches) {
-            hubs.add("thenia")
-        }
-        if (RouteBranch.AIRPORT in branches) {
-            hubs.add("bab_ezzouar")
-            hubs.add("el_harrach")
-        }
-        if ((RouteBranch.EL_AFFROUN in branches && RouteBranch.ZERALDA in branches)) {
-            hubs.add("birtouta")
-        }
-        if ((RouteBranch.ALGER_THENIA in branches || RouteBranch.THENIA_OUED_AISSI in branches) &&
-            (RouteBranch.WEST_TRUNK in branches || RouteBranch.EL_AFFROUN in branches || RouteBranch.ZERALDA in branches)
-        ) {
-            hubs.add("el_harrach")
-        }
-        return hubs.distinct().filter { it != fromId && it != toId }
-    }
+    fun transferHubsFor(fromId: String, toId: String): List<String> =
+        SntfTransferEngine.transferHubsFor(fromId, toId)
 
     /**
-     * Finds all direct journeys and optional smart transfers across network hubs.
+     * Finds optimal direct journeys and clean, non-redundant 1-transfer connections.
      */
     fun findJourneys(
         fromId: String,
         toId: String,
         dayFilter: DayFilter,
         includeTransfers: Boolean
-    ): List<JourneyOption> {
-        if (fromId == toId) return emptyList()
-        val eligibleTrains = allTrains.filter { it.rule.runsOn(dayFilter) }
-
-        val directs = eligibleTrains.mapNotNull { train ->
-            buildDirectLeg(train, fromId, toId)
-        }
-
-        if (!includeTransfers) {
-            return directs.sortedBy { it.departureMinutes }
-        }
-
-        val hubs = transferHubsFor(fromId, toId)
-        if (hubs.isEmpty()) {
-            return directs.sortedBy { it.departureMinutes }
-        }
-
-        val directTrainIds = directs.map { it.train.id }.toSet()
-        val transfers = mutableListOf<JourneyOption.WithTransfer>()
-        val seenDepartureLegs = mutableSetOf<String>()
-
-        for (hubId in hubs) {
-            val firstLegs = eligibleTrains.mapNotNull { buildDirectLeg(it, fromId, hubId) }
-            val secondLegs = eligibleTrains.mapNotNull { buildDirectLeg(it, hubId, toId) }
-
-            for (leg1 in firstLegs) {
-                if (leg1.train.id in directTrainIds) continue
-                val legKey = "${leg1.train.id}_$hubId"
-                if (legKey in seenDepartureLegs) continue
-
-                val bestSecond = secondLegs
-                    .filter { leg2 ->
-                        leg2.train.id !in directTrainIds &&
-                            leg2.train.id != leg1.train.id &&
-                            areRulesCompatible(leg1.train.rule, leg2.train.rule, dayFilter)
-                    }
-                    .map { leg2 -> leg2 to (leg2.departureMinutes - leg1.arrivalMinutes) }
-                    .filter { (_, wait) -> wait in 3..75 }
-                    .minByOrNull { (_, wait) -> wait }
-
-                if (bestSecond != null) {
-                    seenDepartureLegs.add(legKey)
-                    transfers.add(
-                        JourneyOption.WithTransfer(
-                            firstLeg = leg1,
-                            secondLeg = bestSecond.first,
-                            transferStationId = hubId,
-                            waitMinutes = bestSecond.second
-                        )
-                    )
-                }
-            }
-        }
-
-        // Remove transfers that are strictly dominated by a direct train departing at the same minute or slightly later and arriving earlier
-        val sensibleTransfers = transfers.filter { tr ->
-            directs.none { d ->
-                d.departureMinutes >= tr.departureMinutes &&
-                    d.departureMinutes <= tr.departureMinutes + 12 &&
-                    d.arrivalMinutes <= tr.arrivalMinutes
-            }
-        }
-
-        return (directs + sensibleTransfers)
-            .sortedWith(compareBy<JourneyOption> { it.departureMinutes }.thenBy { it.totalDurationMinutes })
-    }
-
-    private fun areRulesCompatible(r1: OperatingRule, r2: OperatingRule, filter: DayFilter): Boolean {
-        if (filter != DayFilter.ALL) return true
-        return !((r1 == OperatingRule.EXCEPT_FRIDAY && r2 == OperatingRule.FRIDAY_ONLY) ||
-            (r1 == OperatingRule.FRIDAY_ONLY && r2 == OperatingRule.EXCEPT_FRIDAY))
-    }
-
-    private fun buildDirectLeg(
-        train: TrainService,
-        fromId: String,
-        toId: String
-    ): JourneyOption.Direct? {
-        val fromIdx = train.stops.indexOfFirst { it.stationId == fromId }
-        val toIdx = train.stops.indexOfFirst { it.stationId == toId }
-        if (fromIdx == -1 || toIdx == -1 || toIdx <= fromIdx) return null
-        val fromStop = train.stops[fromIdx]
-        val toStop = train.stops[toIdx]
-        return JourneyOption.Direct(
-            train = train,
-            fromStop = fromStop,
-            toStop = toStop,
-            segmentStops = train.stops.subList(fromIdx, toIdx + 1)
-        )
-    }
+    ): List<JourneyOption> = SntfTransferEngine.findJourneys(
+        fromId = fromId,
+        toId = toId,
+        dayFilter = dayFilter,
+        includeTransfers = includeTransfers
+    )
 
     fun nextDepartureForRoute(
         fromId: String,
@@ -1496,13 +1391,7 @@ object SntfScheduleData {
         val todayDow = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
         val journeys = findJourneys(fromId, toId, todayFilter, includeTransfers = true)
         return journeys.firstOrNull { option ->
-            val runsToday = when (option) {
-                is JourneyOption.Direct -> option.train.runsOnDayOfWeek(todayDow, todayFilter)
-                is JourneyOption.WithTransfer ->
-                    option.firstLeg.train.runsOnDayOfWeek(todayDow, todayFilter) &&
-                        option.secondLeg.train.runsOnDayOfWeek(todayDow, todayFilter)
-            }
-            runsToday && option.departureMinutes >= currentMinutes
+            option.runsOnDayOfWeek(todayDow, todayFilter) && option.departureMinutes >= currentMinutes
         }
     }
 }

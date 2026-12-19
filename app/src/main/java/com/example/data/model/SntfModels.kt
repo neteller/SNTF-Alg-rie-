@@ -84,6 +84,26 @@ data class TrainService(
 
     fun runsOnDayOfWeek(dayOfWeek: Int, todayFilter: DayFilter): Boolean =
         if (operatingDays != null) dayOfWeek in operatingDays else rule.runsOn(todayFilter)
+
+    fun effectiveDaysOfWeek(): Set<Int> = operatingDays ?: when (rule) {
+        OperatingRule.DAILY -> ALL_DAYS_OF_WEEK
+        OperatingRule.EXCEPT_FRIDAY -> WEEKDAYS_SAT_TO_THU
+        OperatingRule.FRIDAY_ONLY -> FRIDAY_ONLY_SET
+    }
+
+    companion object {
+        val ALL_DAYS_OF_WEEK: Set<Int> = setOf(
+            java.util.Calendar.SATURDAY,
+            java.util.Calendar.SUNDAY,
+            java.util.Calendar.MONDAY,
+            java.util.Calendar.TUESDAY,
+            java.util.Calendar.WEDNESDAY,
+            java.util.Calendar.THURSDAY,
+            java.util.Calendar.FRIDAY
+        )
+        val WEEKDAYS_SAT_TO_THU: Set<Int> = ALL_DAYS_OF_WEEK - java.util.Calendar.FRIDAY
+        val FRIDAY_ONLY_SET: Set<Int> = setOf(java.util.Calendar.FRIDAY)
+    }
 }
 
 @Immutable
@@ -113,9 +133,13 @@ sealed interface JourneyOption {
     val primaryRule: OperatingRule
     val customDaysLabelFr: String?
     val customDaysLabelAr: String?
+    val effectiveDays: Set<Int>
 
     fun displayRuleLabel(isArabic: Boolean): String =
         (if (isArabic) customDaysLabelAr else customDaysLabelFr) ?: primaryRule.displayLabel(isArabic)
+
+    fun runsOnDayOfWeek(dayOfWeek: Int, todayFilter: DayFilter): Boolean =
+        dayOfWeek in effectiveDays && primaryRule.runsOn(todayFilter)
 
     @Immutable
     data class Direct(
@@ -131,6 +155,7 @@ sealed interface JourneyOption {
         override val primaryRule: OperatingRule = train.rule
         override val customDaysLabelFr: String? = train.operatingDaysLabelFr
         override val customDaysLabelAr: String? = train.operatingDaysLabelAr
+        override val effectiveDays: Set<Int> = train.effectiveDaysOfWeek()
     }
 
     @Immutable
@@ -138,23 +163,26 @@ sealed interface JourneyOption {
         val firstLeg: Direct,
         val secondLeg: Direct,
         val transferStationId: String,
-        val waitMinutes: Int
+        val waitMinutes: Int,
+        override val effectiveDays: Set<Int> = firstLeg.effectiveDays.intersect(secondLeg.effectiveDays),
+        val computedRule: OperatingRule? = null,
+        override val customDaysLabelFr: String? = firstLeg.train.operatingDaysLabelFr ?: secondLeg.train.operatingDaysLabelFr,
+        override val customDaysLabelAr: String? = firstLeg.train.operatingDaysLabelAr ?: secondLeg.train.operatingDaysLabelAr,
+        val adjustedArrivalMinutes: Int = firstLeg.departureMinutes +
+            (firstLeg.totalDurationMinutes + waitMinutes + secondLeg.totalDurationMinutes)
     ) : JourneyOption {
         override val key: String = "t_${firstLeg.train.id}_${secondLeg.train.id}_$transferStationId"
         override val departureMinutes: Int = firstLeg.departureMinutes
-        override val arrivalMinutes: Int = secondLeg.arrivalMinutes
+        override val arrivalMinutes: Int = adjustedArrivalMinutes
         override val totalDurationMinutes: Int = arrivalMinutes - departureMinutes
-        override val primaryRule: OperatingRule = when {
-            firstLeg.train.rule == OperatingRule.FRIDAY_ONLY ||
-                secondLeg.train.rule == OperatingRule.FRIDAY_ONLY -> OperatingRule.FRIDAY_ONLY
-            firstLeg.train.rule == OperatingRule.EXCEPT_FRIDAY ||
-                secondLeg.train.rule == OperatingRule.EXCEPT_FRIDAY -> OperatingRule.EXCEPT_FRIDAY
+        val isTightConnection: Boolean = waitMinutes in 1..7
+        val hubArrivalMinutes: Int = firstLeg.arrivalMinutes
+        val hubDepartureMinutes: Int = secondLeg.departureMinutes
+        override val primaryRule: OperatingRule = computedRule ?: when {
+            effectiveDays == TrainService.FRIDAY_ONLY_SET -> OperatingRule.FRIDAY_ONLY
+            java.util.Calendar.FRIDAY !in effectiveDays -> OperatingRule.EXCEPT_FRIDAY
             else -> OperatingRule.DAILY
         }
-        override val customDaysLabelFr: String? =
-            firstLeg.train.operatingDaysLabelFr ?: secondLeg.train.operatingDaysLabelFr
-        override val customDaysLabelAr: String? =
-            firstLeg.train.operatingDaysLabelAr ?: secondLeg.train.operatingDaysLabelAr
     }
 }
 

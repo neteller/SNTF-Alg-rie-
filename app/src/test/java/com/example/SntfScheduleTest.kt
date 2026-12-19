@@ -138,4 +138,59 @@ class SntfScheduleTest {
         assertTrue(tebessaAgha.runsOnDayOfWeek(java.util.Calendar.SATURDAY, DayFilter.WEEKDAYS))
         assertFalse(tebessaAgha.runsOnDayOfWeek(java.util.Calendar.SUNDAY, DayFilter.WEEKDAYS))
     }
+
+    @Test
+    fun transferEngineWorksAcrossNetworkWithoutSpamOrBacktracking() {
+        // 1. Alger -> Oran automatically discovers transfer at Agha (or El Harrach)
+        val algerOran = SntfScheduleData.findJourneys("alger", "oran", DayFilter.ALL, includeTransfers = true)
+        assertTrue("Expected Alger -> Oran connections via Agha", algerOran.any { it is JourneyOption.WithTransfer })
+        val algerOranTransfers = algerOran.filterIsInstance<JourneyOption.WithTransfer>()
+        assertTrue(algerOranTransfers.all { it.waitMinutes in 5..180 })
+        // No duplicate transfers targeting the exact same Oran train on identical day sets
+        val leg2Keys = algerOranTransfers.map { it.secondLeg.train.id to it.effectiveDays }
+        assertEquals("Duplicate early feeders to same Oran train!", leg2Keys.size, leg2Keys.toSet().size)
+
+        // 2. Bab Ezzouar -> Aéroport never backtracks via El Harrach
+        val babAirport = SntfScheduleData.findJourneys("bab_ezzouar", "aeroport", DayFilter.ALL, includeTransfers = true)
+        val babTransfers = babAirport.filterIsInstance<JourneyOption.WithTransfer>()
+        assertTrue("Bab Ezzouar -> Aéroport should be direct", babTransfers.none { it.transferStationId == "el_harrach" })
+
+        // 3. Blida -> Béchar discovers transfer at Oran (same GRANDES_LIGNES_ORAN branch!)
+        val blidaBechar = SntfScheduleData.findJourneys("blida", "bechar", DayFilter.ALL, includeTransfers = true)
+        assertTrue(
+            "Expected Blida -> Béchar connection via Oran",
+            blidaBechar.filterIsInstance<JourneyOption.WithTransfer>().any { it.transferStationId == "oran" }
+        )
+
+        // 4. Béjaïa -> Batna discovers Beni Mansour (same GRANDES_LIGNES_EST branch!)
+        val bejaiaBatna = SntfScheduleData.findJourneys("bejaia", "batna", DayFilter.ALL, includeTransfers = true)
+        assertTrue(
+            "Expected Béjaïa -> Batna connection via Beni Mansour",
+            bejaiaBatna.filterIsInstance<JourneyOption.WithTransfer>().any { it.transferStationId == "beni_mansour" }
+        )
+
+        // 5. Anti-backtracking & realistic wait invariants on Agha -> Oued Aissi
+        val aghaOued = SntfScheduleData.findJourneys("agha", "oued_aissi", DayFilter.WEEKDAYS, includeTransfers = true)
+        val aghaOuedTransfers = aghaOued.filterIsInstance<JourneyOption.WithTransfer>()
+        for (tr in aghaOuedTransfers) {
+            assertTrue("Wait out of range: ${tr.waitMinutes}", tr.waitMinutes in 4..60)
+            val s1 = tr.firstLeg.segmentStops.map { it.stationId }.toSet()
+            val s2 = tr.secondLeg.segmentStops.map { it.stationId }.toSet()
+            assertEquals("Backtracking detected on ${tr.key}", setOf(tr.transferStationId), s1.intersect(s2))
+            assertTrue("Empty effectiveDays on ${tr.key}", tr.effectiveDays.isNotEmpty())
+        }
+
+        // 6. Never pairs EXCEPT_FRIDAY with FRIDAY_ONLY
+        val allPairs = listOf("alger" to "oued_aissi", "blida" to "thenia", "alger" to "el_affroun", "zeralda" to "aeroport")
+        for ((from, to) in allPairs) {
+            val transfers = SntfScheduleData.findJourneys(from, to, DayFilter.ALL, includeTransfers = true)
+                .filterIsInstance<JourneyOption.WithTransfer>()
+            for (tr in transfers) {
+                assertTrue("Incompatible days paired on ${tr.key}", tr.effectiveDays.isNotEmpty())
+                val s1 = tr.firstLeg.segmentStops.map { it.stationId }.toSet()
+                val s2 = tr.secondLeg.segmentStops.map { it.stationId }.toSet()
+                assertEquals("Loop/backtrack on $from -> $to: ${tr.key}", 1, s1.intersect(s2).size)
+            }
+        }
+    }
 }

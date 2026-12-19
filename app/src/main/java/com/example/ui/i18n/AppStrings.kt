@@ -83,6 +83,9 @@ data class AppStrings(
     // Journey & train detail sheets
     val timelineTitle: String,
     val depShortPrefix: String,
+    val arrShortPrefix: String,
+    val tightConnectionLabel: String,
+    val tightConnectionHint: String,
 
     // Accessibility
     val cdHeroTrain: String,
@@ -112,9 +115,14 @@ data class AppStrings(
         else -> "Direct • $interStops arrêts"
     }
 
-    fun transferSummary(hub: String, waitMin: Int): String =
-        if (isArabic) "تحويل $hub • $waitMin د"
-        else "Corresp. $hub • $waitMin min"
+    fun transferSummary(hub: String, waitMin: Int): String {
+        val w = formatDurationLocalized(waitMin, isArabic)
+        return if (isArabic) "تحويل $hub • $w" else "Corresp. $hub • $w"
+    }
+
+    fun transferLegTiming(hub: String, arr: String, dep: String): String =
+        if (isArabic) "$hub • وصول $arr ← انطلاق $dep"
+        else "$hub • arr. $arr → dép. $dep"
 
     fun lineSubtitleWithCount(trainCount: Int, subtitle: String): String =
         if (isArabic) "$trainCount قطاراً • $subtitle"
@@ -132,8 +140,10 @@ data class AppStrings(
     fun transferAt(hub: String): String =
         if (isArabic) "تحويل في $hub" else "Correspondance à $hub"
 
-    fun waitTime(waitMin: Int): String =
-        if (isArabic) "مدة الانتظار: $waitMin د" else "Temps d'attente : $waitMin min"
+    fun waitTime(waitMin: Int): String {
+        val w = formatDurationLocalized(waitMin, isArabic)
+        return if (isArabic) "مدة الانتظار: $w" else "Temps d'attente : $w"
+    }
 
     fun noStationFound(query: String): String =
         if (isArabic) "لم يتم العثور على أي محطة لـ « $query »"
@@ -220,6 +230,9 @@ val FrenchStrings = AppStrings(
 
     timelineTitle = "Arrêts et horaires",
     depShortPrefix = "dép.",
+    arrShortPrefix = "arr.",
+    tightConnectionLabel = "Court",
+    tightConnectionHint = "Correspondance courte — prévoyez un changement rapide.",
 
     cdHeroTrain = "Train de banlieue SNTF sur un viaduc côtier au lever du soleil",
 
@@ -296,6 +309,9 @@ val ArabicStrings = AppStrings(
 
     timelineTitle = "التوقفات والمواقيت",
     depShortPrefix = "انطلاق",
+    arrShortPrefix = "وصول",
+    tightConnectionLabel = "قصير",
+    tightConnectionHint = "تحويل قصير — يُنصح بالتنقل السريع بين الأرصفة.",
 
     cdHeroTrain = "قطار ضاحية SNTF على جسر ساحلي عند شروق الشمس",
 

@@ -472,33 +472,72 @@ fun JourneyDetailSheet(
                             )
                         }
                         item {
+                            val isTight = journey.isTightConnection
+                            val containerColor = if (isTight) {
+                                com.example.ui.theme.SntfAmberContainer
+                            } else {
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            }
+                            val contentColor = if (isTight) {
+                                com.example.ui.theme.SntfOnAmberContainer
+                            } else {
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            }
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 12.dp),
                                 shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.tertiaryContainer
+                                color = containerColor
                             ) {
-                                Row(
+                                Column(
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.SwapHoriz,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onTertiaryContainer
-                                    )
-                                    Column {
-                                        Text(
-                                            text = strings.transferAt(SntfScheduleData.station(journey.transferStationId).displayName(isArabic)),
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.SwapHoriz,
+                                            contentDescription = null,
+                                            tint = contentColor
                                         )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = strings.transferAt(
+                                                    SntfScheduleData.station(journey.transferStationId).displayName(isArabic)
+                                                ),
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = contentColor
+                                            )
+                                            Text(
+                                                text = "${strings.arrShortPrefix} ${formatMinutes(journey.hubArrivalMinutes)}  •  ${strings.depShortPrefix} ${formatMinutes(journey.hubDepartureMinutes)}  •  ${strings.waitTime(journey.waitMinutes)}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = contentColor
+                                            )
+                                        }
+                                        if (isTight) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = com.example.ui.theme.SntfAmber.copy(alpha = 0.28f)
+                                            ) {
+                                                Text(
+                                                    text = strings.tightConnectionLabel,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                    color = contentColor,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (isTight) {
                                         Text(
-                                            text = strings.waitTime(journey.waitMinutes),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                                            text = strings.tightConnectionHint,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = contentColor.copy(alpha = 0.85f),
+                                            modifier = Modifier.padding(start = 34.dp)
                                         )
                                     }
                                 }
