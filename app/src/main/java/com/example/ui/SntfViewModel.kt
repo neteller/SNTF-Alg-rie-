@@ -1,0 +1,321 @@
+package com.example.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.local.FavoriteRouteEntity
+import com.example.data.local.SntfDatabase
+import com.example.data.model.DayFilter
+import com.example.data.model.JourneyOption
+import com.example.data.model.TrainService
+import com.example.data.repository.SntfRepository
+import com.example.data.schedule.SntfScheduleData
+import java.util.Calendar
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+enum class AppTab {
+    ROUTES,
+    FAVORITES,
+    LINES
+}
+
+enum class StationPickerTarget {
+    NONE,
+    ORIGIN,
+    DESTINATION
+}
+
+data class SntfFilterState(
+    val activeTab: AppTab = AppTab.ROUTES,
+    val fromStationId: String = "alger",
+    val toStationId: String = "thenia",
+    val dayFilter: DayFilter = defaultTodayFilter(),
+    val includeTransfers: Boolean = true,
+    val onlyUpcoming: Boolean = false,
+    val showArabicNames: Boolean = true,
+    val pickerTarget: StationPickerTarget = StationPickerTarget.NONE,
+    val selectedJourneyKey: String? = null,
+    val selectedLineId: String? = null,
+    val selectedTrainDetail: TrainService? = null,
+    val lineDayFilter: DayFilter = defaultTodayFilter(),
+    val currentMinutesOfDay: Int = currentClockMinutes(),
+    val todayDayFilter: DayFilter = defaultTodayFilter(),
+    val snackbarMessage: String? = null
+)
+
+data class SntfUiState(
+    val activeTab: AppTab = AppTab.ROUTES,
+    val fromStationId: String = "alger",
+    val toStationId: String = "thenia",
+    val dayFilter: DayFilter = defaultTodayFilter(),
+    val todayDayFilter: DayFilter = defaultTodayFilter(),
+    val includeTransfers: Boolean = true,
+    val onlyUpcoming: Boolean = false,
+    val showArabicNames: Boolean = true,
+    val pickerTarget: StationPickerTarget = StationPickerTarget.NONE,
+    val journeys: List<JourneyOption> = emptyList(),
+    val nextJourneyKey: String? = null,
+    val favorites: List<FavoriteRouteEntity> = emptyList(),
+    val isCurrentRouteFavorite: Boolean = false,
+    val selectedJourney: JourneyOption? = null,
+    val selectedLineId: String? = null,
+    val lineTrains: List<TrainService> = emptyList(),
+    val lineDayFilter: DayFilter = defaultTodayFilter(),
+    val selectedTrainDetail: TrainService? = null,
+    val currentMinutesOfDay: Int = currentClockMinutes(),
+    val snackbarMessage: String? = null
+)
+
+private fun currentClockMinutes(): Int {
+    val cal = Calendar.getInstance()
+    return cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+}
+
+private fun defaultTodayFilter(): DayFilter {
+    val cal = Calendar.getInstance()
+    return if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+        DayFilter.FRIDAY
+    } else {
+        DayFilter.WEEKDAYS
+    }
+}
+
+class SntfViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = SntfRepository(SntfDatabase.getInstance(application).favoriteRouteDao())
+    private val _filterState = MutableStateFlow(SntfFilterState())
+
+    val uiState: StateFlow<SntfUiState> = combine(
+        _filterState,
+        repository.observeFavorites()
+    ) { state, favorites ->
+        val allMatches = repository.findJourneys(
+            fromId = state.fromStationId,
+            toId = state.toStationId,
+            dayFilter = state.dayFilter,
+            includeTransfers = state.includeTransfers
+        )
+        val displayedJourneys = if (state.onlyUpcoming) {
+            allMatches.filter { it.departureMinutes >= state.currentMinutesOfDay }
+        } else {
+            allMatches
+        }
+        val nextKey = if (state.dayFilter == state.todayDayFilter || state.dayFilter == DayFilter.ALL) {
+            allMatches.firstOrNull { it.departureMinutes >= state.currentMinutesOfDay }?.key
+        } else {
+            null
+        }
+        val currentFavId = FavoriteRouteEntity.makeId(state.fromStationId, state.toStationId)
+        val isFav = favorites.any { it.id == currentFavId }
+        val selectedJourney = state.selectedJourneyKey?.let { key ->
+            allMatches.firstOrNull { it.key == key }
+        }
+        val lineTrains = state.selectedLineId?.let { lineId ->
+            repository.trainsForLine(lineId, state.lineDayFilter)
+        }.orEmpty()
+
+        SntfUiState(
+            activeTab = state.activeTab,
+            fromStationId = state.fromStationId,
+            toStationId = state.toStationId,
+            dayFilter = state.dayFilter,
+            todayDayFilter = state.todayDayFilter,
+            includeTransfers = state.includeTransfers,
+            onlyUpcoming = state.onlyUpcoming,
+            showArabicNames = state.showArabicNames,
+            pickerTarget = state.pickerTarget,
+            journeys = displayedJourneys,
+            nextJourneyKey = nextKey,
+            favorites = favorites,
+            isCurrentRouteFavorite = isFav,
+            selectedJourney = selectedJourney,
+            selectedLineId = state.selectedLineId,
+            lineTrains = lineTrains,
+            lineDayFilter = state.lineDayFilter,
+            selectedTrainDetail = state.selectedTrainDetail,
+            currentMinutesOfDay = state.currentMinutesOfDay,
+            snackbarMessage = state.snackbarMessage
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = SntfUiState()
+    )
+
+    init {
+        viewModelScope.launch {
+            while (isActive) {
+                delay(30_000)
+                _filterState.update {
+                    it.copy(
+                        currentMinutesOfDay = currentClockMinutes(),
+                        todayDayFilter = defaultTodayFilter()
+                    )
+                }
+            }
+        }
+    }
+
+    fun selectTab(tab: AppTab) {
+        _filterState.update { it.copy(activeTab = tab, selectedLineId = null) }
+    }
+
+    fun openStationPicker(target: StationPickerTarget) {
+        _filterState.update { it.copy(pickerTarget = target) }
+    }
+
+    fun closeStationPicker() {
+        _filterState.update { it.copy(pickerTarget = StationPickerTarget.NONE) }
+    }
+
+    fun selectStation(stationId: String) {
+        _filterState.update { state ->
+            when (state.pickerTarget) {
+                StationPickerTarget.ORIGIN -> {
+                    val newTo = if (stationId == state.toStationId) state.fromStationId else state.toStationId
+                    state.copy(
+                        fromStationId = stationId,
+                        toStationId = newTo,
+                        pickerTarget = StationPickerTarget.NONE,
+                        selectedJourneyKey = null
+                    )
+                }
+                StationPickerTarget.DESTINATION -> {
+                    val newFrom = if (stationId == state.fromStationId) state.toStationId else state.fromStationId
+                    state.copy(
+                        fromStationId = newFrom,
+                        toStationId = stationId,
+                        pickerTarget = StationPickerTarget.NONE,
+                        selectedJourneyKey = null
+                    )
+                }
+                StationPickerTarget.NONE -> state
+            }
+        }
+    }
+
+    fun swapStations() {
+        _filterState.update { state ->
+            state.copy(
+                fromStationId = state.toStationId,
+                toStationId = state.fromStationId,
+                selectedJourneyKey = null
+            )
+        }
+    }
+
+    fun selectRoute(fromId: String, toId: String, switchToRoutesTab: Boolean = true) {
+        _filterState.update {
+            it.copy(
+                fromStationId = fromId,
+                toStationId = toId,
+                activeTab = if (switchToRoutesTab) AppTab.ROUTES else it.activeTab,
+                selectedLineId = null,
+                selectedJourneyKey = null
+            )
+        }
+    }
+
+    fun setDayFilter(filter: DayFilter) {
+        _filterState.update { it.copy(dayFilter = filter, selectedJourneyKey = null) }
+    }
+
+    fun toggleTransfers() {
+        _filterState.update { it.copy(includeTransfers = !it.includeTransfers, selectedJourneyKey = null) }
+    }
+
+    fun toggleUpcomingOnly() {
+        _filterState.update { it.copy(onlyUpcoming = !it.onlyUpcoming) }
+    }
+
+    fun toggleArabicNames() {
+        _filterState.update { it.copy(showArabicNames = !it.showArabicNames) }
+    }
+
+    fun toggleFavorite(fromId: String, toId: String) {
+        viewModelScope.launch {
+            val added = repository.toggleFavorite(fromId, toId)
+            val fromName = SntfScheduleData.station(fromId).nameFr
+            val toName = SntfScheduleData.station(toId).nameFr
+            val message = if (added) {
+                "Favori ajouté : $fromName → $toName"
+            } else {
+                "Retiré des favoris"
+            }
+            _filterState.update { it.copy(snackbarMessage = message) }
+        }
+    }
+
+    fun removeFavoriteById(id: String) {
+        viewModelScope.launch {
+            repository.removeFavorite(id)
+            _filterState.update { it.copy(snackbarMessage = "Trajet retiré des favoris") }
+        }
+    }
+
+    fun consumeSnackbar() {
+        _filterState.update { it.copy(snackbarMessage = null) }
+    }
+
+    fun openJourneyDetail(key: String) {
+        _filterState.update { it.copy(selectedJourneyKey = key) }
+    }
+
+    fun closeJourneyDetail() {
+        _filterState.update { it.copy(selectedJourneyKey = null) }
+    }
+
+    fun openLine(lineId: String) {
+        _filterState.update { it.copy(selectedLineId = lineId) }
+    }
+
+    fun closeLine() {
+        _filterState.update { it.copy(selectedLineId = null) }
+    }
+
+    fun reverseCurrentLine() {
+        _filterState.update { state ->
+            val current = SntfScheduleData.lines.firstOrNull { it.id == state.selectedLineId }
+            state.copy(selectedLineId = current?.reverseLineId)
+        }
+    }
+
+    fun setLineDayFilter(filter: DayFilter) {
+        _filterState.update { it.copy(lineDayFilter = filter) }
+    }
+
+    fun openTrainDetail(train: TrainService) {
+        _filterState.update { it.copy(selectedTrainDetail = train) }
+    }
+
+    fun closeTrainDetail() {
+        _filterState.update { it.copy(selectedTrainDetail = null) }
+    }
+
+    fun startSearchFromStation(stationId: String) {
+        val station = SntfScheduleData.station(stationId)
+        val defaultDest = when {
+            station.id == "alger" || station.id == "agha" -> "thenia"
+            station.orderIndex > 17 -> "thenia"
+            else -> "alger"
+        }
+        selectRoute(fromId = stationId, toId = defaultDest, switchToRoutesTab = true)
+    }
+
+    fun nextDepartureFor(fromId: String, toId: String): JourneyOption? {
+        val state = _filterState.value
+        return repository.nextDeparture(
+            fromId = fromId,
+            toId = toId,
+            currentMinutes = state.currentMinutesOfDay,
+            dayFilter = state.todayDayFilter
+        )
+    }
+}

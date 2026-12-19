@@ -1,0 +1,148 @@
+package com.example.data.model
+
+import androidx.compose.runtime.Immutable
+import java.util.Locale
+
+enum class OperatingRule(val code: String, val labelFr: String, val labelAr: String) {
+    DAILY("[*]", "Tous les jours", "يسير كل يوم"),
+    EXCEPT_FRIDAY("[1]", "Hors vendredi", "لا يسير أيام الجمعة"),
+    FRIDAY_ONLY("[2]", "Vendredi seul.", "يسير أيام الجمعة فقط");
+
+    fun runsOn(filter: DayFilter): Boolean = when (filter) {
+        DayFilter.ALL -> true
+        DayFilter.WEEKDAYS -> this == DAILY || this == EXCEPT_FRIDAY
+        DayFilter.FRIDAY -> this == DAILY || this == FRIDAY_ONLY
+    }
+}
+
+enum class DayFilter(val labelFr: String) {
+    ALL("Tous"),
+    WEEKDAYS("Sam – Jeu"),
+    FRIDAY("Vendredi")
+}
+
+enum class RouteBranch {
+    ALGER_THENIA,
+    THENIA_OUED_AISSI,
+    HUB
+}
+
+@Immutable
+data class Station(
+    val id: String,
+    val nameFr: String,
+    val nameAr: String,
+    val shortCode: String,
+    val branch: RouteBranch,
+    val orderIndex: Int
+)
+
+@Immutable
+data class TrainStop(
+    val stationId: String,
+    val minutes: Int,
+    val arrivalMinutes: Int = minutes
+)
+
+@Immutable
+data class TrainService(
+    val id: String,
+    val number: String,
+    val rule: OperatingRule,
+    val lineId: String,
+    val originLabel: String,
+    val destinationLabel: String,
+    val stops: List<TrainStop>,
+    val noteFr: String? = null
+)
+
+@Immutable
+data class TransitLine(
+    val id: String,
+    val titleFr: String,
+    val titleAr: String,
+    val subtitleFr: String,
+    val originStationId: String,
+    val destinationStationId: String,
+    val reverseLineId: String,
+    val isEastbound: Boolean,
+    val isKabylieBranch: Boolean
+)
+
+@Immutable
+sealed interface JourneyOption {
+    val key: String
+    val departureMinutes: Int
+    val arrivalMinutes: Int
+    val totalDurationMinutes: Int
+    val primaryRule: OperatingRule
+
+    @Immutable
+    data class Direct(
+        val train: TrainService,
+        val fromStop: TrainStop,
+        val toStop: TrainStop,
+        val segmentStops: List<TrainStop>
+    ) : JourneyOption {
+        override val key: String = "d_${train.id}_${fromStop.stationId}_${toStop.stationId}"
+        override val departureMinutes: Int = fromStop.minutes
+        override val arrivalMinutes: Int = toStop.arrivalMinutes
+        override val totalDurationMinutes: Int = arrivalMinutes - departureMinutes
+        override val primaryRule: OperatingRule = train.rule
+    }
+
+    @Immutable
+    data class WithTransfer(
+        val firstLeg: Direct,
+        val secondLeg: Direct,
+        val transferStationId: String,
+        val waitMinutes: Int
+    ) : JourneyOption {
+        override val key: String = "t_${firstLeg.train.id}_${secondLeg.train.id}"
+        override val departureMinutes: Int = firstLeg.departureMinutes
+        override val arrivalMinutes: Int = secondLeg.arrivalMinutes
+        override val totalDurationMinutes: Int = arrivalMinutes - departureMinutes
+        override val primaryRule: OperatingRule = when {
+            firstLeg.train.rule == OperatingRule.FRIDAY_ONLY ||
+                secondLeg.train.rule == OperatingRule.FRIDAY_ONLY -> OperatingRule.FRIDAY_ONLY
+            firstLeg.train.rule == OperatingRule.EXCEPT_FRIDAY ||
+                secondLeg.train.rule == OperatingRule.EXCEPT_FRIDAY -> OperatingRule.EXCEPT_FRIDAY
+            else -> OperatingRule.DAILY
+        }
+    }
+}
+
+@Immutable
+data class RouteSuggestion(
+    val fromId: String,
+    val toId: String,
+    val tagFr: String
+)
+
+fun formatMinutes(totalMinutes: Int): String {
+    val h = (totalMinutes / 60) % 24
+    val m = totalMinutes % 60
+    return String.format(Locale.ROOT, "%02d:%02d", h, m)
+}
+
+fun formatDuration(minutes: Int): String {
+    val safe = minutes.coerceAtLeast(0)
+    val h = safe / 60
+    val m = safe % 60
+    return when {
+        h == 0 -> "$m min"
+        m == 0 -> "${h}h"
+        else -> String.format(Locale.ROOT, "%dh %02d", h, m)
+    }
+}
+
+fun formatCountdown(minutesUntil: Int): String = when {
+    minutesUntil < 0 -> "Parti"
+    minutesUntil == 0 -> "Maintenant"
+    minutesUntil < 60 -> "Dans $minutesUntil min"
+    else -> {
+        val h = minutesUntil / 60
+        val m = minutesUntil % 60
+        if (m == 0) "Dans ${h}h" else "Dans ${h}h${String.format(Locale.ROOT, "%02d", m)}"
+    }
+}
