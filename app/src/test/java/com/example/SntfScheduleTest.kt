@@ -72,4 +72,36 @@ class SntfScheduleTest {
         assertEquals("1h 08", formatDuration(68))
         assertEquals("2h", formatDuration(120))
     }
+
+    @Test
+    fun newLinesHaveCompleteOfficialCountsAndFridayRules() {
+        assertEquals(14, SntfScheduleData.trainsForLine("agha_aeroport", DayFilter.ALL).size)
+        assertEquals(14, SntfScheduleData.trainsForLine("aeroport_agha", DayFilter.ALL).size)
+        assertEquals(14, SntfScheduleData.trainsForLine("agha_zeralda", DayFilter.ALL).size)
+        assertEquals(14, SntfScheduleData.trainsForLine("zeralda_agha", DayFilter.ALL).size)
+        assertEquals(18, SntfScheduleData.trainsForLine("alger_el_affroun", DayFilter.ALL).size)
+        assertEquals(19, SntfScheduleData.trainsForLine("el_affroun_alger", DayFilter.ALL).size)
+        assertEquals(3, SntfScheduleData.trainsForLine("thenia_el_affroun", DayFilter.ALL).size)
+        assertEquals(3, SntfScheduleData.trainsForLine("el_affroun_thenia", DayFilter.ALL).size)
+        assertEquals(3, SntfScheduleData.trainsForLine("thenia_zeralda", DayFilter.ALL).size)
+        assertEquals(3, SntfScheduleData.trainsForLine("zeralda_thenia", DayFilter.ALL).size)
+
+        // Friday-only replacements on El Affroun
+        val affrounFriday = SntfScheduleData.trainsForLine("el_affroun_alger", DayFilter.FRIDAY)
+        assertTrue(affrounFriday.any { it.id == "t1028_f" })
+        assertFalse(affrounFriday.any { it.id == "t1028_w" })
+        assertTrue(affrounFriday.any { it.id == "t1036" })
+    }
+
+    @Test
+    fun transversalAndMultiHubTransfersWork() {
+        val directs = SntfScheduleData.findJourneys("thenia", "el_affroun", DayFilter.WEEKDAYS, includeTransfers = false)
+        assertTrue(directs.any { (it as JourneyOption.Direct).train.number == "B124/125" })
+
+        val toAirport = SntfScheduleData.findJourneys("blida", "aeroport", DayFilter.ALL, includeTransfers = true)
+        assertTrue("Expected transfer options Blida -> Aéroport", toAirport.any { it is JourneyOption.WithTransfer })
+
+        val affrounToZeralda = SntfScheduleData.findJourneys("blida", "zeralda", DayFilter.WEEKDAYS, includeTransfers = true)
+        assertTrue("Expected transfer options Blida -> Zéralda via Birtouta", affrounToZeralda.any { it is JourneyOption.WithTransfer })
+    }
 }

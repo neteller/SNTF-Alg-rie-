@@ -30,25 +30,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.example.R
-import com.example.data.model.DayFilter
 import com.example.data.model.TrainService
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.components.CompactTrainRowCard
-import com.example.ui.components.DayFilterSegmentedBar
+import com.example.ui.i18n.LocalAppStrings
 
 @Composable
 fun LineDetailScreen(
     lineId: String,
     trains: List<TrainService>,
-    dayFilter: DayFilter,
-    todayDayFilter: DayFilter,
-    showArabicNames: Boolean,
+    isArabic: Boolean,
     onBack: () -> Unit,
     onReverseDirection: () -> Unit,
-    onSelectDayFilter: (DayFilter) -> Unit,
     onStationChipClick: (String) -> Unit,
     onTrainClick: (TrainService) -> Unit,
     modifier: Modifier = Modifier
@@ -57,6 +51,7 @@ fun LineDetailScreen(
 
     val line = SntfScheduleData.lines.firstOrNull { it.id == lineId } ?: return
     val stations = SntfScheduleData.stationsForLine(lineId)
+    val strings = LocalAppStrings.current
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -85,23 +80,14 @@ fun LineDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back)
+                                contentDescription = strings.actionBack
                             )
                         }
-                        Column {
-                            Text(
-                                text = line.titleFr,
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            if (showArabicNames) {
-                                Text(
-                                    text = line.titleAr,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                        Text(
+                            text = line.displayTitle(isArabic),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
 
                     Surface(
@@ -116,7 +102,7 @@ fun LineDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.SwapHoriz,
-                                contentDescription = stringResource(R.string.switch_direction),
+                                contentDescription = strings.switchDirection,
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -124,18 +110,10 @@ fun LineDetailScreen(
                 }
             }
 
-            item(key = "detail_day_filter") {
-                DayFilterSegmentedBar(
-                    selected = dayFilter,
-                    todayFilter = todayDayFilter,
-                    onSelect = onSelectDayFilter
-                )
-            }
-
             item(key = "stations_row") {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Gares desservies (appuyez pour rechercher)",
+                        text = strings.servedStationsHint,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp)
@@ -147,7 +125,7 @@ fun LineDetailScreen(
                         items(stations, key = { it.id }) { station ->
                             AssistChip(
                                 onClick = { onStationChipClick(station.id) },
-                                label = { Text(station.nameFr) },
+                                label = { Text(station.displayName(isArabic)) },
                                 shape = CircleShape
                             )
                         }
@@ -158,7 +136,7 @@ fun LineDetailScreen(
             item(key = "trains_count") {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "${trains.size} trains programmés",
+                    text = strings.scheduledTrainsCount(trains.size),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 4.dp)
@@ -176,6 +154,7 @@ fun LineDetailScreen(
                     arrivalMinutes = lastStop.arrivalMinutes,
                     rule = train.rule,
                     isKabylie = train.lineId.contains("oued_aissi"),
+                    isArabic = isArabic,
                     onClick = { onTrainClick(train) },
                     modifier = Modifier.animateItem()
                 )

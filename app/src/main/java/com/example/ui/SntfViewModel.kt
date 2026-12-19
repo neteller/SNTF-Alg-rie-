@@ -1,6 +1,8 @@
 package com.example.ui
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.FavoriteRouteEntity
@@ -10,6 +12,8 @@ import com.example.data.model.JourneyOption
 import com.example.data.model.TrainService
 import com.example.data.repository.SntfRepository
 import com.example.data.schedule.SntfScheduleData
+import com.example.ui.i18n.ArabicStrings
+import com.example.ui.i18n.FrenchStrings
 import java.util.Calendar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,15 +41,16 @@ data class SntfFilterState(
     val activeTab: AppTab = AppTab.ROUTES,
     val fromStationId: String = "alger",
     val toStationId: String = "thenia",
-    val dayFilter: DayFilter = defaultTodayFilter(),
+    val dayFilter: DayFilter = DayFilter.ALL,
     val includeTransfers: Boolean = true,
     val onlyUpcoming: Boolean = false,
-    val showArabicNames: Boolean = true,
+    val isArabicMode: Boolean = false,
+    val isDarkTheme: Boolean = false,
     val pickerTarget: StationPickerTarget = StationPickerTarget.NONE,
     val selectedJourneyKey: String? = null,
     val selectedLineId: String? = null,
     val selectedTrainDetail: TrainService? = null,
-    val lineDayFilter: DayFilter = defaultTodayFilter(),
+    val lineDayFilter: DayFilter = DayFilter.ALL,
     val currentMinutesOfDay: Int = currentClockMinutes(),
     val todayDayFilter: DayFilter = defaultTodayFilter(),
     val snackbarMessage: String? = null
@@ -55,11 +60,12 @@ data class SntfUiState(
     val activeTab: AppTab = AppTab.ROUTES,
     val fromStationId: String = "alger",
     val toStationId: String = "thenia",
-    val dayFilter: DayFilter = defaultTodayFilter(),
+    val dayFilter: DayFilter = DayFilter.ALL,
     val todayDayFilter: DayFilter = defaultTodayFilter(),
     val includeTransfers: Boolean = true,
     val onlyUpcoming: Boolean = false,
-    val showArabicNames: Boolean = true,
+    val isArabicMode: Boolean = false,
+    val isDarkTheme: Boolean = false,
     val pickerTarget: StationPickerTarget = StationPickerTarget.NONE,
     val journeys: List<JourneyOption> = emptyList(),
     val nextJourneyKey: String? = null,
@@ -68,7 +74,7 @@ data class SntfUiState(
     val selectedJourney: JourneyOption? = null,
     val selectedLineId: String? = null,
     val lineTrains: List<TrainService> = emptyList(),
-    val lineDayFilter: DayFilter = defaultTodayFilter(),
+    val lineDayFilter: DayFilter = DayFilter.ALL,
     val selectedTrainDetail: TrainService? = null,
     val currentMinutesOfDay: Int = currentClockMinutes(),
     val snackbarMessage: String? = null
@@ -89,8 +95,18 @@ private fun defaultTodayFilter(): DayFilter {
 }
 
 class SntfViewModel(application: Application) : AndroidViewModel(application) {
+    private val prefs = application.getSharedPreferences("sntf_prefs", Context.MODE_PRIVATE)
+    private val initialDarkTheme = if (prefs.contains("dark_theme")) {
+        prefs.getBoolean("dark_theme", false)
+    } else {
+        (application.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    }
+    private val initialArabicMode = prefs.getBoolean("arabic_mode", false)
     private val repository = SntfRepository(SntfDatabase.getInstance(application).favoriteRouteDao())
-    private val _filterState = MutableStateFlow(SntfFilterState())
+    private val _filterState = MutableStateFlow(
+        SntfFilterState(isDarkTheme = initialDarkTheme, isArabicMode = initialArabicMode)
+    )
 
     val uiState: StateFlow<SntfUiState> = combine(
         _filterState,
@@ -107,11 +123,15 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             allMatches
         }
-        val nextKey = if (state.dayFilter == state.todayDayFilter || state.dayFilter == DayFilter.ALL) {
-            allMatches.firstOrNull { it.departureMinutes >= state.currentMinutesOfDay }?.key
-        } else {
-            null
-        }
+        val nextKey = allMatches.firstOrNull { option ->
+            val runsToday = when (option) {
+                is JourneyOption.Direct -> option.train.rule.runsOn(state.todayDayFilter)
+                is JourneyOption.WithTransfer ->
+                    option.firstLeg.train.rule.runsOn(state.todayDayFilter) &&
+                        option.secondLeg.train.rule.runsOn(state.todayDayFilter)
+            }
+            runsToday && option.departureMinutes >= state.currentMinutesOfDay
+        }?.key
         val currentFavId = FavoriteRouteEntity.makeId(state.fromStationId, state.toStationId)
         val isFav = favorites.any { it.id == currentFavId }
         val selectedJourney = state.selectedJourneyKey?.let { key ->
@@ -129,7 +149,8 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             todayDayFilter = state.todayDayFilter,
             includeTransfers = state.includeTransfers,
             onlyUpcoming = state.onlyUpcoming,
-            showArabicNames = state.showArabicNames,
+            isArabicMode = state.isArabicMode,
+            isDarkTheme = state.isDarkTheme,
             pickerTarget = state.pickerTarget,
             journeys = displayedJourneys,
             nextJourneyKey = nextKey,
@@ -235,19 +256,33 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         _filterState.update { it.copy(onlyUpcoming = !it.onlyUpcoming) }
     }
 
-    fun toggleArabicNames() {
-        _filterState.update { it.copy(showArabicNames = !it.showArabicNames) }
+    fun toggleLanguage() {
+        _filterState.update { current ->
+            val next = !current.isArabicMode
+            prefs.edit().putBoolean("arabic_mode", next).apply()
+            current.copy(isArabicMode = next)
+        }
+    }
+
+    fun toggleTheme() {
+        _filterState.update { current ->
+            val next = !current.isDarkTheme
+            prefs.edit().putBoolean("dark_theme", next).apply()
+            current.copy(isDarkTheme = next)
+        }
     }
 
     fun toggleFavorite(fromId: String, toId: String) {
         viewModelScope.launch {
             val added = repository.toggleFavorite(fromId, toId)
-            val fromName = SntfScheduleData.station(fromId).nameFr
-            val toName = SntfScheduleData.station(toId).nameFr
+            val isAr = _filterState.value.isArabicMode
+            val strings = if (isAr) ArabicStrings else FrenchStrings
+            val fromName = SntfScheduleData.station(fromId).displayName(isAr)
+            val toName = SntfScheduleData.station(toId).displayName(isAr)
             val message = if (added) {
-                "Favori ajouté : $fromName → $toName"
+                strings.favoriteAdded(fromName, toName)
             } else {
-                "Retiré des favoris"
+                strings.favoriteRemoved
             }
             _filterState.update { it.copy(snackbarMessage = message) }
         }
@@ -256,7 +291,8 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
     fun removeFavoriteById(id: String) {
         viewModelScope.launch {
             repository.removeFavorite(id)
-            _filterState.update { it.copy(snackbarMessage = "Trajet retiré des favoris") }
+            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            _filterState.update { it.copy(snackbarMessage = strings.favoriteRemoved) }
         }
     }
 
@@ -301,10 +337,16 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startSearchFromStation(stationId: String) {
         val station = SntfScheduleData.station(stationId)
-        val defaultDest = when {
-            station.id == "alger" || station.id == "agha" -> "thenia"
-            station.orderIndex > 17 -> "thenia"
-            else -> "alger"
+        val defaultDest = when (station.branch) {
+            com.example.data.model.RouteBranch.CENTRAL ->
+                if (station.id == "el_harrach") "alger" else "thenia"
+            com.example.data.model.RouteBranch.THENIA_OUED_AISSI -> "thenia"
+            com.example.data.model.RouteBranch.ZERALDA -> "agha"
+            com.example.data.model.RouteBranch.AIRPORT -> "agha"
+            com.example.data.model.RouteBranch.EL_AFFROUN,
+            com.example.data.model.RouteBranch.WEST_TRUNK -> "alger"
+            com.example.data.model.RouteBranch.ALGER_THENIA,
+            com.example.data.model.RouteBranch.HUB -> "alger"
         }
         selectRoute(fromId = stationId, toId = defaultDest, switchToRoutesTab = true)
     }

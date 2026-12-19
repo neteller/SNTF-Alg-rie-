@@ -25,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.DirectionsTransit
+import androidx.compose.material.icons.rounded.Flight
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,23 +45,25 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.DayFilter
+import com.example.data.model.LineGroup
 import com.example.data.model.OperatingRule
 import com.example.data.model.TransitLine
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.components.RuleBadge
+import com.example.ui.i18n.LocalAppStrings
 
 @Composable
 fun LinesScreen(
-    showArabicNames: Boolean,
+    isArabic: Boolean,
     onOpenLine: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = LocalAppStrings.current
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -75,12 +79,12 @@ fun LinesScreen(
             item(key = "lines_header") {
                 Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
                     Text(
-                        text = stringResource(R.string.tab_lines),
+                        text = strings.tabLines,
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = stringResource(R.string.effective_date_full),
+                        text = strings.effectiveDateFull,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -99,7 +103,7 @@ fun LinesScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         Image(
                             painter = painterResource(id = R.drawable.img_hero_train_1797662985134),
-                            contentDescription = stringResource(R.string.cd_hero_train),
+                            contentDescription = strings.cdHeroTrain,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -108,7 +112,11 @@ fun LinesScreen(
                                 .fillMaxSize()
                                 .background(
                                     Brush.horizontalGradient(
-                                        colors = listOf(
+                                        colors = if (isArabic) listOf(
+                                            Color.Transparent,
+                                            Color(0xB30A3963),
+                                            Color(0xE60A3963)
+                                        ) else listOf(
                                             Color(0xE60A3963),
                                             Color(0xB30A3963),
                                             Color.Transparent
@@ -120,7 +128,7 @@ fun LinesScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterStart)
                                 .padding(horizontal = 20.dp)
-                                .widthIn(max = 220.dp),
+                                .widthIn(max = 240.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Surface(
@@ -128,19 +136,19 @@ fun LinesScreen(
                                 color = Color.White.copy(alpha = 0.2f)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.effective_date_short),
+                                    text = strings.effectiveDateShort,
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = Color.White,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
                             Text(
-                                text = stringResource(R.string.section_official_lines),
+                                text = strings.heroBannerTitle,
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = Color.White
                             )
                             Text(
-                                text = "Alger • Boumerdès • Thénia • Tizi Ouzou",
+                                text = strings.heroBannerSubtitle,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color.White.copy(alpha = 0.9f)
                             )
@@ -149,16 +157,30 @@ fun LinesScreen(
                 }
             }
 
-            items(
-                items = SntfScheduleData.lines,
-                key = { it.id }
-            ) { line ->
-                LineOverviewCard(
-                    line = line,
-                    showArabic = showArabicNames,
-                    trainCount = SntfScheduleData.trainsForLine(line.id, DayFilter.ALL).size,
-                    onClick = { onOpenLine(line.id) }
-                )
+            // Grouped lines across the full Algiers suburban network
+            LineGroup.entries.forEach { group ->
+                val groupLines = SntfScheduleData.lines.filter { it.group == group }
+                if (groupLines.isNotEmpty()) {
+                    item(key = "grp_${group.name}") {
+                        Text(
+                            text = group.displayLabel(isArabic),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 6.dp, top = 8.dp, bottom = 2.dp)
+                        )
+                    }
+                    items(
+                        items = groupLines,
+                        key = { it.id }
+                    ) { line ->
+                        LineOverviewCard(
+                            line = line,
+                            isArabic = isArabic,
+                            trainCount = SntfScheduleData.trainsForLine(line.id, DayFilter.ALL).size,
+                            onClick = { onOpenLine(line.id) }
+                        )
+                    }
+                }
             }
 
             // Official legend card from the PDFs
@@ -177,27 +199,27 @@ fun LinesScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.section_legend),
+                            text = strings.sectionLegend,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         LegendRow(
                             rule = OperatingRule.DAILY,
-                            description = stringResource(R.string.legend_daily_desc)
+                            description = strings.legendDailyDesc
                         )
                         LegendRow(
                             rule = OperatingRule.EXCEPT_FRIDAY,
-                            description = stringResource(R.string.legend_no_friday_desc)
+                            description = strings.legendNoFridayDesc
                         )
                         LegendRow(
                             rule = OperatingRule.FRIDAY_ONLY,
-                            description = stringResource(R.string.legend_friday_only_desc)
+                            description = strings.legendFridayOnlyDesc
                         )
                     }
                 }
             }
 
-            // External official website link for other SNTF network lines
+            // External official website link
             item(key = "official_site_card") {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -212,7 +234,7 @@ fun LinesScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.info_other_lines),
+                            text = strings.infoOtherLines,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -233,7 +255,7 @@ fun LinesScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.size(6.dp))
-                            Text(stringResource(R.string.action_open_website))
+                            Text(strings.actionOpenWebsite)
                         }
                     }
                 }
@@ -245,19 +267,35 @@ fun LinesScreen(
 @Composable
 private fun LineOverviewCard(
     line: TransitLine,
-    showArabic: Boolean,
+    isArabic: Boolean,
     trainCount: Int,
     onClick: () -> Unit
 ) {
-    val iconContainer = if (line.isKabylieBranch) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.primaryContainer
+    val iconContainer = when (line.group) {
+        LineGroup.AIRPORT -> MaterialTheme.colorScheme.tertiaryContainer
+        LineGroup.TRANSVERSAL -> MaterialTheme.colorScheme.secondaryContainer
+        LineGroup.EAST -> if (line.isKabylieBranch) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        }
+        LineGroup.WEST -> MaterialTheme.colorScheme.primaryContainer
     }
-    val iconTint = if (line.isKabylieBranch) {
-        MaterialTheme.colorScheme.secondary
-    } else {
-        MaterialTheme.colorScheme.primary
+    val iconTint = when (line.group) {
+        LineGroup.AIRPORT -> MaterialTheme.colorScheme.tertiary
+        LineGroup.TRANSVERSAL -> MaterialTheme.colorScheme.secondary
+        LineGroup.EAST -> if (line.isKabylieBranch) {
+            MaterialTheme.colorScheme.secondary
+        } else {
+            MaterialTheme.colorScheme.primary
+        }
+        LineGroup.WEST -> MaterialTheme.colorScheme.primary
+    }
+    val icon = when (line.group) {
+        LineGroup.AIRPORT -> Icons.Rounded.Flight
+        LineGroup.TRANSVERSAL -> Icons.Rounded.SwapHoriz
+        LineGroup.EAST -> if (line.isKabylieBranch) Icons.Rounded.DirectionsTransit else Icons.Rounded.Train
+        LineGroup.WEST -> Icons.Rounded.Train
     }
 
     Card(
@@ -284,29 +322,23 @@ private fun LineOverviewCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (line.isKabylieBranch) Icons.Rounded.DirectionsTransit else Icons.Rounded.Train,
+                    imageVector = icon,
                     contentDescription = null,
                     tint = iconTint,
                     modifier = Modifier.size(24.dp)
                 )
             }
 
+            val strings = LocalAppStrings.current
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = line.titleFr,
+                    text = line.displayTitle(isArabic),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                if (showArabic) {
-                    Text(
-                        text = line.titleAr,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "$trainCount trains • ${line.subtitleFr}",
+                    text = strings.lineSubtitleWithCount(trainCount, line.displaySubtitle(isArabic)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -314,7 +346,7 @@ private fun LineOverviewCard(
 
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = stringResource(R.string.action_view_timetable),
+                contentDescription = strings.actionViewTimetable,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )

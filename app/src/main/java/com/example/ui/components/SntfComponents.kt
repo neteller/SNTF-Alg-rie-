@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -25,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwapVert
@@ -49,19 +49,17 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
-import com.example.data.model.DayFilter
 import com.example.data.model.JourneyOption
 import com.example.data.model.OperatingRule
 import com.example.data.model.Station
-import com.example.data.model.formatCountdown
-import com.example.data.model.formatDuration
 import com.example.data.model.formatMinutes
 import com.example.data.schedule.SntfScheduleData
+import com.example.ui.i18n.LocalAppStrings
+import com.example.ui.i18n.formatCountdownLocalized
+import com.example.ui.i18n.formatDurationLocalized
 import com.example.ui.theme.SntfAmber
 import com.example.ui.theme.SntfAmberContainer
 import com.example.ui.theme.SntfFriday
@@ -131,8 +129,9 @@ fun RuleBadge(
                     .clip(CircleShape)
                     .background(dotColor)
             )
+            val strings = LocalAppStrings.current
             Text(
-                text = if (compact) rule.code else rule.labelFr,
+                text = if (compact) rule.code else rule.displayLabel(strings.isArabic),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = content,
                 maxLines = 1
@@ -183,76 +182,33 @@ fun TrainNumberChip(
 }
 
 @Composable
-fun DayFilterSegmentedBar(
-    selected: DayFilter,
-    todayFilter: DayFilter,
-    onSelect: (DayFilter) -> Unit,
+fun NoFridayHolidayNote(
+    isArabic: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val (container, content) = ruleColors(OperatingRule.EXCEPT_FRIDAY)
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = RoundedCornerShape(12.dp),
+        color = container.copy(alpha = 0.72f)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            DayFilter.entries.forEach { filter ->
-                val isSelected = selected == filter
-                val bg by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "day_bg"
-                )
-                val fg by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "day_fg"
-                )
-                val isToday = filter == todayFilter
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .minimumInteractiveComponentSize()
-                        .height(42.dp)
-                        .clip(CircleShape)
-                        .background(bg)
-                        .clickable { onSelect(filter) }
-                        .testTag("day_filter_${filter.name.lowercase()}"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        if (isToday) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (isSelected) MaterialTheme.colorScheme.onPrimary
-                                        else MaterialTheme.colorScheme.secondary
-                                    )
-                            )
-                        }
-                        Text(
-                            text = filter.labelFr,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = fg,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
+            Icon(
+                imageVector = Icons.Rounded.Info,
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(14.dp)
+            )
+            val strings = LocalAppStrings.current
+            Text(
+                text = strings.nbNoFridayHolidays,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                color = content
+            )
         }
     }
 }
@@ -262,7 +218,7 @@ fun RoutePickerCard(
     origin: Station,
     destination: Station,
     isFavorite: Boolean,
-    showArabicNames: Boolean,
+    isArabic: Boolean,
     onOriginClick: () -> Unit,
     onDestinationClick: () -> Unit,
     onSwapClick: () -> Unit,
@@ -300,15 +256,16 @@ fun RoutePickerCard(
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
             ) {
+                val strings = LocalAppStrings.current
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         StationSelectorRow(
-                            label = stringResource(R.string.label_departure),
+                            label = strings.labelDeparture,
                             station = origin,
-                            showArabic = showArabicNames,
+                            isArabic = isArabic,
                             isOrigin = true,
                             onClick = onOriginClick,
                             testTag = "origin_station_selector"
@@ -334,9 +291,9 @@ fun RoutePickerCard(
                             )
                         }
                         StationSelectorRow(
-                            label = stringResource(R.string.label_arrival),
+                            label = strings.labelArrival,
                             station = destination,
-                            showArabic = showArabicNames,
+                            isArabic = isArabic,
                             isOrigin = false,
                             onClick = onDestinationClick,
                             testTag = "destination_station_selector"
@@ -357,10 +314,7 @@ fun RoutePickerCard(
                         ) {
                             Icon(
                                 imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                contentDescription = stringResource(
-                                    if (isFavorite) R.string.action_favorite_remove
-                                    else R.string.action_favorite_add
-                                ),
+                                contentDescription = if (isFavorite) strings.actionFavoriteRemove else strings.actionFavoriteAdd,
                                 tint = if (isFavorite) {
                                     MaterialTheme.colorScheme.tertiary
                                 } else {
@@ -385,7 +339,7 @@ fun RoutePickerCard(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.SwapVert,
-                                    contentDescription = stringResource(R.string.action_swap_stations),
+                                    contentDescription = strings.actionSwapStations,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
                                         .size(22.dp)
@@ -404,7 +358,7 @@ fun RoutePickerCard(
 private fun StationSelectorRow(
     label: String,
     station: Station,
-    showArabic: Boolean,
+    isArabic: Boolean,
     isOrigin: Boolean,
     onClick: () -> Unit,
     testTag: String
@@ -441,28 +395,13 @@ private fun StationSelectorRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(1.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = station.nameFr,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (showArabic) {
-                    Text(
-                        text = station.nameAr,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+            Text(
+                text = station.displayName(isArabic),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -472,6 +411,7 @@ fun JourneyCard(
     journey: JourneyOption,
     isNextDeparture: Boolean,
     currentMinutes: Int,
+    isArabic: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -503,6 +443,7 @@ fun JourneyCard(
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 16.dp)
         ) {
+            val strings = LocalAppStrings.current
             // Top metadata row
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -518,10 +459,11 @@ fun JourneyCard(
                             val isKabylie = journey.train.lineId.contains("oued_aissi")
                             TrainNumberChip(number = journey.train.number, isKabylie = isKabylie)
                             Text(
-                                text = "→ ${journey.train.destinationLabel}",
+                                text = strings.destArrow(SntfScheduleData.localizeLabel(journey.train.destinationLabel, isArabic)),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         is JourneyOption.WithTransfer -> {
@@ -560,7 +502,7 @@ fun JourneyCard(
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = formatCountdown(minutesUntil),
+                                text = formatCountdownLocalized(minutesUntil, isArabic),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSecondary
                             )
@@ -592,7 +534,7 @@ fun JourneyCard(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = formatDuration(journey.totalDurationMinutes),
+                        text = formatDurationLocalized(journey.totalDurationMinutes, isArabic),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -638,11 +580,11 @@ fun JourneyCard(
                     val stopSummary = when (journey) {
                         is JourneyOption.Direct -> {
                             val inter = (journey.segmentStops.size - 2).coerceAtLeast(0)
-                            if (inter == 0) "Direct • sans arrêt" else "Direct • $inter arrêts"
+                            strings.directWithStops(inter)
                         }
                         is JourneyOption.WithTransfer -> {
-                            val hub = SntfScheduleData.station(journey.transferStationId).nameFr
-                            "Corresp. $hub • ${journey.waitMinutes} min"
+                            val hub = SntfScheduleData.station(journey.transferStationId).displayName(isArabic)
+                            strings.transferSummary(hub, journey.waitMinutes)
                         }
                     }
                     Text(
@@ -678,11 +620,19 @@ fun JourneyCard(
                         Spacer(modifier = Modifier.width(1.dp))
                     }
                     Text(
-                        text = "Voir les arrêts",
+                        text = strings.viewStops,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
+            }
+
+            if (journey.excludesFridayAndHolidays) {
+                Spacer(modifier = Modifier.height(10.dp))
+                NoFridayHolidayNote(
+                    isArabic = isArabic,
+                    modifier = Modifier.testTag("nb_no_friday_${journey.key}")
+                )
             }
         }
     }
@@ -697,6 +647,7 @@ fun CompactTrainRowCard(
     arrivalMinutes: Int,
     rule: OperatingRule,
     isKabylie: Boolean,
+    isArabic: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -709,53 +660,68 @@ fun CompactTrainRowCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.weight(1f)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                TrainNumberChip(number = number, isKabylie = isKabylie)
-                Column {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    TrainNumberChip(number = number, isKabylie = isKabylie)
+                    Column {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = formatMinutes(departureMinutes),
+                                style = TimeCompactStyle,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.ArrowDownward,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .size(13.dp)
+                                    .rotate(-90f)
+                            )
+                            Text(
+                                text = formatMinutes(arrivalMinutes),
+                                style = TimeCompactStyle,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        val strings = LocalAppStrings.current
+                        val oLabel = SntfScheduleData.localizeLabel(originLabel, isArabic)
+                        val dLabel = SntfScheduleData.localizeLabel(destinationLabel, isArabic)
                         Text(
-                            text = formatMinutes(departureMinutes),
-                            style = TimeCompactStyle,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowDownward,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .size(13.dp)
-                                .rotate(-90f)
-                        )
-                        Text(
-                            text = formatMinutes(arrivalMinutes),
-                            style = TimeCompactStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = strings.routeArrow(oLabel, dLabel),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Text(
-                        text = "$originLabel → $destinationLabel",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
+                RuleBadge(rule = rule, compact = false)
             }
-            RuleBadge(rule = rule, compact = false)
+
+            if (rule == OperatingRule.EXCEPT_FRIDAY) {
+                NoFridayHolidayNote(
+                    isArabic = isArabic,
+                    modifier = Modifier.testTag("nb_no_friday_train_$number")
+                )
+            }
         }
     }
 }

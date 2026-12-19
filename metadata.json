@@ -1,6 +1,6 @@
 {
   "name": "SNTF Algérie",
-  "description": "Horaires officiels des trains de la banlieue Est d'Alger (Alger, Thénia, Tizi Ouzou, Oued Aissi) — programme du 19 septembre 2026 avec trajets favoris hors ligne.",
+  "description": "Horaires officiels SNTF de toute la banlieue d'Alger (Thénia, Tizi Ouzou, Oued Aissi, El Affroun, Zéralda, Aéroport, transversales) — programme du 19 septembre 2026 avec favoris hors ligne et thème clair/sombre.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

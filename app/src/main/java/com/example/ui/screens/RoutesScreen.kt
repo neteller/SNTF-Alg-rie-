@@ -39,18 +39,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.R
-import com.example.data.model.DayFilter
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.SntfUiState
 import com.example.ui.StationPickerTarget
-import com.example.ui.components.DayFilterSegmentedBar
+import com.example.ui.components.DayNightThemeToggle
 import com.example.ui.components.JourneyCard
 import com.example.ui.components.RoutePickerCard
+import com.example.ui.i18n.LocalAppStrings
 
 @Composable
 fun RoutesScreen(
@@ -58,17 +56,17 @@ fun RoutesScreen(
     onOpenPicker: (StationPickerTarget) -> Unit,
     onSwapStations: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onSelectDayFilter: (DayFilter) -> Unit,
     onToggleTransfers: () -> Unit,
     onToggleUpcoming: () -> Unit,
-    onToggleArabic: () -> Unit,
+    onToggleLanguage: () -> Unit,
+    onToggleTheme: () -> Unit,
     onJourneyClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val origin = SntfScheduleData.station(uiState.fromStationId)
     val destination = SntfScheduleData.station(uiState.toStationId)
-    val crossesHub = (origin.orderIndex < 17 && destination.orderIndex > 17) ||
-        (origin.orderIndex > 17 && destination.orderIndex < 17)
+    val crossesHub = SntfScheduleData.transferHubsFor(origin.id, destination.id).isNotEmpty()
+    val strings = LocalAppStrings.current
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -92,7 +90,7 @@ fun RoutesScreen(
                 ) {
                     Column {
                         Text(
-                            text = stringResource(R.string.app_name),
+                            text = strings.appName,
                             style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -107,43 +105,53 @@ fun RoutesScreen(
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "Programme du ${stringResource(R.string.effective_date_short)}",
+                                text = strings.programDatePrefix,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
-                    FilterChip(
-                        selected = uiState.showArabicNames,
-                        onClick = onToggleArabic,
-                        label = {
-                            Text(
-                                text = "FR / AR",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Rounded.Translate,
-                                contentDescription = null,
-                                modifier = Modifier.size(15.dp)
-                            )
-                        },
-                        shape = CircleShape,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.primary
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = uiState.showArabicNames,
-                            borderColor = MaterialTheme.colorScheme.outlineVariant,
-                            selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-                        ),
-                        modifier = Modifier.testTag("toggle_arabic_chip")
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        FilterChip(
+                            selected = uiState.isArabicMode,
+                            onClick = onToggleLanguage,
+                            label = {
+                                Text(
+                                    text = if (uiState.isArabicMode) "AR" else "FR",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Translate,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.primary
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = uiState.isArabicMode,
+                                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                                selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                            ),
+                            modifier = Modifier.testTag("toggle_arabic_chip")
+                        )
+
+                        DayNightThemeToggle(
+                            isDark = uiState.isDarkTheme,
+                            onToggle = onToggleTheme
+                        )
+                    }
                 }
             }
 
@@ -153,20 +161,11 @@ fun RoutesScreen(
                     origin = origin,
                     destination = destination,
                     isFavorite = uiState.isCurrentRouteFavorite,
-                    showArabicNames = uiState.showArabicNames,
+                    isArabic = uiState.isArabicMode,
                     onOriginClick = { onOpenPicker(StationPickerTarget.ORIGIN) },
                     onDestinationClick = { onOpenPicker(StationPickerTarget.DESTINATION) },
                     onSwapClick = onSwapStations,
                     onFavoriteClick = onToggleFavorite
-                )
-            }
-
-            // Day type segmented bar
-            item(key = "day_filter") {
-                DayFilterSegmentedBar(
-                    selected = uiState.dayFilter,
-                    todayFilter = uiState.todayDayFilter,
-                    onSelect = onSelectDayFilter
                 )
             }
 
@@ -181,11 +180,7 @@ fun RoutesScreen(
                 ) {
                     val count = uiState.journeys.size
                     Text(
-                        text = when (count) {
-                            0 -> "Aucun départ"
-                            1 -> "1 départ"
-                            else -> "$count départs"
-                        },
+                        text = strings.departuresCount(count),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -204,7 +199,7 @@ fun RoutesScreen(
                                 onClick = onToggleTransfers,
                                 label = {
                                     Text(
-                                        text = stringResource(R.string.filter_transfers),
+                                        text = strings.filterTransfers,
                                         style = MaterialTheme.typography.labelMedium
                                     )
                                 },
@@ -225,7 +220,7 @@ fun RoutesScreen(
                             onClick = onToggleUpcoming,
                             label = {
                                 Text(
-                                    text = stringResource(R.string.filter_upcoming),
+                                    text = strings.filterUpcoming,
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             },
@@ -275,20 +270,14 @@ fun RoutesScreen(
                             }
                             Spacer(modifier = Modifier.height(14.dp))
                             Text(
-                                text = stringResource(
-                                    if (uiState.onlyUpcoming) R.string.all_trains_departed
-                                    else R.string.no_trains_found
-                                ),
+                                text = if (uiState.onlyUpcoming) strings.allTrainsDeparted else strings.noTrainsFound,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = stringResource(
-                                    if (uiState.onlyUpcoming) R.string.all_trains_departed_hint
-                                    else R.string.no_trains_found_hint
-                                ),
+                                text = if (uiState.onlyUpcoming) strings.allTrainsDepartedHint else strings.noTrainsFoundHint,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -296,12 +285,12 @@ fun RoutesScreen(
                             if (uiState.onlyUpcoming) {
                                 Spacer(modifier = Modifier.height(10.dp))
                                 TextButton(onClick = onToggleUpcoming) {
-                                    Text("Afficher toute la journée")
+                                    Text(strings.showAllDay)
                                 }
                             } else if (crossesHub && !uiState.includeTransfers) {
                                 Spacer(modifier = Modifier.height(10.dp))
                                 TextButton(onClick = onToggleTransfers) {
-                                    Text("Inclure les correspondances")
+                                    Text(strings.includeTransfersAction)
                                 }
                             }
                         }
@@ -316,6 +305,7 @@ fun RoutesScreen(
                         journey = journey,
                         isNextDeparture = journey.key == uiState.nextJourneyKey,
                         currentMinutes = uiState.currentMinutesOfDay,
+                        isArabic = uiState.isArabicMode,
                         onClick = { onJourneyClick(journey.key) },
                         modifier = Modifier.animateItem()
                     )

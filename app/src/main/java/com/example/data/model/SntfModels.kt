@@ -8,6 +8,8 @@ enum class OperatingRule(val code: String, val labelFr: String, val labelAr: Str
     EXCEPT_FRIDAY("[1]", "Hors vendredi", "لا يسير أيام الجمعة"),
     FRIDAY_ONLY("[2]", "Vendredi seul.", "يسير أيام الجمعة فقط");
 
+    fun displayLabel(isArabic: Boolean): String = if (isArabic) labelAr else labelFr
+
     fun runsOn(filter: DayFilter): Boolean = when (filter) {
         DayFilter.ALL -> true
         DayFilter.WEEKDAYS -> this == DAILY || this == EXCEPT_FRIDAY
@@ -22,9 +24,23 @@ enum class DayFilter(val labelFr: String) {
 }
 
 enum class RouteBranch {
+    CENTRAL,
     ALGER_THENIA,
+    HUB,
     THENIA_OUED_AISSI,
-    HUB
+    WEST_TRUNK,
+    EL_AFFROUN,
+    ZERALDA,
+    AIRPORT
+}
+
+enum class LineGroup(val labelFr: String, val labelAr: String) {
+    EAST("Banlieue Est & Kabylie", "الضاحية الشرقية والقبائل"),
+    WEST("Banlieue Ouest", "الضاحية الغربية"),
+    AIRPORT("Navette Aéroport", "قطار المطار"),
+    TRANSVERSAL("Lignes transversales", "الخطوط العابرة");
+
+    fun displayLabel(isArabic: Boolean): String = if (isArabic) labelAr else labelFr
 }
 
 @Immutable
@@ -35,7 +51,9 @@ data class Station(
     val shortCode: String,
     val branch: RouteBranch,
     val orderIndex: Int
-)
+) {
+    fun displayName(isArabic: Boolean): String = if (isArabic) nameAr else nameFr
+}
 
 @Immutable
 data class TrainStop(
@@ -62,12 +80,17 @@ data class TransitLine(
     val titleFr: String,
     val titleAr: String,
     val subtitleFr: String,
+    val subtitleAr: String = subtitleFr,
     val originStationId: String,
     val destinationStationId: String,
     val reverseLineId: String,
     val isEastbound: Boolean,
-    val isKabylieBranch: Boolean
-)
+    val isKabylieBranch: Boolean,
+    val group: LineGroup = LineGroup.EAST
+) {
+    fun displayTitle(isArabic: Boolean): String = if (isArabic) titleAr else titleFr
+    fun displaySubtitle(isArabic: Boolean): String = if (isArabic) subtitleAr else subtitleFr
+}
 
 @Immutable
 sealed interface JourneyOption {
@@ -76,6 +99,7 @@ sealed interface JourneyOption {
     val arrivalMinutes: Int
     val totalDurationMinutes: Int
     val primaryRule: OperatingRule
+    val excludesFridayAndHolidays: Boolean
 
     @Immutable
     data class Direct(
@@ -89,6 +113,7 @@ sealed interface JourneyOption {
         override val arrivalMinutes: Int = toStop.arrivalMinutes
         override val totalDurationMinutes: Int = arrivalMinutes - departureMinutes
         override val primaryRule: OperatingRule = train.rule
+        override val excludesFridayAndHolidays: Boolean = train.rule == OperatingRule.EXCEPT_FRIDAY
     }
 
     @Immutable
@@ -98,7 +123,7 @@ sealed interface JourneyOption {
         val transferStationId: String,
         val waitMinutes: Int
     ) : JourneyOption {
-        override val key: String = "t_${firstLeg.train.id}_${secondLeg.train.id}"
+        override val key: String = "t_${firstLeg.train.id}_${secondLeg.train.id}_$transferStationId"
         override val departureMinutes: Int = firstLeg.departureMinutes
         override val arrivalMinutes: Int = secondLeg.arrivalMinutes
         override val totalDurationMinutes: Int = arrivalMinutes - departureMinutes
@@ -109,6 +134,9 @@ sealed interface JourneyOption {
                 secondLeg.train.rule == OperatingRule.EXCEPT_FRIDAY -> OperatingRule.EXCEPT_FRIDAY
             else -> OperatingRule.DAILY
         }
+        override val excludesFridayAndHolidays: Boolean =
+            firstLeg.train.rule == OperatingRule.EXCEPT_FRIDAY ||
+                secondLeg.train.rule == OperatingRule.EXCEPT_FRIDAY
     }
 }
 
@@ -116,8 +144,11 @@ sealed interface JourneyOption {
 data class RouteSuggestion(
     val fromId: String,
     val toId: String,
-    val tagFr: String
-)
+    val tagFr: String,
+    val tagAr: String = tagFr
+) {
+    fun displayTag(isArabic: Boolean): String = if (isArabic) tagAr else tagFr
+}
 
 fun formatMinutes(totalMinutes: Int): String {
     val h = (totalMinutes / 60) % 24

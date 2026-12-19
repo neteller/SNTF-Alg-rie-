@@ -34,12 +34,14 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,6 +51,9 @@ import com.example.ui.StationPickerTarget
 import com.example.ui.components.JourneyDetailSheet
 import com.example.ui.components.StationPickerSheet
 import com.example.ui.components.TrainDetailSheet
+import com.example.ui.i18n.ArabicStrings
+import com.example.ui.i18n.FrenchStrings
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.screens.FavoritesScreen
 import com.example.ui.screens.LineDetailScreen
 import com.example.ui.screens.LinesScreen
@@ -60,8 +65,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SntfTheme {
-                SntfApp()
+            val viewModel: SntfViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val strings = if (uiState.isArabicMode) ArabicStrings else FrenchStrings
+            val layoutDirection = if (uiState.isArabicMode) LayoutDirection.Rtl else LayoutDirection.Ltr
+            SntfTheme(darkTheme = uiState.isDarkTheme) {
+                CompositionLocalProvider(
+                    LocalAppStrings provides strings,
+                    LocalLayoutDirection provides layoutDirection
+                ) {
+                    SntfApp(viewModel = viewModel, uiState = uiState)
+                }
             }
         }
     }
@@ -69,10 +83,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun SntfApp(
-    viewModel: SntfViewModel = viewModel()
+    viewModel: SntfViewModel,
+    uiState: com.example.ui.SntfUiState
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val strings = LocalAppStrings.current
 
     LaunchedEffect(uiState.snackbarMessage) {
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
@@ -97,10 +112,10 @@ private fun SntfApp(
                         Icon(
                             imageVector = if (uiState.activeTab == AppTab.ROUTES) Icons.Rounded.Train
                             else Icons.Outlined.Train,
-                            contentDescription = stringResource(R.string.tab_routes)
+                            contentDescription = strings.tabRoutes
                         )
                     },
-                    label = { Text(stringResource(R.string.tab_routes)) },
+                    label = { Text(strings.tabRoutes) },
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -128,11 +143,11 @@ private fun SntfApp(
                             Icon(
                                 imageVector = if (uiState.activeTab == AppTab.FAVORITES) Icons.Rounded.Favorite
                                 else Icons.Outlined.FavoriteBorder,
-                                contentDescription = stringResource(R.string.tab_favorites)
+                                contentDescription = strings.tabFavorites
                             )
                         }
                     },
-                    label = { Text(stringResource(R.string.tab_favorites)) },
+                    label = { Text(strings.tabFavorites) },
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -148,10 +163,10 @@ private fun SntfApp(
                         Icon(
                             imageVector = if (uiState.activeTab == AppTab.LINES) Icons.Rounded.Map
                             else Icons.Outlined.Map,
-                            contentDescription = stringResource(R.string.tab_lines)
+                            contentDescription = strings.tabLines
                         )
                     },
-                    label = { Text(stringResource(R.string.tab_lines)) },
+                    label = { Text(strings.tabLines) },
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -183,10 +198,10 @@ private fun SntfApp(
                         onToggleFavorite = {
                             viewModel.toggleFavorite(uiState.fromStationId, uiState.toStationId)
                         },
-                        onSelectDayFilter = viewModel::setDayFilter,
                         onToggleTransfers = viewModel::toggleTransfers,
                         onToggleUpcoming = viewModel::toggleUpcomingOnly,
-                        onToggleArabic = viewModel::toggleArabicNames,
+                        onToggleLanguage = viewModel::toggleLanguage,
+                        onToggleTheme = viewModel::toggleTheme,
                         onJourneyClick = viewModel::openJourneyDetail
                     )
                     tab == AppTab.FAVORITES -> FavoritesScreen(
@@ -199,17 +214,14 @@ private fun SntfApp(
                     tab == AppTab.LINES && selectedLineId != null -> LineDetailScreen(
                         lineId = selectedLineId,
                         trains = uiState.lineTrains,
-                        dayFilter = uiState.lineDayFilter,
-                        todayDayFilter = uiState.todayDayFilter,
-                        showArabicNames = uiState.showArabicNames,
+                        isArabic = uiState.isArabicMode,
                         onBack = viewModel::closeLine,
                         onReverseDirection = viewModel::reverseCurrentLine,
-                        onSelectDayFilter = viewModel::setLineDayFilter,
                         onStationChipClick = viewModel::startSearchFromStation,
                         onTrainClick = viewModel::openTrainDetail
                     )
                     else -> LinesScreen(
-                        showArabicNames = uiState.showArabicNames,
+                        isArabic = uiState.isArabicMode,
                         onOpenLine = viewModel::openLine
                     )
                 }
@@ -221,10 +233,10 @@ private fun SntfApp(
     if (uiState.pickerTarget != StationPickerTarget.NONE) {
         val isOrigin = uiState.pickerTarget == StationPickerTarget.ORIGIN
         StationPickerSheet(
-            title = if (isOrigin) "Gare de départ" else "Gare d'arrivée",
+            title = if (isOrigin) strings.pickerDepartureTitle else strings.pickerArrivalTitle,
             selectedStationId = if (isOrigin) uiState.fromStationId else uiState.toStationId,
             disabledStationId = if (isOrigin) uiState.toStationId else uiState.fromStationId,
-            showArabicNames = uiState.showArabicNames,
+            isArabic = uiState.isArabicMode,
             onSelect = viewModel::selectStation,
             onDismiss = viewModel::closeStationPicker
         )
@@ -234,7 +246,7 @@ private fun SntfApp(
     uiState.selectedJourney?.let { journey ->
         JourneyDetailSheet(
             journey = journey,
-            showArabicNames = uiState.showArabicNames,
+            isArabic = uiState.isArabicMode,
             onDismiss = viewModel::closeJourneyDetail
         )
     }
@@ -243,7 +255,7 @@ private fun SntfApp(
     uiState.selectedTrainDetail?.let { train ->
         TrainDetailSheet(
             train = train,
-            showArabicNames = uiState.showArabicNames,
+            isArabic = uiState.isArabicMode,
             onDismiss = viewModel::closeTrainDetail
         )
     }

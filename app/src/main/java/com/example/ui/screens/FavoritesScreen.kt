@@ -36,18 +36,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.local.FavoriteRouteEntity
 import com.example.data.model.JourneyOption
-import com.example.data.model.formatCountdown
 import com.example.data.model.formatMinutes
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.SntfUiState
+import com.example.ui.i18n.LocalAppStrings
+import com.example.ui.i18n.formatCountdownLocalized
 import com.example.ui.theme.TimeCompactStyle
 
 @Composable
@@ -60,6 +59,7 @@ fun FavoritesScreen(
     modifier: Modifier = Modifier
 ) {
     val favoriteIds = uiState.favorites.map { it.id }.toSet()
+    val strings = LocalAppStrings.current
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -75,12 +75,12 @@ fun FavoritesScreen(
             item(key = "fav_header") {
                 Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
                     Text(
-                        text = stringResource(R.string.tab_favorites),
+                        text = strings.tabFavorites,
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Vos trajets enregistrés pour un accès instantané",
+                        text = strings.favoritesSubtitle,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -117,14 +117,14 @@ fun FavoritesScreen(
                             }
                             Spacer(modifier = Modifier.height(14.dp))
                             Text(
-                                text = stringResource(R.string.section_favorites_empty_title),
+                                text = strings.favoritesEmptyTitle,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = stringResource(R.string.section_favorites_empty_body),
+                                text = strings.favoritesEmptyBody,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -142,7 +142,7 @@ fun FavoritesScreen(
                         favorite = fav,
                         nextJourney = next,
                         currentMinutes = uiState.currentMinutesOfDay,
-                        showArabic = uiState.showArabicNames,
+                        isArabic = uiState.isArabicMode,
                         onClick = { onOpenRoute(fav.fromStationId, fav.toStationId) },
                         onRemove = { onRemoveFavorite(fav.id) },
                         modifier = Modifier.animateItem()
@@ -154,7 +154,7 @@ fun FavoritesScreen(
             item(key = "suggestions_title") {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.section_popular_routes),
+                    text = strings.sectionPopularRoutes,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 4.dp)
@@ -193,7 +193,7 @@ fun FavoritesScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = from.nameFr,
+                                    text = from.displayName(uiState.isArabicMode),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
@@ -206,7 +206,7 @@ fun FavoritesScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = to.nameFr,
+                                    text = to.displayName(uiState.isArabicMode),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
@@ -214,7 +214,7 @@ fun FavoritesScreen(
                                 )
                             }
                             Text(
-                                text = suggestion.tagFr,
+                                text = suggestion.displayTag(uiState.isArabicMode),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -226,10 +226,7 @@ fun FavoritesScreen(
                         ) {
                             Icon(
                                 imageVector = if (isFav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                contentDescription = stringResource(
-                                    if (isFav) R.string.action_favorite_remove
-                                    else R.string.action_favorite_add
-                                ),
+                                contentDescription = if (isFav) strings.actionFavoriteRemove else strings.actionFavoriteAdd,
                                 tint = if (isFav) MaterialTheme.colorScheme.tertiary
                                 else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -246,13 +243,14 @@ private fun FavoriteRouteCard(
     favorite: FavoriteRouteEntity,
     nextJourney: JourneyOption?,
     currentMinutes: Int,
-    showArabic: Boolean,
+    isArabic: Boolean,
     onClick: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val from = SntfScheduleData.station(favorite.fromStationId)
     val to = SntfScheduleData.station(favorite.toStationId)
+    val strings = LocalAppStrings.current
 
     Card(
         onClick = onClick,
@@ -280,7 +278,7 @@ private fun FavoriteRouteCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = from.nameFr,
+                        text = from.displayName(isArabic),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -294,7 +292,7 @@ private fun FavoriteRouteCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = to.nameFr,
+                        text = to.displayName(isArabic),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -309,18 +307,10 @@ private fun FavoriteRouteCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = stringResource(R.string.action_favorite_remove),
+                        contentDescription = strings.actionFavoriteRemove,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-
-            if (showArabic) {
-                Text(
-                    text = "${from.nameAr} ← ${to.nameAr}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -355,7 +345,7 @@ private fun FavoriteRouteCard(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                             Text(
-                                text = "• ${formatCountdown(waitMin)}",
+                                text = "• ${formatCountdownLocalized(waitMin, isArabic)}",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
@@ -363,14 +353,14 @@ private fun FavoriteRouteCard(
                     }
                 } else {
                     Text(
-                        text = "Plus de départ aujourd'hui",
+                        text = strings.noMoreDeparturesToday,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 Text(
-                    text = "Horaires",
+                    text = strings.schedulesCta,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )

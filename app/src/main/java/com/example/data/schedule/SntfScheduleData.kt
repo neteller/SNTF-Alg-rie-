@@ -2,6 +2,7 @@ package com.example.data.schedule
 
 import com.example.data.model.DayFilter
 import com.example.data.model.JourneyOption
+import com.example.data.model.LineGroup
 import com.example.data.model.OperatingRule
 import com.example.data.model.RouteBranch
 import com.example.data.model.RouteSuggestion
@@ -20,12 +21,15 @@ object SntfScheduleData {
     const val OFFICIAL_WEBSITE = "https://www.sntf.dz"
 
     val stations: List<Station> = listOf(
-        Station("alger", "Alger", "الجزائر", "ALG", RouteBranch.ALGER_THENIA, 0),
-        Station("agha", "Agha", "آغا", "AGH", RouteBranch.ALGER_THENIA, 1),
-        Station("ateliers", "Les Ateliers", "الورشات", "ATL", RouteBranch.ALGER_THENIA, 2),
-        Station("hussein_dey", "Hussein Dey", "حسين داي", "HDY", RouteBranch.ALGER_THENIA, 3),
-        Station("caroubier", "Caroubier", "خروبة", "CRB", RouteBranch.ALGER_THENIA, 4),
-        Station("el_harrach", "El Harrach", "الحراش", "HRH", RouteBranch.ALGER_THENIA, 5),
+        // Central shared trunk (Alger - El Harrach)
+        Station("alger", "Alger", "الجزائر", "ALG", RouteBranch.CENTRAL, 0),
+        Station("agha", "Agha", "آغا", "AGH", RouteBranch.CENTRAL, 1),
+        Station("ateliers", "Les Ateliers", "الورشات", "ATL", RouteBranch.CENTRAL, 2),
+        Station("hussein_dey", "Hussein Dey", "حسين داي", "HDY", RouteBranch.CENTRAL, 3),
+        Station("caroubier", "Caroubier", "خروبة", "CRB", RouteBranch.CENTRAL, 4),
+        Station("el_harrach", "El Harrach", "الحراش", "HRH", RouteBranch.CENTRAL, 5),
+
+        // East branch (Oued Smar - Thénia)
         Station("oued_smar", "Oued Smar", "وادي السمار", "OSM", RouteBranch.ALGER_THENIA, 6),
         Station("bab_ezzouar", "Bab Ezzouar", "باب الزوار", "BZR", RouteBranch.ALGER_THENIA, 7),
         Station("dar_el_beida", "Dar El Beida", "الدار البيضاء", "DEB", RouteBranch.ALGER_THENIA, 8),
@@ -38,6 +42,8 @@ object SntfScheduleData {
         Station("boumerdes", "Boumerdès", "بومرداس", "BMD", RouteBranch.ALGER_THENIA, 15),
         Station("tidjelabine", "Tidjelabine", "تيجلابين", "TDJ", RouteBranch.ALGER_THENIA, 16),
         Station("thenia", "Thénia", "الثنية", "THN", RouteBranch.HUB, 17),
+
+        // Kabylie branch (Si Mustapha - Oued Aissi)
         Station("si_mustapha", "Si Mustapha", "سي مصطفى", "SMP", RouteBranch.THENIA_OUED_AISSI, 18),
         Station("isser", "Isser", "يسر", "ISR", RouteBranch.THENIA_OUED_AISSI, 19),
         Station("bordj_menaiel", "Bordj Ménaiel", "برج منايل", "BMN", RouteBranch.THENIA_OUED_AISSI, 20),
@@ -48,67 +54,253 @@ object SntfScheduleData {
         Station("tizi_ouzou", "Tizi Ouzou", "تيزي وزو", "TZO", RouteBranch.THENIA_OUED_AISSI, 25),
         Station("kef_naadja", "Kef Naadja", "كاف النعجة", "KFN", RouteBranch.THENIA_OUED_AISSI, 26),
         Station("oued_aissi_univ", "Oued Aissi – Univ.", "واد عيسى-جامعة", "OAU", RouteBranch.THENIA_OUED_AISSI, 27),
-        Station("oued_aissi", "Oued Aissi", "واد عيسى", "OAS", RouteBranch.THENIA_OUED_AISSI, 28)
+        Station("oued_aissi", "Oued Aissi", "واد عيسى", "OAS", RouteBranch.THENIA_OUED_AISSI, 28),
+
+        // West shared trunk (Gué de Constantine - Birtouta)
+        Station("gue_de_constantine", "Gué de Constantine", "جسر قسنطينة", "GDC", RouteBranch.WEST_TRUNK, 29),
+        Station("ain_naadja", "Ain Naadja", "عين النعجة", "ANJ", RouteBranch.WEST_TRUNK, 30),
+        Station("baba_ali", "Baba Ali", "بابا علي", "BBA", RouteBranch.WEST_TRUNK, 31),
+        Station("birtouta", "Birtouta", "بئر توتة", "BRT", RouteBranch.WEST_TRUNK, 32),
+
+        // El Affroun branch (Boufarik - El Affroun)
+        Station("boufarik", "Boufarik", "بوفاريك", "BFK", RouteBranch.EL_AFFROUN, 33),
+        Station("beni_mered", "Beni Mered", "بني مراد", "BMR", RouteBranch.EL_AFFROUN, 34),
+        Station("blida", "Blida", "البليدة", "BLD", RouteBranch.EL_AFFROUN, 35),
+        Station("chiffa", "Chiffa", "شفة", "CHF", RouteBranch.EL_AFFROUN, 36),
+        Station("mouzaia", "Mouzaia", "موزاية", "MZA", RouteBranch.EL_AFFROUN, 37),
+        Station("el_affroun", "El Affroun", "العفرون", "AFR", RouteBranch.EL_AFFROUN, 38),
+
+        // Zéralda branch (Tessala El Merdja - Zéralda)
+        Station("tessala_el_merdja", "Tessala El Merdja", "تسالة المرجة", "TEM", RouteBranch.ZERALDA, 39),
+        Station("sidi_abdellah", "Sidi Abdellah", "سيدي عبد الله", "SAB", RouteBranch.ZERALDA, 40),
+        Station("sidi_abdellah_univ", "Sidi Abdellah – Univ.", "سيدي عبد الله-ج", "SAU", RouteBranch.ZERALDA, 41),
+        Station("zeralda", "Zéralda", "زرالدة", "ZRL", RouteBranch.ZERALDA, 42),
+
+        // Airport branch
+        Station("aeroport", "Aéroport H. Boumediene", "مطار هواري بومدين", "ALG-A", RouteBranch.AIRPORT, 43)
     )
 
     val stationById: Map<String, Station> = stations.associateBy { it.id }
 
     fun station(id: String): Station = stationById.getValue(id)
 
+    private val labelArMap: Map<String, String> by lazy {
+        buildMap {
+            stations.forEach { put(it.nameFr, it.nameAr) }
+            put("Bouira", "البويرة")
+            put("Aéroport", "مطار هواري بومدين")
+            put("Oued Aissi", "واد عيسى")
+            put("Thénia", "الثنية")
+            put("Alger", "الجزائر")
+            put("Agha", "آغا")
+            put("Réghaia", "رغاية")
+            put("El Affroun", "العفرون")
+            put("Zéralda", "زرالدة")
+        }
+    }
+
+    fun localizeLabel(labelFr: String, isArabic: Boolean): String =
+        if (isArabic) labelArMap[labelFr] ?: labelFr else labelFr
+
     val lines: List<TransitLine> = listOf(
+        // East & Kabylie
         TransitLine(
             id = "alger_thenia",
             titleFr = "Alger → Thénia",
             titleAr = "الجزائر ← الثنية",
             subtitleFr = "Banlieue Est • incl. directs Bouira & Oued Aissi",
+            subtitleAr = "الضاحية الشرقية • يشمل قطارات البويرة وواد عيسى",
             originStationId = "alger",
             destinationStationId = "thenia",
             reverseLineId = "thenia_alger",
             isEastbound = true,
-            isKabylieBranch = false
+            isKabylieBranch = false,
+            group = LineGroup.EAST
         ),
         TransitLine(
             id = "thenia_alger",
             titleFr = "Thénia → Alger",
             titleAr = "الثنية ← الجزائر",
             subtitleFr = "Banlieue Est • incl. directs Oued Aissi & Bouira",
+            subtitleAr = "الضاحية الشرقية • يشمل قطارات واد عيسى والبويرة",
             originStationId = "thenia",
             destinationStationId = "alger",
             reverseLineId = "alger_thenia",
             isEastbound = false,
-            isKabylieBranch = false
+            isKabylieBranch = false,
+            group = LineGroup.EAST
         ),
         TransitLine(
             id = "thenia_oued_aissi",
             titleFr = "Alger / Thénia → Oued Aissi",
             titleAr = "الجزائر / الثنية ← واد عيسى",
             subtitleFr = "Ligne Kabylie via Tizi Ouzou",
+            subtitleAr = "خط القبائل عبر تيزي وزو",
             originStationId = "thenia",
             destinationStationId = "oued_aissi",
             reverseLineId = "oued_aissi_thenia",
             isEastbound = true,
-            isKabylieBranch = true
+            isKabylieBranch = true,
+            group = LineGroup.EAST
         ),
         TransitLine(
             id = "oued_aissi_thenia",
             titleFr = "Oued Aissi → Thénia / Agha",
             titleAr = "واد عيسى ← الثنية / آغا",
             subtitleFr = "Ligne Kabylie via Tizi Ouzou",
+            subtitleAr = "خط القبائل عبر تيزي وزو",
             originStationId = "oued_aissi",
             destinationStationId = "thenia",
             reverseLineId = "thenia_oued_aissi",
             isEastbound = false,
-            isKabylieBranch = true
+            isKabylieBranch = true,
+            group = LineGroup.EAST
+        ),
+
+        // West (El Affroun & Zéralda)
+        TransitLine(
+            id = "alger_el_affroun",
+            titleFr = "Alger → El Affroun",
+            titleAr = "الجزائر ← العفرون",
+            subtitleFr = "Via Blida, Boufarik & Birtouta",
+            subtitleAr = "عبر البليدة، بوفاريك وبئر توتة",
+            originStationId = "alger",
+            destinationStationId = "el_affroun",
+            reverseLineId = "el_affroun_alger",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.WEST
+        ),
+        TransitLine(
+            id = "el_affroun_alger",
+            titleFr = "El Affroun → Alger",
+            titleAr = "العفرون ← الجزائر",
+            subtitleFr = "Via Blida, Boufarik & Birtouta",
+            subtitleAr = "عبر البليدة، بوفاريك وبئر توتة",
+            originStationId = "el_affroun",
+            destinationStationId = "alger",
+            reverseLineId = "alger_el_affroun",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.WEST
+        ),
+        TransitLine(
+            id = "agha_zeralda",
+            titleFr = "Agha → Zéralda",
+            titleAr = "آغا ← زرالدة",
+            subtitleFr = "Via Birtouta & Sidi Abdellah",
+            subtitleAr = "عبر بئر توتة وسيدي عبد الله",
+            originStationId = "agha",
+            destinationStationId = "zeralda",
+            reverseLineId = "zeralda_agha",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.WEST
+        ),
+        TransitLine(
+            id = "zeralda_agha",
+            titleFr = "Zéralda → Agha",
+            titleAr = "زرالدة ← آغا",
+            subtitleFr = "Via Sidi Abdellah & Birtouta",
+            subtitleAr = "عبر سيدي عبد الله وبئر توتة",
+            originStationId = "zeralda",
+            destinationStationId = "agha",
+            reverseLineId = "agha_zeralda",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.WEST
+        ),
+
+        // Airport shuttle
+        TransitLine(
+            id = "agha_aeroport",
+            titleFr = "Agha → Aéroport",
+            titleAr = "آغا ← مطار هواري بومدين",
+            subtitleFr = "Navette rapide 20 min • El Harrach, Bab Ezzouar",
+            subtitleAr = "رحلة سريعة 20 د • الحراش، باب الزوار",
+            originStationId = "agha",
+            destinationStationId = "aeroport",
+            reverseLineId = "aeroport_agha",
+            isEastbound = true,
+            isKabylieBranch = true,
+            group = LineGroup.AIRPORT
+        ),
+        TransitLine(
+            id = "aeroport_agha",
+            titleFr = "Aéroport → Agha",
+            titleAr = "مطار هواري بومدين ← آغا",
+            subtitleFr = "Navette rapide 20 min • Bab Ezzouar, El Harrach",
+            subtitleAr = "رحلة سريعة 20 د • باب الزوار، الحراش",
+            originStationId = "aeroport",
+            destinationStationId = "agha",
+            reverseLineId = "agha_aeroport",
+            isEastbound = false,
+            isKabylieBranch = true,
+            group = LineGroup.AIRPORT
+        ),
+
+        // Transversal lines
+        TransitLine(
+            id = "thenia_el_affroun",
+            titleFr = "Thénia → El Affroun",
+            titleAr = "الثنية ← العفرون",
+            subtitleFr = "Transversale Est ↔ Ouest via Bab Ezzouar",
+            subtitleAr = "خط عابر شرق ↔ غرب عبر باب الزوار",
+            originStationId = "thenia",
+            destinationStationId = "el_affroun",
+            reverseLineId = "el_affroun_thenia",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.TRANSVERSAL
+        ),
+        TransitLine(
+            id = "el_affroun_thenia",
+            titleFr = "El Affroun → Thénia",
+            titleAr = "العفرون ← الثنية",
+            subtitleFr = "Transversale Ouest ↔ Est via Bab Ezzouar",
+            subtitleAr = "خط عابر غرب ↔ شرق عبر باب الزوار",
+            originStationId = "el_affroun",
+            destinationStationId = "thenia",
+            reverseLineId = "thenia_el_affroun",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.TRANSVERSAL
+        ),
+        TransitLine(
+            id = "thenia_zeralda",
+            titleFr = "Thénia → Zéralda",
+            titleAr = "الثنية ← زرالدة",
+            subtitleFr = "Transversale Est ↔ Zéralda via Birtouta",
+            subtitleAr = "خط عابر شرق ↔ زرالدة عبر بئر توتة",
+            originStationId = "thenia",
+            destinationStationId = "zeralda",
+            reverseLineId = "zeralda_thenia",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.TRANSVERSAL
+        ),
+        TransitLine(
+            id = "zeralda_thenia",
+            titleFr = "Zéralda → Thénia",
+            titleAr = "زرالدة ← الثنية",
+            subtitleFr = "Transversale Zéralda ↔ Est via Birtouta",
+            subtitleAr = "خط عابر زرالدة ↔ شرق عبر بئر توتة",
+            originStationId = "zeralda",
+            destinationStationId = "thenia",
+            reverseLineId = "thenia_zeralda",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.TRANSVERSAL
         )
     )
 
     val popularSuggestions: List<RouteSuggestion> = listOf(
-        RouteSuggestion("alger", "thenia", "Banlieue Est"),
-        RouteSuggestion("thenia", "alger", "Banlieue Est"),
-        RouteSuggestion("agha", "tizi_ouzou", "Direct & corresp."),
-        RouteSuggestion("tizi_ouzou", "agha", "Kabylie → Alger"),
-        RouteSuggestion("el_harrach", "boumerdes", "Navette rapide"),
-        RouteSuggestion("oued_aissi_univ", "thenia", "Campus → Thénia")
+        RouteSuggestion("alger", "thenia", "Banlieue Est", "الضاحية الشرقية"),
+        RouteSuggestion("agha", "aeroport", "Navette 20 min", "قطار المطار 20 د"),
+        RouteSuggestion("alger", "blida", "Banlieue Ouest", "الضاحية الغربية"),
+        RouteSuggestion("agha", "zeralda", "Via Sidi Abdellah", "عبر سيدي عبد الله"),
+        RouteSuggestion("agha", "tizi_ouzou", "Direct & corresp.", "مباشر وتحويل"),
+        RouteSuggestion("el_affroun", "alger", "Ouest → Alger", "الغرب ← الجزائر")
     )
 
     private fun t(hhmm: String): Int {
@@ -856,6 +1048,7 @@ object SntfScheduleData {
                 )
             )
         )
+        addAll(SntfWestScheduleData.allWestAndAirportTrains)
     }
 
     /**
@@ -881,11 +1074,68 @@ object SntfScheduleData {
         "thenia_alger" -> stations.filter { it.orderIndex in 0..17 }.reversed()
         "thenia_oued_aissi" -> stations.filter { it.orderIndex in 17..28 }
         "oued_aissi_thenia" -> stations.filter { it.orderIndex in 17..28 }.reversed()
+        "alger_el_affroun" -> listOf(
+            "alger", "agha", "ateliers", "hussein_dey", "caroubier", "el_harrach",
+            "gue_de_constantine", "ain_naadja", "baba_ali", "birtouta",
+            "boufarik", "beni_mered", "blida", "chiffa", "mouzaia", "el_affroun"
+        ).map { station(it) }
+        "el_affroun_alger" -> stationsForLine("alger_el_affroun").reversed()
+        "agha_zeralda" -> listOf(
+            "agha", "ateliers", "hussein_dey", "caroubier", "el_harrach",
+            "gue_de_constantine", "ain_naadja", "baba_ali", "birtouta",
+            "tessala_el_merdja", "sidi_abdellah", "sidi_abdellah_univ", "zeralda"
+        ).map { station(it) }
+        "zeralda_agha" -> stationsForLine("agha_zeralda").reversed()
+        "agha_aeroport" -> listOf("agha", "el_harrach", "bab_ezzouar", "aeroport").map { station(it) }
+        "aeroport_agha" -> stationsForLine("agha_aeroport").reversed()
+        "thenia_el_affroun" -> listOf(
+            "thenia", "tidjelabine", "boumerdes", "corso", "boudouaou",
+            "reghaia", "reghaia_ind", "rouiba_ind", "rouiba", "dar_el_beida",
+            "bab_ezzouar", "oued_smar", "gue_de_constantine", "ain_naadja",
+            "baba_ali", "birtouta", "boufarik", "beni_mered", "blida",
+            "chiffa", "mouzaia", "el_affroun"
+        ).map { station(it) }
+        "el_affroun_thenia" -> stationsForLine("thenia_el_affroun").reversed()
+        "thenia_zeralda" -> listOf(
+            "thenia", "tidjelabine", "boumerdes", "corso", "boudouaou",
+            "reghaia", "reghaia_ind", "rouiba_ind", "rouiba", "dar_el_beida",
+            "bab_ezzouar", "oued_smar", "gue_de_constantine", "ain_naadja",
+            "baba_ali", "birtouta", "tessala_el_merdja", "sidi_abdellah",
+            "sidi_abdellah_univ", "zeralda"
+        ).map { station(it) }
+        "zeralda_thenia" -> stationsForLine("thenia_zeralda").reversed()
         else -> emptyList()
     }
 
     /**
-     * Finds all direct journeys and optional smart transfers via Thénia between any two stations.
+     * Returns candidate transfer hub stations when origin and destination lie on different branches.
+     */
+    fun transferHubsFor(fromId: String, toId: String): List<String> {
+        val from = stationById[fromId] ?: return emptyList()
+        val to = stationById[toId] ?: return emptyList()
+        if (from.branch == to.branch) return emptyList()
+        val hubs = mutableListOf<String>()
+        val branches = setOf(from.branch, to.branch)
+        if (RouteBranch.THENIA_OUED_AISSI in branches) {
+            hubs.add("thenia")
+        }
+        if (RouteBranch.AIRPORT in branches) {
+            hubs.add("bab_ezzouar")
+            hubs.add("el_harrach")
+        }
+        if ((RouteBranch.EL_AFFROUN in branches && RouteBranch.ZERALDA in branches)) {
+            hubs.add("birtouta")
+        }
+        if ((RouteBranch.ALGER_THENIA in branches || RouteBranch.THENIA_OUED_AISSI in branches) &&
+            (RouteBranch.WEST_TRUNK in branches || RouteBranch.EL_AFFROUN in branches || RouteBranch.ZERALDA in branches)
+        ) {
+            hubs.add("el_harrach")
+        }
+        return hubs.distinct().filter { it != fromId && it != toId }
+    }
+
+    /**
+     * Finds all direct journeys and optional smart transfers across network hubs.
      */
     fun findJourneys(
         fromId: String,
@@ -904,49 +1154,58 @@ object SntfScheduleData {
             return directs.sortedBy { it.departureMinutes }
         }
 
-        // Only compute transfers via Thénia if crossing between the two branches
-        val fromStation = stationById[fromId] ?: return directs.sortedBy { it.departureMinutes }
-        val toStation = stationById[toId] ?: return directs.sortedBy { it.departureMinutes }
-        val crossesHub = (fromStation.orderIndex < 17 && toStation.orderIndex > 17) ||
-            (fromStation.orderIndex > 17 && toStation.orderIndex < 17)
-
-        if (!crossesHub) {
+        val hubs = transferHubsFor(fromId, toId)
+        if (hubs.isEmpty()) {
             return directs.sortedBy { it.departureMinutes }
         }
 
-        val firstLegs = eligibleTrains.mapNotNull { buildDirectLeg(it, fromId, "thenia") }
-        val secondLegs = eligibleTrains.mapNotNull { buildDirectLeg(it, "thenia", toId) }
-
-        val transfers = mutableListOf<JourneyOption.WithTransfer>()
         val directTrainIds = directs.map { it.train.id }.toSet()
+        val transfers = mutableListOf<JourneyOption.WithTransfer>()
+        val seenDepartureLegs = mutableSetOf<String>()
 
-        for (leg1 in firstLegs) {
-            // Skip duplicating direct trains as self-transfers
-            if (leg1.train.id in directTrainIds) continue
-            // Pick the best earliest connecting train with 3 to 70 min buffer
-            val bestSecond = secondLegs
-                .filter { leg2 ->
-                    leg2.train.id !in directTrainIds &&
-                        leg2.train.id != leg1.train.id &&
-                        areRulesCompatible(leg1.train.rule, leg2.train.rule, dayFilter)
-                }
-                .map { leg2 -> leg2 to (leg2.departureMinutes - leg1.arrivalMinutes) }
-                .filter { (_, wait) -> wait in 3..75 }
-                .minByOrNull { (_, wait) -> wait }
+        for (hubId in hubs) {
+            val firstLegs = eligibleTrains.mapNotNull { buildDirectLeg(it, fromId, hubId) }
+            val secondLegs = eligibleTrains.mapNotNull { buildDirectLeg(it, hubId, toId) }
 
-            if (bestSecond != null) {
-                transfers.add(
-                    JourneyOption.WithTransfer(
-                        firstLeg = leg1,
-                        secondLeg = bestSecond.first,
-                        transferStationId = "thenia",
-                        waitMinutes = bestSecond.second
+            for (leg1 in firstLegs) {
+                if (leg1.train.id in directTrainIds) continue
+                val legKey = "${leg1.train.id}_$hubId"
+                if (legKey in seenDepartureLegs) continue
+
+                val bestSecond = secondLegs
+                    .filter { leg2 ->
+                        leg2.train.id !in directTrainIds &&
+                            leg2.train.id != leg1.train.id &&
+                            areRulesCompatible(leg1.train.rule, leg2.train.rule, dayFilter)
+                    }
+                    .map { leg2 -> leg2 to (leg2.departureMinutes - leg1.arrivalMinutes) }
+                    .filter { (_, wait) -> wait in 3..75 }
+                    .minByOrNull { (_, wait) -> wait }
+
+                if (bestSecond != null) {
+                    seenDepartureLegs.add(legKey)
+                    transfers.add(
+                        JourneyOption.WithTransfer(
+                            firstLeg = leg1,
+                            secondLeg = bestSecond.first,
+                            transferStationId = hubId,
+                            waitMinutes = bestSecond.second
+                        )
                     )
-                )
+                }
             }
         }
 
-        return (directs + transfers)
+        // Remove transfers that are strictly dominated by a direct train departing at the same minute or slightly later and arriving earlier
+        val sensibleTransfers = transfers.filter { tr ->
+            directs.none { d ->
+                d.departureMinutes >= tr.departureMinutes &&
+                    d.departureMinutes <= tr.departureMinutes + 12 &&
+                    d.arrivalMinutes <= tr.arrivalMinutes
+            }
+        }
+
+        return (directs + sensibleTransfers)
             .sortedWith(compareBy<JourneyOption> { it.departureMinutes }.thenBy { it.totalDurationMinutes })
     }
 
