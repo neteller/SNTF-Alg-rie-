@@ -194,8 +194,14 @@ class AndroidAppUpdatePrefsStore(context: Context) : AppUpdatePrefsStore {
         set(value) = prefs.edit().putBoolean("auto_check_enabled", value).apply()
 
     override var repoInput: String
-        get() = prefs.getString("github_repo", AppUpdateConfig.DEFAULT_GITHUB_REPO)
-            ?: AppUpdateConfig.DEFAULT_GITHUB_REPO
+        get() {
+            val saved = prefs.getString("github_repo", AppUpdateConfig.DEFAULT_GITHUB_REPO)
+            return if (saved.isNullOrBlank() || AppUpdateConfig.isPlaceholderRepo(saved)) {
+                AppUpdateConfig.DEFAULT_GITHUB_REPO
+            } else {
+                saved
+            }
+        }
         set(value) = prefs.edit().putString("github_repo", value).apply()
 
     override var lastCheckEpochMs: Long
@@ -277,25 +283,35 @@ class GitHubReleaseRepository(
                 )
             }
 
-            val apiUrl = AppUpdateValidator.buildLatestReleaseApiUrl(slug)
-            val releaseJson = try {
-                transport.fetchText(
-                    url = apiUrl,
+            val releaseObj: org.json.JSONObject = try {
+                val latestJson = transport.fetchText(
+                    url = AppUpdateValidator.buildLatestReleaseApiUrl(slug),
                     acceptHeader = "application/vnd.github+json",
                     maxBytes = AppUpdateConfig.MAX_METADATA_BYTES
                 )
+                org.json.JSONObject(latestJson)
             } catch (e: SecurityException) {
                 return@withContext ReleaseCheckOutcome.Failure(
                     AppUpdateError.INVALID_REPO,
                     e.message ?: "Blocked URL"
                 )
             } catch (e: AppUpdateHttpException) {
-                val err = when (e.statusCode) {
-                    403, 429 -> AppUpdateError.RATE_LIMITED
-                    404 -> AppUpdateError.NO_RELEASE_OR_APK
-                    else -> AppUpdateError.HTTP_ERROR
+                if (e.statusCode != 404) {
+                    val err = when (e.statusCode) {
+                        403, 429 -> AppUpdateError.RATE_LIMITED
+                        else -> AppUpdateError.HTTP_ERROR
+                    }
+                    return@withContext ReleaseCheckOutcome.Failure(err, e.message ?: "HTTP ${e.statusCode}")
                 }
-                return@withContext ReleaseCheckOutcome.Failure(err, e.message ?: "HTTP ${e.statusCode}")
+                // `/releases/latest` returns HTTP 404 when:
+                // 1. No releases are published yet
+                // 2. Only pre-releases exist
+                // 3. The repository does not exist or is private
+                when (val fallback = resolveFallbackFromReleasesOrRepo(slug)) {
+                    is FallbackReleaseResult.Found -> fallback.releaseJson
+                    is FallbackReleaseResult.Error ->
+                        return@withContext ReleaseCheckOutcome.Failure(fallback.error, fallback.detail)
+                }
             } catch (e: Exception) {
                 return@withContext ReleaseCheckOutcome.Failure(
                     AppUpdateError.NETWORK_ERROR,
@@ -304,16 +320,21 @@ class GitHubReleaseRepository(
             }
 
             val assets = try {
-                AppUpdateValidator.parseReleaseAssets(releaseJson)
+                AppUpdateValidator.parseReleaseAssets(releaseObj)
             } catch (e: SecurityException) {
                 return@withContext ReleaseCheckOutcome.Failure(
                     AppUpdateError.INVALID_REPO,
                     e.message ?: "Unsafe asset URL"
                 )
+            } catch (e: NoApkAssetException) {
+                return@withContext ReleaseCheckOutcome.Failure(
+                    AppUpdateError.NO_APK_IN_RELEASE,
+                    e.tagName
+                )
             } catch (e: Exception) {
                 return@withContext ReleaseCheckOutcome.Failure(
                     AppUpdateError.NO_RELEASE_OR_APK,
-                    e.message ?: "No APK in release"
+                    e.message ?: "Invalid release payload"
                 )
             }
 
@@ -465,6 +486,72 @@ class GitHubReleaseRepository(
             if (file.isFile && file.name != keepFile.name && file.name.endsWith(".apk")) {
                 file.delete()
             }
+        }
+    }
+
+    private sealed class FallbackReleaseResult {
+        data class Found(val releaseJson: org.json.JSONObject) : FallbackReleaseResult()
+        data class Error(val error: AppUpdateError, val detail: String) : FallbackReleaseResult()
+    }
+
+    private suspend fun resolveFallbackFromReleasesOrRepo(slug: String): FallbackReleaseResult {
+        return try {
+            val releasesJson = transport.fetchText(
+                url = AppUpdateValidator.buildReleasesListApiUrl(slug),
+                acceptHeader = "application/vnd.github+json",
+                maxBytes = AppUpdateConfig.MAX_METADATA_BYTES
+            )
+            val latestPublished = AppUpdateValidator.selectLatestPublishedReleaseJson(releasesJson)
+            if (latestPublished == null) {
+                FallbackReleaseResult.Error(AppUpdateError.NO_RELEASES_PUBLISHED, slug)
+            } else {
+                FallbackReleaseResult.Found(latestPublished)
+            }
+        } catch (e: AppUpdateHttpException) {
+            when (e.statusCode) {
+                403, 429 -> FallbackReleaseResult.Error(
+                    AppUpdateError.RATE_LIMITED,
+                    e.message ?: "HTTP ${e.statusCode}"
+                )
+                404 -> verifyRepoExistsOrNotFound(slug)
+                else -> FallbackReleaseResult.Error(
+                    AppUpdateError.HTTP_ERROR,
+                    e.message ?: "HTTP ${e.statusCode}"
+                )
+            }
+        } catch (e: Exception) {
+            FallbackReleaseResult.Error(
+                AppUpdateError.NETWORK_ERROR,
+                e.message ?: "Network failure"
+            )
+        }
+    }
+
+    private suspend fun verifyRepoExistsOrNotFound(slug: String): FallbackReleaseResult {
+        return try {
+            transport.fetchText(
+                url = AppUpdateValidator.buildRepoApiUrl(slug),
+                acceptHeader = "application/vnd.github+json",
+                maxBytes = AppUpdateConfig.MAX_METADATA_BYTES
+            )
+            FallbackReleaseResult.Error(AppUpdateError.NO_RELEASES_PUBLISHED, slug)
+        } catch (e: AppUpdateHttpException) {
+            when (e.statusCode) {
+                404 -> FallbackReleaseResult.Error(AppUpdateError.REPO_NOT_FOUND, slug)
+                403, 429 -> FallbackReleaseResult.Error(
+                    AppUpdateError.RATE_LIMITED,
+                    e.message ?: "HTTP ${e.statusCode}"
+                )
+                else -> FallbackReleaseResult.Error(
+                    AppUpdateError.HTTP_ERROR,
+                    e.message ?: "HTTP ${e.statusCode}"
+                )
+            }
+        } catch (e: Exception) {
+            FallbackReleaseResult.Error(
+                AppUpdateError.NETWORK_ERROR,
+                e.message ?: "Network failure"
+            )
         }
     }
 }

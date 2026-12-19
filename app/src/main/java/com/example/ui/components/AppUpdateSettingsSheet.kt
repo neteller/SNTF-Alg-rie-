@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -19,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -60,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +74,7 @@ import com.example.data.update.AppUpdateConfig
 import com.example.data.update.AppUpdateError
 import com.example.data.update.AppUpdateStatus
 import com.example.data.update.AppUpdateUiState
+import com.example.data.update.AppUpdateValidator
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.LocalAppStrings
 import java.text.DateFormat
@@ -92,7 +97,14 @@ fun AppUpdateSettingsSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val context = LocalContext.current
     val strings = LocalAppStrings.current
+    val normalizedSlug = remember(updateState.repoInput) {
+        AppUpdateValidator.normalizeRepoSlug(updateState.repoInput)
+    }
+    val releasesPageUrl = remember(normalizedSlug) {
+        normalizedSlug?.let { AppUpdateValidator.buildReleasesPageUrl(it) }
+    }
     var repoDraft by remember(updateState.repoInput) { mutableStateOf(updateState.repoInput) }
     var repoExpanded by remember {
         mutableStateOf(updateState.status == AppUpdateStatus.NOT_CONFIGURED)
@@ -435,6 +447,32 @@ fun AppUpdateSettingsSheet(
                 Text(strings.updateActionCheck)
             }
 
+            if (releasesPageUrl != null && AppUpdateValidator.isSafeGitHubUrl(releasesPageUrl)) {
+                OutlinedButton(
+                    onClick = {
+                        runCatching {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(releasesPageUrl)).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("open_github_releases_button"),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(strings.updateActionOpenReleases)
+                }
+            }
+
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             // Auto-Check Switch
@@ -702,6 +740,9 @@ private fun UpdateStatusBanner(
                 AppUpdateError.INVALID_REPO -> strings.updateErrorInvalidRepo
                 AppUpdateError.HTTP_ERROR -> strings.updateErrorHttp
                 AppUpdateError.RATE_LIMITED -> strings.updateErrorRateLimited
+                AppUpdateError.REPO_NOT_FOUND -> strings.updateErrorRepoNotFound
+                AppUpdateError.NO_RELEASES_PUBLISHED -> strings.updateErrorNoReleasesPublished
+                AppUpdateError.NO_APK_IN_RELEASE -> strings.updateErrorNoApkAsset
                 AppUpdateError.NO_RELEASE_OR_APK -> strings.updateErrorNoRelease
                 AppUpdateError.MISSING_SHA256 -> strings.updateErrorMissingSha256
                 AppUpdateError.NETWORK_ERROR -> strings.updateErrorNetwork

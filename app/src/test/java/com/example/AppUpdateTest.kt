@@ -3,12 +3,15 @@ package com.example
 import com.example.data.update.ApkDownloadOutcome
 import com.example.data.update.ApkPackageVerifier
 import com.example.data.update.ApkVerificationResult
+import com.example.data.update.AppUpdateConfig
 import com.example.data.update.AppUpdateError
+import com.example.data.update.AppUpdateHttpException
 import com.example.data.update.AppUpdateNetworkChecker
 import com.example.data.update.AppUpdatePrefsStore
 import com.example.data.update.AppUpdateTransport
 import com.example.data.update.AppUpdateValidator
 import com.example.data.update.GitHubReleaseRepository
+import com.example.data.update.NoApkAssetException
 import com.example.data.update.ReleaseCheckOutcome
 import com.example.data.update.compareSemanticVersions
 import com.example.data.update.isRemoteReleaseNewer
@@ -38,6 +41,24 @@ class AppUpdateTest {
         assertEquals(
             "sntf-dev/sntf-algerie",
             AppUpdateValidator.normalizeRepoSlug("https://api.github.com/repos/sntf-dev/sntf-algerie")
+        )
+        assertEquals(
+            "neteller/SNTF-Alg-rie-",
+            AppUpdateValidator.normalizeRepoSlug("neteller/SNTF-Alg-rie-")
+        )
+        assertEquals(
+            "neteller/SNTF-Alg-rie-",
+            AppUpdateValidator.normalizeRepoSlug("https://github.com/neteller/SNTF-Alg-rie-.git")
+        )
+        assertEquals("neteller/SNTF-Alg-rie-", AppUpdateConfig.DEFAULT_GITHUB_REPO)
+        assertFalse(AppUpdateConfig.isPlaceholderRepo(AppUpdateConfig.DEFAULT_GITHUB_REPO))
+        assertEquals(
+            "https://api.github.com/repos/neteller/SNTF-Alg-rie-/releases/latest",
+            AppUpdateValidator.buildLatestReleaseApiUrl("neteller/SNTF-Alg-rie-")
+        )
+        assertEquals(
+            "https://github.com/neteller/SNTF-Alg-rie-/releases",
+            AppUpdateValidator.buildReleasesPageUrl("neteller/SNTF-Alg-rie-")
         )
 
         assertNull(AppUpdateValidator.normalizeRepoSlug("<OWNER>/<REPO>"))
@@ -341,6 +362,171 @@ class AppUpdateTest {
             ) as ApkDownloadOutcome.Failure
             assertEquals(AppUpdateError.SIGNATURE_MISMATCH, badSig.error)
             assertFalse(repo.apkFileFor(check.release).exists())
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun repositoryDistinguishesNoReleasesFromMissingApkZipOnlyAndMissingRepo() = runTest {
+        val tempDir = createTempDirectory("sntf-github-states-test").toFile()
+        try {
+            val prefs = InMemoryUpdatePrefs()
+            val onlineChecker = object : AppUpdateNetworkChecker {
+                override fun isOnline(): Boolean = true
+            }
+
+            // 1. Repository exists, 0 releases published -> /releases/latest = 404, /releases = []
+            val noReleasesRepo = GitHubReleaseRepository(
+                updatesDir = tempDir,
+                prefs = prefs,
+                transport = object : AppUpdateTransport {
+                    override suspend fun fetchText(url: String, acceptHeader: String, maxBytes: Long): String {
+                        return when {
+                            url.endsWith("/releases/latest") -> throw AppUpdateHttpException(404, "Not Found")
+                            url.contains("/releases?") -> "[]"
+                            else -> "{}"
+                        }
+                    }
+
+                    override suspend fun downloadFileWithResume(
+                        url: String,
+                        partialFile: File,
+                        expectedSizeBytes: Long,
+                        onProgress: (Long, Long) -> Unit
+                    ) = error("Unused")
+                },
+                networkChecker = onlineChecker,
+                currentVersionName = "1.0",
+                currentVersionCode = 1L,
+                currentSdkInt = 34
+            )
+            val noRelResult = noReleasesRepo.checkLatestRelease("neteller/SNTF-Alg-rie-") as ReleaseCheckOutcome.Failure
+            assertEquals(AppUpdateError.NO_RELEASES_PUBLISHED, noRelResult.error)
+
+            // 2. Release exists but only has ZIP archive (never confuse ZIP with APK)
+            val zipOnlyJson = """
+                {
+                  "tag_name": "v1.0.1",
+                  "name": "v1.0.1",
+                  "published_at": "2026-12-19T08:00:00Z",
+                  "zipball_url": "https://api.github.com/repos/neteller/SNTF-Alg-rie-/zipball/v1.0.1",
+                  "assets": [
+                    {
+                      "name": "source-archive.zip",
+                      "content_type": "application/zip",
+                      "browser_download_url": "https://github.com/neteller/SNTF-Alg-rie-/releases/download/v1.0.1/source-archive.zip",
+                      "size": 123456
+                    }
+                  ]
+                }
+            """.trimIndent()
+            assertFalse(AppUpdateValidator.isApkAsset("source-archive.zip", "application/zip"))
+            assertFalse(AppUpdateValidator.isApkAsset("app.apk.zip", "application/zip"))
+            assertTrue(AppUpdateValidator.isApkAsset("SNTF-Algerie.apk", "application/vnd.android.package-archive"))
+
+            var caughtNoApk = false
+            try {
+                AppUpdateValidator.parseReleaseAssets(zipOnlyJson)
+            } catch (_: NoApkAssetException) {
+                caughtNoApk = true
+            }
+            assertTrue(caughtNoApk)
+
+            val zipOnlyRepo = GitHubReleaseRepository(
+                updatesDir = tempDir,
+                prefs = prefs,
+                transport = object : AppUpdateTransport {
+                    override suspend fun fetchText(url: String, acceptHeader: String, maxBytes: Long): String = zipOnlyJson
+                    override suspend fun downloadFileWithResume(
+                        url: String,
+                        partialFile: File,
+                        expectedSizeBytes: Long,
+                        onProgress: (Long, Long) -> Unit
+                    ) = error("Unused")
+                },
+                networkChecker = onlineChecker,
+                currentVersionName = "1.0",
+                currentVersionCode = 1L,
+                currentSdkInt = 34
+            )
+            val zipOnlyResult = zipOnlyRepo.checkLatestRelease("neteller/SNTF-Alg-rie-") as ReleaseCheckOutcome.Failure
+            assertEquals(AppUpdateError.NO_APK_IN_RELEASE, zipOnlyResult.error)
+
+            // 3. Repository not found -> /releases/latest 404, /releases 404, /repos 404
+            val notFoundRepo = GitHubReleaseRepository(
+                updatesDir = tempDir,
+                prefs = prefs,
+                transport = object : AppUpdateTransport {
+                    override suspend fun fetchText(url: String, acceptHeader: String, maxBytes: Long): String {
+                        throw AppUpdateHttpException(404, "Not Found")
+                    }
+
+                    override suspend fun downloadFileWithResume(
+                        url: String,
+                        partialFile: File,
+                        expectedSizeBytes: Long,
+                        onProgress: (Long, Long) -> Unit
+                    ) = error("Unused")
+                },
+                networkChecker = onlineChecker,
+                currentVersionName = "1.0",
+                currentVersionCode = 1L,
+                currentSdkInt = 34
+            )
+            val notFoundResult = notFoundRepo.checkLatestRelease("neteller/SNTF-Alg-rie-") as ReleaseCheckOutcome.Failure
+            assertEquals(AppUpdateError.REPO_NOT_FOUND, notFoundResult.error)
+
+            // 4. Prerelease fallback when /releases/latest returns 404
+            val apkBytes = "apk-binary-payload".toByteArray()
+            val sha = AppUpdateValidator.sha256Hex(apkBytes)
+            val prereleaseArray = """
+                [
+                  {
+                    "tag_name": "v1.1.0-beta1",
+                    "draft": false,
+                    "prerelease": true,
+                    "published_at": "2026-12-19T08:30:00Z",
+                    "body": "versionCode: 2",
+                    "assets": [
+                      {
+                        "name": "SNTF-Algerie.apk",
+                        "content_type": "application/vnd.android.package-archive",
+                        "browser_download_url": "https://github.com/neteller/SNTF-Alg-rie-/releases/download/v1.1.0-beta1/SNTF-Algerie.apk",
+                        "size": ${apkBytes.size},
+                        "digest": "sha256:$sha"
+                      }
+                    ]
+                  }
+                ]
+            """.trimIndent()
+            val prereleaseRepo = GitHubReleaseRepository(
+                updatesDir = tempDir,
+                prefs = prefs,
+                transport = object : AppUpdateTransport {
+                    override suspend fun fetchText(url: String, acceptHeader: String, maxBytes: Long): String {
+                        return if (url.endsWith("/releases/latest")) {
+                            throw AppUpdateHttpException(404, "Not Found")
+                        } else {
+                            prereleaseArray
+                        }
+                    }
+
+                    override suspend fun downloadFileWithResume(
+                        url: String,
+                        partialFile: File,
+                        expectedSizeBytes: Long,
+                        onProgress: (Long, Long) -> Unit
+                    ) = error("Unused")
+                },
+                networkChecker = onlineChecker,
+                currentVersionName = "1.0",
+                currentVersionCode = 1L,
+                currentSdkInt = 34
+            )
+            val foundPre = prereleaseRepo.checkLatestRelease("neteller/SNTF-Alg-rie-") as ReleaseCheckOutcome.UpdateAvailable
+            assertEquals("SNTF-Algerie.apk", foundPre.release.apkAssetName)
+            assertEquals(2L, foundPre.release.versionCode)
         } finally {
             tempDir.deleteRecursively()
         }

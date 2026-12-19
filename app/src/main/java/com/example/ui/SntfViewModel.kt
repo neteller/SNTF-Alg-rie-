@@ -432,7 +432,7 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveGitHubRepo(rawInput: String): Boolean {
         val trimmed = rawInput.trim()
-        val isPlaceholder = trimmed == AppUpdateConfig.DEFAULT_GITHUB_REPO
+        val isPlaceholder = AppUpdateConfig.isPlaceholderRepo(trimmed)
         val normalized = com.example.data.update.AppUpdateValidator.normalizeRepoSlug(trimmed)
         if (!isPlaceholder && normalized == null) {
             _updateState.update {
@@ -445,13 +445,14 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             return false
         }
         val toStore = if (isPlaceholder) AppUpdateConfig.DEFAULT_GITHUB_REPO else normalized!!
+        val storedPlaceholder = AppUpdateConfig.isPlaceholderRepo(toStore)
         updatePrefs.repoInput = toStore
         updatePrefs.notifiedTagName = ""
         verifiedApkFile = null
         _updateState.update {
             it.copy(
                 repoInput = toStore,
-                status = if (isPlaceholder) AppUpdateStatus.NOT_CONFIGURED else AppUpdateStatus.IDLE,
+                status = if (storedPlaceholder) AppUpdateStatus.NOT_CONFIGURED else AppUpdateStatus.IDLE,
                 error = AppUpdateError.NONE,
                 errorDetail = null,
                 latestRelease = null,

@@ -13,7 +13,7 @@ object AppUpdateConfig {
      * Public GitHub repository formatted as `<OWNER>/<REPO>`.
      * Replace with your own GitHub repository or configure it directly inside Settings.
      */
-    const val DEFAULT_GITHUB_REPO = "<OWNER>/<REPO>"
+    const val DEFAULT_GITHUB_REPO = "neteller/SNTF-Alg-rie-"
 
     const val CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L // 6 hours
     const val CONNECT_TIMEOUT_SECONDS = 15L

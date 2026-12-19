@@ -4,7 +4,10 @@ import java.io.File
 import java.net.URI
 import java.security.MessageDigest
 import java.util.Locale
+import org.json.JSONArray
 import org.json.JSONObject
+
+class NoApkAssetException(val tagName: String, message: String) : IllegalStateException(message)
 
 data class ParsedReleaseAssets(
     val tagName: String,
@@ -41,16 +44,21 @@ object AppUpdateValidator {
                 val path = runCatching { URI(trimmed).path }.getOrNull()?.trim('/') ?: return null
                 val parts = path.split('/').filter { it.isNotBlank() }
                 if (parts.size < 2) return null
-                "${parts[0]}/${parts[1]}"
+                val repoName = parts[1].removeSuffix(".git")
+                "${parts[0]}/$repoName"
             }
             trimmed.startsWith("https://api.github.com/repos/", ignoreCase = true) -> {
                 val path = runCatching { URI(trimmed).path }.getOrNull()?.trim('/') ?: return null
                 val parts = path.split('/').filter { it.isNotBlank() }
                 if (parts.size < 3 || !parts[0].equals("repos", ignoreCase = true)) return null
-                "${parts[1]}/${parts[2]}"
+                val repoName = parts[2].removeSuffix(".git")
+                "${parts[1]}/$repoName"
             }
             trimmed.contains("://") -> return null
-            else -> trimmed
+            else -> {
+                val parts = trimmed.split('/')
+                if (parts.size == 2) "${parts[0]}/${parts[1].removeSuffix(".git")}" else trimmed
+            }
         }
 
         if (slug.contains("..") || !REPO_SLUG_REGEX.matches(slug)) return null
@@ -61,6 +69,15 @@ object AppUpdateValidator {
 
     fun buildLatestReleaseApiUrl(repoSlug: String): String =
         "https://api.github.com/repos/$repoSlug/releases/latest"
+
+    fun buildReleasesListApiUrl(repoSlug: String): String =
+        "https://api.github.com/repos/$repoSlug/releases?per_page=10"
+
+    fun buildRepoApiUrl(repoSlug: String): String =
+        "https://api.github.com/repos/$repoSlug"
+
+    fun buildReleasesPageUrl(repoSlug: String): String =
+        "https://github.com/$repoSlug/releases"
 
     /**
      * Validates that a URL is HTTPS-only, on an allowlisted GitHub Releases host,
@@ -125,55 +142,104 @@ object AppUpdateValidator {
     /**
      * Parses a GitHub Releases API `/releases/latest` JSON payload into release info + assets.
      */
-    fun parseReleaseAssets(releaseJson: String): ParsedReleaseAssets {
-        val obj = JSONObject(releaseJson)
+    fun parseReleaseAssets(releaseJson: String): ParsedReleaseAssets =
+        parseReleaseAssets(JSONObject(releaseJson))
+
+    /**
+     * Selects the latest published (non-draft) release from `/releases?per_page=10`,
+     * preferring full releases over pre-releases, or returns null when no published release exists.
+     */
+    fun selectLatestPublishedReleaseJson(releasesArrayJson: String): JSONObject? {
+        val array = JSONArray(releasesArrayJson)
+        val published = buildList {
+            for (i in 0 until array.length()) {
+                val item = array.optJSONObject(i) ?: continue
+                if (!item.optBoolean("draft", false)) {
+                    add(item)
+                }
+            }
+        }
+        if (published.isEmpty()) return null
+        return published.firstOrNull { !it.optBoolean("prerelease", false) } ?: published.first()
+    }
+
+    fun isApkAsset(name: String, contentType: String = ""): Boolean {
+        val lowerName = name.trim().lowercase(Locale.ROOT)
+        val lowerType = contentType.trim().lowercase(Locale.ROOT)
+        if (lowerName.endsWith(".zip") ||
+            lowerName.endsWith(".tar.gz") ||
+            lowerName.endsWith(".tgz") ||
+            lowerType.contains("zip") ||
+            lowerType.contains("tar") ||
+            lowerType.contains("gzip")
+        ) {
+            return false
+        }
+        return lowerName.endsWith(".apk")
+    }
+
+    fun parseReleaseAssets(obj: JSONObject): ParsedReleaseAssets {
         val tagName = obj.getString("tag_name").trim()
         val versionName = tagName.removePrefix("v").removePrefix("V").ifBlank { tagName }
         val releaseTitle = obj.optString("name", "").ifBlank { tagName }
         val publishedAt = obj.optString("published_at", "")
         val body = obj.optString("body", "")
-        val assetsArr = obj.getJSONArray("assets")
+        val assetsArr = obj.optJSONArray("assets")
 
         var apkName: String? = null
         var apkUrl: String? = null
         var apkSize = 0L
         var apkDigest: String? = null
+        var apkScore = -1
         var metaUrl: String? = null
         var shaUrl: String? = null
 
-        for (i in 0 until assetsArr.length()) {
-            val asset = assetsArr.getJSONObject(i)
-            val name = asset.getString("name")
-            val url = asset.getString("browser_download_url")
-            val size = asset.optLong("size", 0L)
-            val digest = asset.optString("digest", "").takeIf { it.isNotBlank() && it != "null" }
+        if (assetsArr != null) {
+            for (i in 0 until assetsArr.length()) {
+                val asset = assetsArr.getJSONObject(i)
+                val name = asset.getString("name").trim()
+                val url = asset.getString("browser_download_url").trim()
+                val size = asset.optLong("size", 0L)
+                val contentType = asset.optString("content_type", "")
+                val digest = asset.optString("digest", "").takeIf { it.isNotBlank() && it != "null" }
 
-            when {
-                name.endsWith(".apk", ignoreCase = true) -> {
-                    if (apkName == null || !name.contains("unsigned", ignoreCase = true)) {
-                        apkName = name
-                        apkUrl = url
-                        apkSize = size
-                        apkDigest = digest
+                when {
+                    isApkAsset(name, contentType) -> {
+                        val lower = name.lowercase(Locale.ROOT)
+                        val score = when {
+                            !lower.contains("unsigned") && lower.contains("release") -> 4
+                            !lower.contains("unsigned") -> 3
+                            lower.contains("release") -> 2
+                            else -> 1
+                        }
+                        if (score > apkScore) {
+                            apkScore = score
+                            apkName = name
+                            apkUrl = url
+                            apkSize = size
+                            apkDigest = digest
+                        }
                     }
-                }
-                name.equals("update-metadata.json", ignoreCase = true) -> {
-                    metaUrl = url
-                }
-                name.endsWith(".apk.sha256", ignoreCase = true) ||
-                    name.equals("sha256.txt", ignoreCase = true) -> {
-                    shaUrl = url
+                    name.equals("update-metadata.json", ignoreCase = true) -> {
+                        metaUrl = url
+                    }
+                    name.endsWith(".apk.sha256", ignoreCase = true) ||
+                        name.equals("sha256.txt", ignoreCase = true) -> {
+                        shaUrl = url
+                    }
                 }
             }
         }
 
-        val resolvedName = apkName ?: throw IllegalStateException("No APK asset in release")
-        val resolvedUrl = apkUrl ?: throw IllegalStateException("Missing APK download URL")
+        val resolvedName = apkName
+            ?: throw NoApkAssetException(tagName, "Release $tagName contains no APK asset")
+        val resolvedUrl = apkUrl
+            ?: throw NoApkAssetException(tagName, "Release $tagName APK asset missing download URL")
         if (!isSafeGitHubUrl(resolvedUrl)) {
             throw SecurityException("Unsafe APK download URL")
         }
         if (apkSize <= 0L || apkSize > AppUpdateConfig.MAX_APK_BYTES) {
-            throw IllegalStateException("Invalid APK asset size: $apkSize")
+            throw NoApkAssetException(tagName, "Invalid APK asset size in $tagName: $apkSize")
         }
 
         return ParsedReleaseAssets(
