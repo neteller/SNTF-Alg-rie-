@@ -1,0 +1,946 @@
+[
+  {
+    "id": "alger",
+    "nameFr": "Alger",
+    "nameAr": "الجزائر",
+    "shortCode": "ALG",
+    "branch": "CENTRAL",
+    "orderIndex": 0
+  },
+  {
+    "id": "agha",
+    "nameFr": "Agha",
+    "nameAr": "آغا",
+    "shortCode": "AGH",
+    "branch": "CENTRAL",
+    "orderIndex": 1
+  },
+  {
+    "id": "ateliers",
+    "nameFr": "Les Ateliers",
+    "nameAr": "الورشات",
+    "shortCode": "ATL",
+    "branch": "CENTRAL",
+    "orderIndex": 2
+  },
+  {
+    "id": "hussein_dey",
+    "nameFr": "Hussein Dey",
+    "nameAr": "حسين داي",
+    "shortCode": "HDY",
+    "branch": "CENTRAL",
+    "orderIndex": 3
+  },
+  {
+    "id": "caroubier",
+    "nameFr": "Caroubier",
+    "nameAr": "خروبة",
+    "shortCode": "CRB",
+    "branch": "CENTRAL",
+    "orderIndex": 4
+  },
+  {
+    "id": "el_harrach",
+    "nameFr": "El Harrach",
+    "nameAr": "الحراش",
+    "shortCode": "HRH",
+    "branch": "CENTRAL",
+    "orderIndex": 5
+  },
+  {
+    "id": "oued_smar",
+    "nameFr": "Oued Smar",
+    "nameAr": "وادي السمار",
+    "shortCode": "OSM",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 6
+  },
+  {
+    "id": "bab_ezzouar",
+    "nameFr": "Bab Ezzouar",
+    "nameAr": "باب الزوار",
+    "shortCode": "BZR",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 7
+  },
+  {
+    "id": "dar_el_beida",
+    "nameFr": "Dar El Beida",
+    "nameAr": "الدار البيضاء",
+    "shortCode": "DEB",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 8
+  },
+  {
+    "id": "rouiba",
+    "nameFr": "Rouiba",
+    "nameAr": "رويبة",
+    "shortCode": "RBA",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 9
+  },
+  {
+    "id": "rouiba_ind",
+    "nameFr": "Rouiba Ind.",
+    "nameAr": "رويبة صناعية",
+    "shortCode": "RBI",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 10
+  },
+  {
+    "id": "reghaia_ind",
+    "nameFr": "Réghaia Ind.",
+    "nameAr": "رغاية صناعية",
+    "shortCode": "RGI",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 11
+  },
+  {
+    "id": "reghaia",
+    "nameFr": "Réghaia",
+    "nameAr": "رغاية",
+    "shortCode": "RGA",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 12
+  },
+  {
+    "id": "boudouaou",
+    "nameFr": "Boudouaou",
+    "nameAr": "بودواو",
+    "shortCode": "BDW",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 13
+  },
+  {
+    "id": "corso",
+    "nameFr": "Corso",
+    "nameAr": "قورصو",
+    "shortCode": "CRS",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 14
+  },
+  {
+    "id": "boumerdes",
+    "nameFr": "Boumerdès",
+    "nameAr": "بومرداس",
+    "shortCode": "BMD",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 15
+  },
+  {
+    "id": "tidjelabine",
+    "nameFr": "Tidjelabine",
+    "nameAr": "تيجلابين",
+    "shortCode": "TDJ",
+    "branch": "ALGER_THENIA",
+    "orderIndex": 16
+  },
+  {
+    "id": "thenia",
+    "nameFr": "Thénia",
+    "nameAr": "الثنية",
+    "shortCode": "THN",
+    "branch": "HUB",
+    "orderIndex": 17
+  },
+  {
+    "id": "si_mustapha",
+    "nameFr": "Si Mustapha",
+    "nameAr": "سي مصطفى",
+    "shortCode": "SMP",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 18
+  },
+  {
+    "id": "isser",
+    "nameFr": "Isser",
+    "nameAr": "يسر",
+    "shortCode": "ISR",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 19
+  },
+  {
+    "id": "bordj_menaiel",
+    "nameFr": "Bordj Ménaiel",
+    "nameAr": "برج منايل",
+    "shortCode": "BMN",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 20
+  },
+  {
+    "id": "naciria",
+    "nameFr": "Naciria",
+    "nameAr": "ناصرية",
+    "shortCode": "NCR",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 21
+  },
+  {
+    "id": "tadmait",
+    "nameFr": "Tadmait",
+    "nameAr": "تادميت",
+    "shortCode": "TDM",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 22
+  },
+  {
+    "id": "draa_ben_khedda",
+    "nameFr": "Draa Ben Khedda",
+    "nameAr": "ذراع بن خدة",
+    "shortCode": "DBK",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 23
+  },
+  {
+    "id": "boukhalfa",
+    "nameFr": "Boukhalfa",
+    "nameAr": "بوخالفة",
+    "shortCode": "BKH",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 24
+  },
+  {
+    "id": "tizi_ouzou",
+    "nameFr": "Tizi Ouzou",
+    "nameAr": "تيزي وزو",
+    "shortCode": "TZO",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 25
+  },
+  {
+    "id": "kef_naadja",
+    "nameFr": "Kef Naadja",
+    "nameAr": "كاف النعجة",
+    "shortCode": "KFN",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 26
+  },
+  {
+    "id": "oued_aissi_univ",
+    "nameFr": "Oued Aissi – Univ.",
+    "nameAr": "واد عيسى-جامعة",
+    "shortCode": "OAU",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 27
+  },
+  {
+    "id": "oued_aissi",
+    "nameFr": "Oued Aissi",
+    "nameAr": "واد عيسى",
+    "shortCode": "OAS",
+    "branch": "THENIA_OUED_AISSI",
+    "orderIndex": 28
+  },
+  {
+    "id": "gue_de_constantine",
+    "nameFr": "Gué de Constantine",
+    "nameAr": "جسر قسنطينة",
+    "shortCode": "GDC",
+    "branch": "WEST_TRUNK",
+    "orderIndex": 29
+  },
+  {
+    "id": "ain_naadja",
+    "nameFr": "Ain Naadja",
+    "nameAr": "عين النعجة",
+    "shortCode": "ANJ",
+    "branch": "WEST_TRUNK",
+    "orderIndex": 30
+  },
+  {
+    "id": "baba_ali",
+    "nameFr": "Baba Ali",
+    "nameAr": "بابا علي",
+    "shortCode": "BBA",
+    "branch": "WEST_TRUNK",
+    "orderIndex": 31
+  },
+  {
+    "id": "birtouta",
+    "nameFr": "Birtouta",
+    "nameAr": "بئر توتة",
+    "shortCode": "BRT",
+    "branch": "WEST_TRUNK",
+    "orderIndex": 32
+  },
+  {
+    "id": "boufarik",
+    "nameFr": "Boufarik",
+    "nameAr": "بوفاريك",
+    "shortCode": "BFK",
+    "branch": "EL_AFFROUN",
+    "orderIndex": 33
+  },
+  {
+    "id": "beni_mered",
+    "nameFr": "Beni Mered",
+    "nameAr": "بني مراد",
+    "shortCode": "BMR",
+    "branch": "EL_AFFROUN",
+    "orderIndex": 34
+  },
+  {
+    "id": "blida",
+    "nameFr": "Blida",
+    "nameAr": "البليدة",
+    "shortCode": "BLD",
+    "branch": "EL_AFFROUN",
+    "orderIndex": 35
+  },
+  {
+    "id": "chiffa",
+    "nameFr": "Chiffa",
+    "nameAr": "شفة",
+    "shortCode": "CHF",
+    "branch": "EL_AFFROUN",
+    "orderIndex": 36
+  },
+  {
+    "id": "mouzaia",
+    "nameFr": "Mouzaia",
+    "nameAr": "موزاية",
+    "shortCode": "MZA",
+    "branch": "EL_AFFROUN",
+    "orderIndex": 37
+  },
+  {
+    "id": "el_affroun",
+    "nameFr": "El Affroun",
+    "nameAr": "العفرون",
+    "shortCode": "AFR",
+    "branch": "EL_AFFROUN",
+    "orderIndex": 38
+  },
+  {
+    "id": "tessala_el_merdja",
+    "nameFr": "Tessala El Merdja",
+    "nameAr": "تسالة المرجة",
+    "shortCode": "TEM",
+    "branch": "ZERALDA",
+    "orderIndex": 39
+  },
+  {
+    "id": "sidi_abdellah",
+    "nameFr": "Sidi Abdellah",
+    "nameAr": "سيدي عبد الله",
+    "shortCode": "SAB",
+    "branch": "ZERALDA",
+    "orderIndex": 40
+  },
+  {
+    "id": "sidi_abdellah_univ",
+    "nameFr": "Sidi Abdellah – Univ.",
+    "nameAr": "سيدي عبد الله-ج",
+    "shortCode": "SAU",
+    "branch": "ZERALDA",
+    "orderIndex": 41
+  },
+  {
+    "id": "zeralda",
+    "nameFr": "Zéralda",
+    "nameAr": "زرالدة",
+    "shortCode": "ZRL",
+    "branch": "ZERALDA",
+    "orderIndex": 42
+  },
+  {
+    "id": "aeroport",
+    "nameFr": "Aéroport H. Boumediene",
+    "nameAr": "مطار هواري بومدين",
+    "shortCode": "ALG-A",
+    "branch": "AIRPORT",
+    "orderIndex": 43
+  },
+  {
+    "id": "bouira",
+    "nameFr": "Bouira",
+    "nameAr": "البويرة",
+    "shortCode": "BUI",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 100
+  },
+  {
+    "id": "beni_mansour",
+    "nameFr": "Beni Mansour",
+    "nameAr": "بني منصور",
+    "shortCode": "BNM",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 101
+  },
+  {
+    "id": "mansourah",
+    "nameFr": "Mansourah",
+    "nameAr": "المنصورة",
+    "shortCode": "MNS",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 102
+  },
+  {
+    "id": "bordj_bou_arreridj",
+    "nameFr": "Bordj Bou Arréridj",
+    "nameAr": "برج بوعريريج",
+    "shortCode": "BBA",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 103
+  },
+  {
+    "id": "setif",
+    "nameFr": "Sétif",
+    "nameAr": "سطيف",
+    "shortCode": "STF",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 104
+  },
+  {
+    "id": "el_eulma",
+    "nameFr": "El Eulma",
+    "nameAr": "العلمة",
+    "shortCode": "ELM",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 105
+  },
+  {
+    "id": "tadjenanet",
+    "nameFr": "Tadjenanet",
+    "nameAr": "تاجنانت",
+    "shortCode": "TDN",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 106
+  },
+  {
+    "id": "telerghma",
+    "nameFr": "Telerghma",
+    "nameAr": "تلاغمة",
+    "shortCode": "TLG",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 107
+  },
+  {
+    "id": "el_gourzi",
+    "nameFr": "El Gourzi",
+    "nameAr": "القرزي",
+    "shortCode": "GRZ",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 108
+  },
+  {
+    "id": "el_khroub",
+    "nameFr": "El Khroub",
+    "nameAr": "الخروب",
+    "shortCode": "KHR",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 109
+  },
+  {
+    "id": "constantine",
+    "nameFr": "Constantine",
+    "nameAr": "قسنطينة",
+    "shortCode": "CZL",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 110
+  },
+  {
+    "id": "el_harrouch",
+    "nameFr": "El Harrouch",
+    "nameAr": "الحروش",
+    "shortCode": "HRC",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 111
+  },
+  {
+    "id": "ramdane_djamel",
+    "nameFr": "Ramdane Djamel",
+    "nameAr": "رمضان جمال",
+    "shortCode": "RDJ",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 112
+  },
+  {
+    "id": "azzaba",
+    "nameFr": "Azzaba",
+    "nameAr": "عزابة",
+    "shortCode": "AZB",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 113
+  },
+  {
+    "id": "annaba",
+    "nameFr": "Annaba",
+    "nameAr": "عنابة",
+    "shortCode": "AAE",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 114
+  },
+  {
+    "id": "msila",
+    "nameFr": "M'Sila",
+    "nameAr": "المسيلة",
+    "shortCode": "MSL",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 115
+  },
+  {
+    "id": "berhoum",
+    "nameFr": "Berhoum",
+    "nameAr": "برهوم",
+    "shortCode": "BRH",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 116
+  },
+  {
+    "id": "barika",
+    "nameFr": "Barika",
+    "nameAr": "بريكة",
+    "shortCode": "BRK",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 117
+  },
+  {
+    "id": "seggana",
+    "nameFr": "Seggana",
+    "nameAr": "سقانة",
+    "shortCode": "SGN",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 118
+  },
+  {
+    "id": "ain_touta",
+    "nameFr": "Aïn Touta",
+    "nameAr": "عين توتة",
+    "shortCode": "ATT",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 119
+  },
+  {
+    "id": "batna",
+    "nameFr": "Batna",
+    "nameAr": "باتنة",
+    "shortCode": "BTN",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 120
+  },
+  {
+    "id": "el_kantara",
+    "nameFr": "El Kantara",
+    "nameAr": "القنطرة",
+    "shortCode": "KNT",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 121
+  },
+  {
+    "id": "el_outaya",
+    "nameFr": "El Outaya",
+    "nameAr": "لوطاية",
+    "shortCode": "OTY",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 122
+  },
+  {
+    "id": "biskra",
+    "nameFr": "Biskra",
+    "nameAr": "بسكرة",
+    "shortCode": "BSK",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 123
+  },
+  {
+    "id": "el_meghaier",
+    "nameFr": "El Meghaier",
+    "nameAr": "المغير",
+    "shortCode": "MGH",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 124
+  },
+  {
+    "id": "djamaa",
+    "nameFr": "Djamaa",
+    "nameAr": "جامعة",
+    "shortCode": "DJM",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 125
+  },
+  {
+    "id": "touggourt",
+    "nameFr": "Touggourt",
+    "nameAr": "تقرت",
+    "shortCode": "TGG",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 126
+  },
+  {
+    "id": "khemis_miliana",
+    "nameFr": "Khemis Miliana",
+    "nameAr": "خميس مليانة",
+    "shortCode": "KML",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 127
+  },
+  {
+    "id": "arib",
+    "nameFr": "Arib",
+    "nameAr": "عريب",
+    "shortCode": "ARB",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 128
+  },
+  {
+    "id": "ain_defla",
+    "nameFr": "Aïn Defla",
+    "nameAr": "عين الدفلى",
+    "shortCode": "ADF",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 129
+  },
+  {
+    "id": "rouina",
+    "nameFr": "Rouina",
+    "nameAr": "روينة",
+    "shortCode": "RWN",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 130
+  },
+  {
+    "id": "el_attaf",
+    "nameFr": "El Attaf",
+    "nameAr": "العطاف",
+    "shortCode": "ATF",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 131
+  },
+  {
+    "id": "oued_fodda",
+    "nameFr": "Oued Fodda",
+    "nameAr": "واد الفضة",
+    "shortCode": "OFD",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 132
+  },
+  {
+    "id": "chlef",
+    "nameFr": "Chlef",
+    "nameAr": "شلف",
+    "shortCode": "CHF",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 133
+  },
+  {
+    "id": "boukadir",
+    "nameFr": "Boukadir",
+    "nameAr": "بوقادير",
+    "shortCode": "BKD",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 134
+  },
+  {
+    "id": "oued_rhiou",
+    "nameFr": "Oued Rhiou",
+    "nameAr": "واد ارهيو",
+    "shortCode": "ORH",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 135
+  },
+  {
+    "id": "relizane",
+    "nameFr": "Relizane",
+    "nameAr": "غليزان",
+    "shortCode": "RLZ",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 136
+  },
+  {
+    "id": "mohammadia",
+    "nameFr": "Mohammadia",
+    "nameAr": "المحمدية",
+    "shortCode": "MHD",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 137
+  },
+  {
+    "id": "sig",
+    "nameFr": "Sig",
+    "nameAr": "سيق",
+    "shortCode": "SIG",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 138
+  },
+  {
+    "id": "oued_tlelat",
+    "nameFr": "Oued Tlelat",
+    "nameAr": "واد تليلات",
+    "shortCode": "OTL",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 139
+  },
+  {
+    "id": "oran",
+    "nameFr": "Oran",
+    "nameAr": "وهران",
+    "shortCode": "ORN",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 140
+  },
+  {
+    "id": "lakhdaria",
+    "nameFr": "Lakhdaria",
+    "nameAr": "الأخضرية",
+    "shortCode": "LKD",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 141
+  },
+  {
+    "id": "draa_el_mizan",
+    "nameFr": "Draâ El Mizan",
+    "nameAr": "ذراع الميزان",
+    "shortCode": "DEM",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 142
+  },
+  {
+    "id": "el_adjiba",
+    "nameFr": "El Adjiba",
+    "nameAr": "العجيبة",
+    "shortCode": "EAJ",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 143
+  },
+  {
+    "id": "ahnif",
+    "nameFr": "Ahnif",
+    "nameAr": "أحنيف",
+    "shortCode": "AHN",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 144
+  },
+  {
+    "id": "tazmalt",
+    "nameFr": "Tazmalt",
+    "nameAr": "تازمالت",
+    "shortCode": "TZM",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 145
+  },
+  {
+    "id": "allaghan",
+    "nameFr": "Allaghan",
+    "nameAr": "اللاغن",
+    "shortCode": "ALN",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 146
+  },
+  {
+    "id": "akbou",
+    "nameFr": "Akbou",
+    "nameAr": "أقبو",
+    "shortCode": "AKB",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 147
+  },
+  {
+    "id": "ighzer_amokrane",
+    "nameFr": "Ighzer Amokrane",
+    "nameAr": "إيغزر أمقران",
+    "shortCode": "IGA",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 148
+  },
+  {
+    "id": "takrietz",
+    "nameFr": "Takrietz-Seddouk",
+    "nameAr": "ثيغرتس",
+    "shortCode": "TKR",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 149
+  },
+  {
+    "id": "sidi_aich",
+    "nameFr": "Sidi Aïch",
+    "nameAr": "سيدي عيش",
+    "shortCode": "SAC",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 150
+  },
+  {
+    "id": "el_kseur",
+    "nameFr": "El Kseur",
+    "nameAr": "القصر",
+    "shortCode": "EKS",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 151
+  },
+  {
+    "id": "oued_ghir",
+    "nameFr": "Oued Ghir",
+    "nameAr": "واد غير",
+    "shortCode": "OGH",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 152
+  },
+  {
+    "id": "bejaia",
+    "nameFr": "Béjaïa",
+    "nameAr": "بجاية",
+    "shortCode": "BJA",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 153
+  },
+  {
+    "id": "ain_mlila",
+    "nameFr": "Aïn M'lila",
+    "nameAr": "عين مليلة",
+    "shortCode": "AML",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 154
+  },
+  {
+    "id": "ain_fakroun",
+    "nameFr": "Aïn Fakroun",
+    "nameAr": "عين فكرون",
+    "shortCode": "AFK",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 155
+  },
+  {
+    "id": "oum_el_bouaghi",
+    "nameFr": "Oum El Bouaghi",
+    "nameAr": "أم البواقي",
+    "shortCode": "OEB",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 156
+  },
+  {
+    "id": "ain_beida",
+    "nameFr": "Aïn Beïda",
+    "nameAr": "عين البيضاء",
+    "shortCode": "ABD",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 157
+  },
+  {
+    "id": "sidi_yahia",
+    "nameFr": "Sidi Yahia",
+    "nameAr": "سيدي يحي",
+    "shortCode": "SYH",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 158
+  },
+  {
+    "id": "morsott",
+    "nameFr": "Morsott",
+    "nameAr": "مرسط",
+    "shortCode": "MRT",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 159
+  },
+  {
+    "id": "tebessa",
+    "nameFr": "Tébessa",
+    "nameAr": "تبسة",
+    "shortCode": "TBS",
+    "branch": "GRANDES_LIGNES_EST",
+    "orderIndex": 160
+  },
+  {
+    "id": "sidi_bel_abbes",
+    "nameFr": "Sidi Bel Abbès",
+    "nameAr": "سيدي بلعباس",
+    "shortCode": "SBA",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 161
+  },
+  {
+    "id": "tabia",
+    "nameFr": "Tabia",
+    "nameAr": "طابية",
+    "shortCode": "TAB",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 162
+  },
+  {
+    "id": "moulay_slissen",
+    "nameFr": "Moulay Slissen",
+    "nameAr": "مولاي سليسن",
+    "shortCode": "MLS",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 163
+  },
+  {
+    "id": "ras_el_ma",
+    "nameFr": "Ras El Ma",
+    "nameAr": "راس الماء",
+    "shortCode": "REM",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 164
+  },
+  {
+    "id": "redjem_demouche",
+    "nameFr": "Redjem Demouche",
+    "nameAr": "رجم دموش",
+    "shortCode": "RDM",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 165
+  },
+  {
+    "id": "mecheria",
+    "nameFr": "Mécheria",
+    "nameAr": "مشرية",
+    "shortCode": "MCH",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 166
+  },
+  {
+    "id": "naama",
+    "nameFr": "Naâma",
+    "nameAr": "النعامة",
+    "shortCode": "NMA",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 167
+  },
+  {
+    "id": "ain_sefra",
+    "nameFr": "Aïn Sefra",
+    "nameAr": "عين الصفراء",
+    "shortCode": "ASF",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 168
+  },
+  {
+    "id": "tiout",
+    "nameFr": "Tiout",
+    "nameAr": "تيوت",
+    "shortCode": "TIT",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 169
+  },
+  {
+    "id": "moghrar",
+    "nameFr": "Moghrar",
+    "nameAr": "مغرار",
+    "shortCode": "MGR",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 170
+  },
+  {
+    "id": "djenien_bourezg",
+    "nameFr": "Djenien Bourezg",
+    "nameAr": "جنان بورزق",
+    "shortCode": "DBZ",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 171
+  },
+  {
+    "id": "beni_ounif",
+    "nameFr": "Béni Ounif",
+    "nameAr": "بني ونيف",
+    "shortCode": "BOF",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 172
+  },
+  {
+    "id": "bechar",
+    "nameFr": "Béchar",
+    "nameAr": "بشار",
+    "shortCode": "CBH",
+    "branch": "GRANDES_LIGNES_ORAN",
+    "orderIndex": 173
+  }
+]

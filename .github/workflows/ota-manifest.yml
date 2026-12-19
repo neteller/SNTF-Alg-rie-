@@ -1,0 +1,74 @@
+name: Update OTA Manifest
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'ota/data/*.json'
+  workflow_dispatch:
+    inputs:
+      data_version:
+        description: 'Version OTA (ex: 1.0.1)'
+        required: true
+        type: string
+      notes_fr:
+        description: 'Notes de mise à jour (FR)'
+        required: false
+        default: 'Mise à jour des horaires SNTF'
+        type: string
+      notes_ar:
+        description: 'Notes de mise à jour (AR)'
+        required: false
+        default: 'تحديث مواقيت قطارات SNTF'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install cryptography if signing key secret exists
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          HAS_SIGNING_KEY: ${{ secrets.OTA_SIGNING_PRIVATE_KEY != '' }}
+        run: pip install cryptography
+
+      - name: Regenerate ota/version.json
+        env:
+          OTA_SIGNING_PRIVATE_KEY: ${{ secrets.OTA_SIGNING_PRIVATE_KEY }}
+          BASE_URL: "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/ota"
+          VERSION_INPUT: ${{ inputs.data_version }}
+          NOTES_FR: ${{ inputs.notes_fr }}
+          NOTES_AR: ${{ inputs.notes_ar }}
+        run: |
+          if [ -n "$VERSION_INPUT" ]; then
+            python3 scripts/generate_ota_manifest.py \
+              --version "$VERSION_INPUT" \
+              --base-url "$BASE_URL" \
+              --notes-fr "$NOTES_FR" \
+              --notes-ar "$NOTES_AR"
+          else
+            python3 scripts/generate_ota_manifest.py --base-url "$BASE_URL"
+          fi
+
+      - name: Commit updated manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ota/version.json
+          if git diff --cached --quiet; then
+            echo "No manifest changes to commit."
+          else
+            git commit -m "chore(ota): update version.json manifest [skip ci]"
+            git push
+          fi

@@ -93,7 +93,49 @@ data class AppStrings(
     val cdHeroTrain: String,
 
     // Snackbar messages
-    val favoriteRemoved: String
+    val favoriteRemoved: String,
+
+    // Settings & OTA updates
+    val settingsTitle: String,
+    val actionOpenSettings: String,
+    val otaSectionTitle: String,
+    val otaApkVersionLabel: String,
+    val otaDataVersionLabel: String,
+    val otaLatestVersionLabel: String,
+    val otaSourceBuiltIn: String,
+    val otaSourceGitHub: String,
+    val otaNotCheckedYet: String,
+    val otaActionCheck: String,
+    val otaActionDownloadInstall: String,
+    val otaActionRollback: String,
+    val otaActionSaveUrl: String,
+    val otaActionResetUrl: String,
+    val otaAutoCheckTitle: String,
+    val otaAutoCheckSubtitle: String,
+    val otaRepoUrlLabel: String,
+    val otaRepoUrlHelper: String,
+    val otaStatusNotConfigured: String,
+    val otaStatusChecking: String,
+    val otaStatusUpToDate: String,
+    val otaStatusUpdateAvailable: String,
+    val otaStatusDownloading: String,
+    val otaStatusVerifying: String,
+    val otaStatusInstalling: String,
+    val otaStatusUpdated: String,
+    val otaStatusRolledBack: String,
+    val otaNativeLimitationTitle: String,
+    val otaNativeLimitationBody: String,
+    val otaSecurityNote: String,
+    val otaErrorOffline: String,
+    val otaErrorInvalidUrl: String,
+    val otaErrorNetwork: String,
+    val otaErrorHttp: String,
+    val otaErrorManifest: String,
+    val otaErrorIncompatible: String,
+    val otaErrorSignature: String,
+    val otaErrorIntegrity: String,
+    val otaErrorValidation: String,
+    val otaErrorStorage: String
 ) {
     fun departuresCount(count: Int): String = when {
         count == 0 -> noDeparture
@@ -176,6 +218,26 @@ data class AppStrings(
 
     fun destArrow(destination: String): String =
         if (isArabic) "← $destination" else "→ $destination"
+
+    fun otaDeltaSummary(downloadFiles: Int, skippedFiles: Int): String = if (isArabic) {
+        if (skippedFiles > 0) "سيتم تحميل $downloadFiles ملف(ات) فقط • تم تجاوز $skippedFiles بدون تغيير"
+        else "سيتم تحميل $downloadFiles ملف(ات) بيانات"
+    } else {
+        if (skippedFiles > 0) "$downloadFiles fichier(s) à télécharger • $skippedFiles inchangé(s)"
+        else "$downloadFiles fichier(s) de données à télécharger"
+    }
+
+    fun otaUpdateBannerSnack(version: String): String =
+        if (isArabic) "تحديث جديد للبيانات متوفر: v$version"
+        else "Mise à jour des horaires disponible : v$version"
+
+    fun otaUpdatedSnack(version: String): String =
+        if (isArabic) "تم تحديث البيانات إلى الإصدار v$version بنجاح"
+        else "Horaires mis à jour vers v$version"
+
+    fun otaRolledBackSnack(version: String): String =
+        if (isArabic) "تم الرجوع التلقائي إلى الإصدار الآمن v$version"
+        else "Restauration automatique vers v$version"
 }
 
 val FrenchStrings = AppStrings(
@@ -256,7 +318,48 @@ val FrenchStrings = AppStrings(
 
     cdHeroTrain = "Train de banlieue SNTF sur un viaduc côtier au lever du soleil",
 
-    favoriteRemoved = "Trajet retiré des favoris"
+    favoriteRemoved = "Trajet retiré des favoris",
+
+    settingsTitle = "Paramètres & Mises à jour",
+    actionOpenSettings = "Paramètres et mises à jour",
+    otaSectionTitle = "Mises à jour OTA (GitHub)",
+    otaApkVersionLabel = "Application (APK)",
+    otaDataVersionLabel = "Horaires actifs",
+    otaLatestVersionLabel = "Dernière version distante",
+    otaSourceBuiltIn = "Intégrée",
+    otaSourceGitHub = "OTA GitHub",
+    otaNotCheckedYet = "Non vérifiée",
+    otaActionCheck = "Vérifier les mises à jour",
+    otaActionDownloadInstall = "Télécharger et installer la mise à jour",
+    otaActionRollback = "Restaurer la version précédente",
+    otaActionSaveUrl = "Enregistrer",
+    otaActionResetUrl = "Réinitialiser",
+    otaAutoCheckTitle = "Vérification automatique",
+    otaAutoCheckSubtitle = "Au démarrage et périodiquement (toutes les 6 h)",
+    otaRepoUrlLabel = "URL HTTPS du manifeste GitHub (version.json)",
+    otaRepoUrlHelper = "Ex. raw.githubusercontent.com/<user>/<repo>/main/ota/version.json ou *.github.io (sans jeton privé).",
+    otaStatusNotConfigured = "Configurez l'URL HTTPS de votre dépôt GitHub pour activer les mises à jour OTA.",
+    otaStatusChecking = "Vérification auprès de GitHub…",
+    otaStatusUpToDate = "Vos horaires sont à jour.",
+    otaStatusUpdateAvailable = "Nouvelle mise à jour disponible !",
+    otaStatusDownloading = "Téléchargement différentiel…",
+    otaStatusVerifying = "Vérification d'intégrité SHA-256…",
+    otaStatusInstalling = "Installation atomique sécurisée…",
+    otaStatusUpdated = "Mise à jour installée avec succès ! Vos favoris et préférences sont préservés.",
+    otaStatusRolledBack = "Version précédente restaurée par sécurité.",
+    otaNativeLimitationTitle = "Limitation Android native",
+    otaNativeLimitationBody = "Cette application est en Kotlin / Jetpack Compose natif (sans WebView). L'OTA met à jour uniquement les horaires et données JSON (gares, lignes, trains, suggestions). Toute modification de l'interface, du code ou des permissions nécessite un nouvel APK.",
+    otaSecurityNote = "Connexion HTTPS • Empreintes SHA-256 • Aucun code exécutable téléchargé • Sauvegarde et rollback automatiques.",
+    otaErrorOffline = "Aucune connexion Internet. Vos horaires hors-ligne restent disponibles.",
+    otaErrorInvalidUrl = "URL refusée : utilisez une adresse HTTPS GitHub valide (raw.githubusercontent.com ou *.github.io).",
+    otaErrorNetwork = "Connexion interrompue. Réessayez pour reprendre le téléchargement.",
+    otaErrorHttp = "Réponse invalide du serveur GitHub.",
+    otaErrorManifest = "Le fichier version.json distant est invalide ou incomplet.",
+    otaErrorIncompatible = "Cette mise à jour nécessite une version plus récente de l'APK.",
+    otaErrorSignature = "Signature numérique du manifeste invalide. Mise à jour bloquée.",
+    otaErrorIntegrity = "Échec de vérification SHA-256. Aucun fichier n'a été remplacé.",
+    otaErrorValidation = "Les nouvelles données sont incohérentes et ont été rejetées.",
+    otaErrorStorage = "Erreur de stockage local. La version active a été préservée."
 )
 
 val ArabicStrings = AppStrings(
@@ -337,7 +440,48 @@ val ArabicStrings = AppStrings(
 
     cdHeroTrain = "قطار ضاحية SNTF على جسر ساحلي عند شروق الشمس",
 
-    favoriteRemoved = "تمت إزالة الرحلة من المفضلة"
+    favoriteRemoved = "تمت إزالة الرحلة من المفضلة",
+
+    settingsTitle = "الإعدادات والتحديثات",
+    actionOpenSettings = "الإعدادات والتحديثات",
+    otaSectionTitle = "التحديث الهوائي OTA (GitHub)",
+    otaApkVersionLabel = "التطبيق (APK)",
+    otaDataVersionLabel = "بيانات المواقيت النشطة",
+    otaLatestVersionLabel = "آخر إصدار متاح",
+    otaSourceBuiltIn = "مدمجة",
+    otaSourceGitHub = "OTA GitHub",
+    otaNotCheckedYet = "لم يتم التحقق",
+    otaActionCheck = "التحقق من التحديثات",
+    otaActionDownloadInstall = "تحميل وتثبيت التحديث",
+    otaActionRollback = "استرجاع الإصدار السابق",
+    otaActionSaveUrl = "حفظ",
+    otaActionResetUrl = "إعادة ضبط",
+    otaAutoCheckTitle = "التحقق التلقائي",
+    otaAutoCheckSubtitle = "عند التشغيل وبشكل دوري (كل 6 ساعات)",
+    otaRepoUrlLabel = "رابط HTTPS لملف GitHub (version.json)",
+    otaRepoUrlHelper = "مثال: raw.githubusercontent.com/<user>/<repo>/main/ota/version.json أو *.github.io (دون رمز سري).",
+    otaStatusNotConfigured = "أدخل رابط HTTPS لمستودع GitHub لتفعيل التحديثات الهوائية.",
+    otaStatusChecking = "جاري التحقق من GitHub…",
+    otaStatusUpToDate = "مواقيت القطارات محدّثة إلى آخر إصدار.",
+    otaStatusUpdateAvailable = "يوجد تحديث جديد متاح!",
+    otaStatusDownloading = "جاري التحميل التفاضلي…",
+    otaStatusVerifying = "جاري التحقق من سلامة SHA-256…",
+    otaStatusInstalling = "جاري التثبيت الآمن…",
+    otaStatusUpdated = "تم تثبيت التحديث بنجاح! تم الحفاظ على المفضلة والإعدادات.",
+    otaStatusRolledBack = "تمت استعادة الإصدار السابق احتياطياً.",
+    otaNativeLimitationTitle = "قيود Android الأصلية",
+    otaNativeLimitationBody = "هذا التطبيق مبني بتقنية Kotlin / Jetpack Compose الأصلية (دون WebView). يحدّث النظام ملفات بيانات JSON فقط (المحطات، الخطوط، القطارات). أي تغيير في الواجهة أو الشفرة يتطلب ملف APK جديد.",
+    otaSecurityNote = "اتصال HTTPS • بصمات SHA-256 • لا يتم تحميل أي شيفرة برمجية • نسخ احتياطي واسترجاع تلقائي.",
+    otaErrorOffline = "لا يوجد اتصال بالإنترنت. تبقى المواقيت المحلية متاحة.",
+    otaErrorInvalidUrl = "الرابط مرفوض: يرجى استخدام رابط HTTPS صالح من GitHub.",
+    otaErrorNetwork = "انقطع الاتصال. أعد المحاولة لاستئناف التحميل.",
+    otaErrorHttp = "استجابة غير صالحة من خادم GitHub.",
+    otaErrorManifest = "ملف version.json غير صالح أو غير مكتمل.",
+    otaErrorIncompatible = "يتطلب هذا التحديث إصداراً أحدث من التطبيق.",
+    otaErrorSignature = "التوقيع الرقمي لملف التحديث غير صالح. تم حظر التحديث.",
+    otaErrorIntegrity = "فشل التحقق من SHA-256. لم يتم استبدال أي ملف.",
+    otaErrorValidation = "البيانات الجديدة غير متماسكة وتم رفضها.",
+    otaErrorStorage = "خطأ في التخزين المحلي. تم الحفاظ على الإصدار الحالي."
 )
 
 val LocalAppStrings = compositionLocalOf { FrenchStrings }

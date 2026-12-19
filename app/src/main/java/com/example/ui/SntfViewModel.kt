@@ -3,27 +3,47 @@ package com.example.ui
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.data.local.FavoriteRouteEntity
 import com.example.data.local.SntfDatabase
 import com.example.data.model.DayFilter
 import com.example.data.model.JourneyOption
 import com.example.data.model.TrainService
+import com.example.data.ota.AndroidOtaPrefsStore
+import com.example.data.ota.OkHttpOtaTransport
+import com.example.data.ota.OtaCheckOutcome
+import com.example.data.ota.OtaConfig
+import com.example.data.ota.OtaErrorCode
+import com.example.data.ota.OtaInstallOutcome
+import com.example.data.ota.OtaManifest
+import com.example.data.ota.OtaNetworkChecker
+import com.example.data.ota.OtaStatus
+import com.example.data.ota.OtaStorageManager
+import com.example.data.ota.OtaUiState
+import com.example.data.ota.OtaUpdater
+import com.example.data.ota.OtaValidator
 import com.example.data.repository.SntfRepository
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.i18n.ArabicStrings
 import com.example.ui.i18n.FrenchStrings
+import java.io.File
 import java.util.Calendar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class AppTab {
     ROUTES,
@@ -53,6 +73,7 @@ data class SntfFilterState(
     val lineDayFilter: DayFilter = DayFilter.ALL,
     val currentMinutesOfDay: Int = currentClockMinutes(),
     val todayDayFilter: DayFilter = defaultTodayFilter(),
+    val showSettingsSheet: Boolean = false,
     val snackbarMessage: String? = null
 )
 
@@ -77,6 +98,9 @@ data class SntfUiState(
     val lineDayFilter: DayFilter = DayFilter.ALL,
     val selectedTrainDetail: TrainService? = null,
     val currentMinutesOfDay: Int = currentClockMinutes(),
+    val showSettingsSheet: Boolean = false,
+    val scheduleEffectiveDateFr: String = SntfScheduleData.EFFECTIVE_DATE_FR,
+    val scheduleEffectiveDateAr: String = SntfScheduleData.EFFECTIVE_DATE_AR,
     val snackbarMessage: String? = null
 )
 
@@ -108,10 +132,49 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         SntfFilterState(isDarkTheme = initialDarkTheme, isArabicMode = initialArabicMode)
     )
 
+    private val otaPrefs = AndroidOtaPrefsStore(application)
+    private val otaStorage = OtaStorageManager(File(application.filesDir, "ota"), otaPrefs)
+    private val otaNetworkChecker = object : OtaNetworkChecker {
+        override fun isOnline(): Boolean {
+            val cm = application.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return false
+            val network = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(network) ?: return false
+            return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        }
+    }
+    private val otaUpdater = OtaUpdater(
+        storage = otaStorage,
+        transport = OkHttpOtaTransport(),
+        networkChecker = otaNetworkChecker,
+        appVersionCode = BuildConfig.VERSION_CODE
+    )
+
+    private var pendingManifest: OtaManifest? = null
+    private var pendingRawManifestJson: String? = null
+
+    private val _otaState = MutableStateFlow(
+        OtaUiState(
+            status = if (OtaConfig.isPlaceholderUrl(otaPrefs.manifestUrl)) OtaStatus.NOT_CONFIGURED else OtaStatus.IDLE,
+            currentDataVersion = otaPrefs.activeDataVersion,
+            currentPublishedAt = otaPrefs.activePublishedAt,
+            isUsingOtaData = otaPrefs.isUsingOtaData,
+            autoCheckEnabled = otaPrefs.autoCheckEnabled,
+            manifestUrl = otaPrefs.manifestUrl,
+            lastCheckEpochMs = otaPrefs.lastCheckEpochMs,
+            hasBackup = otaStorage.hasBackup(),
+            appVersionName = BuildConfig.VERSION_NAME,
+            appVersionCode = BuildConfig.VERSION_CODE
+        )
+    )
+    val otaState: StateFlow<OtaUiState> = _otaState.asStateFlow()
+
     val uiState: StateFlow<SntfUiState> = combine(
         _filterState,
-        repository.observeFavorites()
-    ) { state, favorites ->
+        repository.observeFavorites(),
+        SntfScheduleData.scheduleVersion
+    ) { state, favorites, _ ->
         val allMatches = repository.findJourneys(
             fromId = state.fromStationId,
             toId = state.toStationId,
@@ -158,6 +221,9 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             lineDayFilter = state.lineDayFilter,
             selectedTrainDetail = state.selectedTrainDetail,
             currentMinutesOfDay = state.currentMinutesOfDay,
+            showSettingsSheet = state.showSettingsSheet,
+            scheduleEffectiveDateFr = SntfScheduleData.effectiveDateFr,
+            scheduleEffectiveDateAr = SntfScheduleData.effectiveDateAr,
             snackbarMessage = state.snackbarMessage
         )
     }.stateIn(
@@ -167,6 +233,36 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     init {
+        // Load previously installed OTA bundle safely (with automatic rollback if corrupted)
+        viewModelScope.launch {
+            val (bundle, rolledBack) = withContext(Dispatchers.IO) {
+                otaUpdater.loadInstalledBundleSafely()
+            }
+            if (bundle != null) {
+                SntfScheduleData.applyOtaBundle(bundle)
+            } else {
+                SntfScheduleData.resetToBuiltIn()
+            }
+            _otaState.update {
+                it.copy(
+                    status = if (rolledBack) OtaStatus.ROLLED_BACK else it.status,
+                    currentDataVersion = otaPrefs.activeDataVersion,
+                    currentPublishedAt = otaPrefs.activePublishedAt,
+                    isUsingOtaData = otaPrefs.isUsingOtaData,
+                    hasBackup = otaStorage.hasBackup()
+                )
+            }
+            if (rolledBack) {
+                val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+                _filterState.update {
+                    it.copy(snackbarMessage = strings.otaRolledBackSnack(otaPrefs.activeDataVersion))
+                }
+            }
+            // Smart startup check if auto-check is enabled and interval elapsed
+            maybeRunAutoCheck()
+        }
+
+        // Periodic clock + OTA check loop while ViewModel is active
         viewModelScope.launch {
             while (isActive) {
                 delay(30_000)
@@ -176,6 +272,244 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
                         todayDayFilter = defaultTodayFilter()
                     )
                 }
+                maybeRunAutoCheck()
+            }
+        }
+    }
+
+    private fun maybeRunAutoCheck() {
+        val state = _otaState.value
+        if (!state.autoCheckEnabled) return
+        if (OtaConfig.isPlaceholderUrl(state.manifestUrl)) return
+        if (state.status == OtaStatus.CHECKING ||
+            state.status == OtaStatus.DOWNLOADING ||
+            state.status == OtaStatus.VERIFYING ||
+            state.status == OtaStatus.INSTALLING
+        ) return
+        val elapsed = System.currentTimeMillis() - otaPrefs.lastCheckEpochMs
+        if (elapsed >= OtaConfig.CHECK_INTERVAL_MS && otaNetworkChecker.isOnline()) {
+            checkForUpdates(isManual = false)
+        }
+    }
+
+    fun openSettings() {
+        _filterState.update { it.copy(showSettingsSheet = true) }
+    }
+
+    fun closeSettings() {
+        _filterState.update { it.copy(showSettingsSheet = false) }
+    }
+
+    fun setAutoCheckEnabled(enabled: Boolean) {
+        otaPrefs.autoCheckEnabled = enabled
+        _otaState.update { it.copy(autoCheckEnabled = enabled) }
+    }
+
+    fun updateManifestUrl(rawUrl: String): Boolean {
+        val trimmed = rawUrl.trim()
+        val isDefaultPlaceholder = trimmed == OtaConfig.DEFAULT_MANIFEST_URL
+        if (!isDefaultPlaceholder && !OtaValidator.isSafeGitHubHttpsUrl(trimmed)) {
+            _otaState.update {
+                it.copy(
+                    status = OtaStatus.ERROR,
+                    errorCode = OtaErrorCode.INVALID_URL,
+                    errorDetail = "Invalid HTTPS GitHub URL"
+                )
+            }
+            return false
+        }
+        otaPrefs.manifestUrl = trimmed
+        pendingManifest = null
+        pendingRawManifestJson = null
+        _otaState.update {
+            it.copy(
+                manifestUrl = trimmed,
+                status = if (OtaConfig.isPlaceholderUrl(trimmed)) OtaStatus.NOT_CONFIGURED else OtaStatus.IDLE,
+                errorCode = OtaErrorCode.NONE,
+                errorDetail = null,
+                latestManifest = null,
+                filesToDownloadCount = 0,
+                bytesToDownload = 0L
+            )
+        }
+        return true
+    }
+
+    fun checkForUpdates(isManual: Boolean = true) {
+        val current = _otaState.value
+        if (current.status == OtaStatus.CHECKING ||
+            current.status == OtaStatus.DOWNLOADING ||
+            current.status == OtaStatus.VERIFYING ||
+            current.status == OtaStatus.INSTALLING
+        ) return
+
+        viewModelScope.launch {
+            _otaState.update {
+                it.copy(status = OtaStatus.CHECKING, errorCode = OtaErrorCode.NONE, errorDetail = null)
+            }
+            when (val outcome = otaUpdater.checkForUpdate(otaPrefs.manifestUrl)) {
+                OtaCheckOutcome.NotConfigured -> {
+                    _otaState.update {
+                        it.copy(status = OtaStatus.NOT_CONFIGURED, errorCode = OtaErrorCode.NONE)
+                    }
+                }
+                is OtaCheckOutcome.UpToDate -> {
+                    pendingManifest = null
+                    pendingRawManifestJson = null
+                    _otaState.update {
+                        it.copy(
+                            status = OtaStatus.UP_TO_DATE,
+                            errorCode = OtaErrorCode.NONE,
+                            lastCheckEpochMs = otaPrefs.lastCheckEpochMs,
+                            filesToDownloadCount = 0,
+                            bytesToDownload = 0L
+                        )
+                    }
+                }
+                is OtaCheckOutcome.UpdateAvailable -> {
+                    pendingManifest = outcome.manifest
+                    pendingRawManifestJson = outcome.rawManifestJson
+                    _otaState.update {
+                        it.copy(
+                            status = OtaStatus.UPDATE_AVAILABLE,
+                            errorCode = OtaErrorCode.NONE,
+                            latestManifest = outcome.manifest,
+                            filesToDownloadCount = outcome.filesToDownload.size,
+                            bytesToDownload = outcome.bytesToDownload,
+                            lastCheckEpochMs = otaPrefs.lastCheckEpochMs
+                        )
+                    }
+                    if (!isManual) {
+                        val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+                        _filterState.update {
+                            it.copy(snackbarMessage = strings.otaUpdateBannerSnack(outcome.manifest.dataVersion))
+                        }
+                    }
+                }
+                is OtaCheckOutcome.Failure -> {
+                    _otaState.update {
+                        it.copy(
+                            status = OtaStatus.ERROR,
+                            errorCode = outcome.code,
+                            errorDetail = outcome.detail
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun downloadAndInstallUpdate() {
+        val manifest = pendingManifest ?: return
+        val rawJson = pendingRawManifestJson ?: return
+        val current = _otaState.value
+        if (current.status == OtaStatus.DOWNLOADING ||
+            current.status == OtaStatus.VERIFYING ||
+            current.status == OtaStatus.INSTALLING
+        ) return
+
+        viewModelScope.launch {
+            val outcome = otaUpdater.downloadAndInstall(
+                manifest = manifest,
+                rawManifestJson = rawJson,
+                onProgress = { progress ->
+                    _otaState.update { it.copy(progress = progress) }
+                },
+                onPhaseChanged = { phase ->
+                    _otaState.update { it.copy(status = phase, errorCode = OtaErrorCode.NONE, errorDetail = null) }
+                },
+                applyBundle = { bundle ->
+                    SntfScheduleData.applyOtaBundle(bundle)
+                }
+            )
+            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            when (outcome) {
+                is OtaInstallOutcome.Installed -> {
+                    pendingManifest = null
+                    pendingRawManifestJson = null
+                    _otaState.update {
+                        it.copy(
+                            status = OtaStatus.UPDATED,
+                            errorCode = OtaErrorCode.NONE,
+                            currentDataVersion = outcome.version,
+                            currentPublishedAt = outcome.publishedAt,
+                            isUsingOtaData = true,
+                            hasBackup = otaStorage.hasBackup(),
+                            filesToDownloadCount = 0,
+                            bytesToDownload = 0L
+                        )
+                    }
+                    _filterState.update {
+                        it.copy(snackbarMessage = strings.otaUpdatedSnack(outcome.version))
+                    }
+                }
+                is OtaInstallOutcome.RolledBack -> {
+                    val (restoredBundle, _) = withContext(Dispatchers.IO) {
+                        otaUpdater.loadInstalledBundleSafely()
+                    }
+                    if (restoredBundle != null) {
+                        SntfScheduleData.applyOtaBundle(restoredBundle)
+                    } else {
+                        SntfScheduleData.resetToBuiltIn()
+                    }
+                    _otaState.update {
+                        it.copy(
+                            status = OtaStatus.ROLLED_BACK,
+                            currentDataVersion = otaPrefs.activeDataVersion,
+                            currentPublishedAt = otaPrefs.activePublishedAt,
+                            isUsingOtaData = otaPrefs.isUsingOtaData,
+                            hasBackup = otaStorage.hasBackup(),
+                            errorDetail = outcome.reason
+                        )
+                    }
+                    _filterState.update {
+                        it.copy(snackbarMessage = strings.otaRolledBackSnack(otaPrefs.activeDataVersion))
+                    }
+                }
+                is OtaInstallOutcome.Failure -> {
+                    _otaState.update {
+                        it.copy(
+                            status = OtaStatus.ERROR,
+                            errorCode = outcome.code,
+                            errorDetail = outcome.detail
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun rollbackUpdate() {
+        viewModelScope.launch {
+            val restored = withContext(Dispatchers.IO) {
+                otaStorage.rollbackToPrevious()
+            }
+            if (restored != null) {
+                val (bundle, _) = withContext(Dispatchers.IO) {
+                    otaUpdater.loadInstalledBundleSafely()
+                }
+                if (bundle != null) {
+                    SntfScheduleData.applyOtaBundle(bundle)
+                } else {
+                    SntfScheduleData.resetToBuiltIn()
+                }
+            } else {
+                SntfScheduleData.resetToBuiltIn()
+            }
+            _otaState.update {
+                it.copy(
+                    status = OtaStatus.ROLLED_BACK,
+                    errorCode = OtaErrorCode.NONE,
+                    errorDetail = null,
+                    currentDataVersion = otaPrefs.activeDataVersion,
+                    currentPublishedAt = otaPrefs.activePublishedAt,
+                    isUsingOtaData = otaPrefs.isUsingOtaData,
+                    hasBackup = otaStorage.hasBackup()
+                )
+            }
+            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            _filterState.update {
+                it.copy(snackbarMessage = strings.otaRolledBackSnack(otaPrefs.activeDataVersion))
             }
         }
     }

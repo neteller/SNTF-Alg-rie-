@@ -49,6 +49,7 @@ import com.example.ui.AppTab
 import com.example.ui.SntfViewModel
 import com.example.ui.StationPickerTarget
 import com.example.ui.components.JourneyDetailSheet
+import com.example.ui.components.OtaSettingsSheet
 import com.example.ui.components.StationPickerSheet
 import com.example.ui.components.TrainDetailSheet
 import com.example.ui.i18n.ArabicStrings
@@ -88,6 +89,7 @@ private fun SntfApp(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val strings = LocalAppStrings.current
+    val otaState by viewModel.otaState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.snackbarMessage) {
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
@@ -202,6 +204,8 @@ private fun SntfApp(
                         onToggleUpcoming = viewModel::toggleUpcomingOnly,
                         onToggleLanguage = viewModel::toggleLanguage,
                         onToggleTheme = viewModel::toggleTheme,
+                        onOpenSettings = viewModel::openSettings,
+                        hasOtaUpdate = otaState.hasUpdateBadge,
                         onJourneyClick = viewModel::openJourneyDetail
                     )
                     tab == AppTab.FAVORITES -> FavoritesScreen(
@@ -257,6 +261,26 @@ private fun SntfApp(
             train = train,
             isArabic = uiState.isArabicMode,
             onDismiss = viewModel::closeTrainDetail
+        )
+    }
+
+    // Modal Settings & GitHub OTA updates sheet
+    if (uiState.showSettingsSheet) {
+        val effectiveDate = if (uiState.isArabicMode) {
+            uiState.scheduleEffectiveDateAr
+        } else {
+            uiState.scheduleEffectiveDateFr
+        }
+        OtaSettingsSheet(
+            otaState = otaState,
+            effectiveDateLabel = effectiveDate,
+            isArabic = uiState.isArabicMode,
+            onCheckUpdates = { viewModel.checkForUpdates(isManual = true) },
+            onDownloadAndInstall = viewModel::downloadAndInstallUpdate,
+            onRollback = viewModel::rollbackUpdate,
+            onToggleAutoCheck = viewModel::setAutoCheckEnabled,
+            onSaveManifestUrl = viewModel::updateManifestUrl,
+            onDismiss = viewModel::closeSettings
         )
     }
 }

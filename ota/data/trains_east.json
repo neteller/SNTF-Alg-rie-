@@ -1,0 +1,3763 @@
+[
+  {
+    "id": "t27",
+    "number": "27",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 385
+      },
+      {
+        "stationId": "agha",
+        "minutes": 388
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 391
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 395
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 398
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 401
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 406
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 409
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 412
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 417
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 419
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 422
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 428
+      },
+      {
+        "stationId": "corso",
+        "minutes": 431
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 435
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 439
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 444
+      }
+    ]
+  },
+  {
+    "id": "t33",
+    "number": "33",
+    "rule": "DAILY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 450
+      },
+      {
+        "stationId": "agha",
+        "minutes": 453
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 457
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 461
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 464
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 467
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 473
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 476
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 480
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 485
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 487
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 489
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 490
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 493
+      },
+      {
+        "stationId": "corso",
+        "minutes": 496
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 500
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 504
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 509
+      }
+    ]
+  },
+  {
+    "id": "t35",
+    "number": "35",
+    "rule": "DAILY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 510
+      },
+      {
+        "stationId": "agha",
+        "minutes": 513
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 516
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 520
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 523
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 526
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 531
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 534
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 537
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 542
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 544
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 546
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 547
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 553
+      },
+      {
+        "stationId": "corso",
+        "minutes": 556
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 560
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 564
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 569
+      }
+    ]
+  },
+  {
+    "id": "t41",
+    "number": "41",
+    "rule": "DAILY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 585
+      },
+      {
+        "stationId": "agha",
+        "minutes": 588
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 591
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 595
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 598
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 601
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 606
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 609
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 612
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 617
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 622
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 628
+      },
+      {
+        "stationId": "corso",
+        "minutes": 631
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 635
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 639
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 644
+      }
+    ]
+  },
+  {
+    "id": "t47",
+    "number": "47",
+    "rule": "DAILY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 680
+      },
+      {
+        "stationId": "agha",
+        "minutes": 683
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 686
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 690
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 693
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 696
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 701
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 704
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 707
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 712
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 714
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 717
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 723
+      },
+      {
+        "stationId": "corso",
+        "minutes": 726
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 730
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 734
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 739
+      }
+    ]
+  },
+  {
+    "id": "t51",
+    "number": "51",
+    "rule": "DAILY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 755
+      },
+      {
+        "stationId": "agha",
+        "minutes": 758
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 762
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 766
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 769
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 772
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 778
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 781
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 785
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 790
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 792
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 794
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 795
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 801
+      },
+      {
+        "stationId": "corso",
+        "minutes": 804
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 808
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 812
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 817
+      }
+    ]
+  },
+  {
+    "id": "t57",
+    "number": "57",
+    "rule": "DAILY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 840
+      },
+      {
+        "stationId": "agha",
+        "minutes": 843
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 846
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 850
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 853
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 856
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 861
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 864
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 867
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 872
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 877
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 883
+      },
+      {
+        "stationId": "corso",
+        "minutes": 886
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 890
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 894
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 899
+      }
+    ]
+  },
+  {
+    "id": "t61",
+    "number": "61",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 905
+      },
+      {
+        "stationId": "agha",
+        "minutes": 908
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 912
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 916
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 919
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 922
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 928
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 931
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 935
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 940
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 942
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 944
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 945
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 951
+      },
+      {
+        "stationId": "corso",
+        "minutes": 954
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 958
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 962
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 967
+      }
+    ]
+  },
+  {
+    "id": "t67",
+    "number": "67",
+    "rule": "DAILY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 965
+      },
+      {
+        "stationId": "agha",
+        "minutes": 968
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 971
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 975
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 978
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 981
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 986
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 989
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 992
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 997
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 999
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 1001
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1002
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1008
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1011
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1015
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1019
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1024
+      }
+    ]
+  },
+  {
+    "id": "t15",
+    "number": "15",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "alger_thenia",
+    "originLabel": "Agha",
+    "destinationLabel": "Bouira",
+    "noteFr": "Train régional direct Agha → Bouira (arrêt à Thénia à 17:43)",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 1008
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1019
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1028
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1034
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1041
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1053
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1063
+      }
+    ]
+  },
+  {
+    "id": "t71",
+    "number": "71",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 1025
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1028
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1032
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1036
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1039
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1042
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1048
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1051
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1055
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1060
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 1062
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 1064
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1065
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1071
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1074
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1078
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1082
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1087
+      }
+    ]
+  },
+  {
+    "id": "t73",
+    "number": "73",
+    "rule": "FRIDAY_ONLY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 1060
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1063
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1066
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1070
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1073
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1076
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1082
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1085
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1089
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1094
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 1096
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 1098
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1099
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1105
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1108
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1112
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1116
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1121
+      }
+    ]
+  },
+  {
+    "id": "t75_w",
+    "number": "75",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 1085
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1088
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1092
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1096
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1099
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1102
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1108
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1111
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1115
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1120
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1125
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1131
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1134
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1138
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1142
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1147
+      }
+    ]
+  },
+  {
+    "id": "t75_f",
+    "number": "75",
+    "rule": "FRIDAY_ONLY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 1110
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1113
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1116
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1120
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1123
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1126
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1131
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1134
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1137
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1142
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 1144
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 1146
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1147
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1153
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1156
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1160
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1164
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1169
+      }
+    ]
+  },
+  {
+    "id": "t77",
+    "number": "77",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Réghaia",
+    "noteFr": "Terminus Réghaia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 1120
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1123
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1126
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1130
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1133
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1136
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1142
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1145
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1149
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1154
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 1156
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 1158
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1159
+      }
+    ]
+  },
+  {
+    "id": "t79",
+    "number": "79",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "alger_thenia",
+    "originLabel": "Alger",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "alger",
+        "minutes": 1140
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1143
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1146
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1150
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1153
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1156
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1162
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1165
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1169
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1174
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 1176
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 1178
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1179
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1185
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1188
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1192
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1196
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1201
+      }
+    ]
+  },
+  {
+    "id": "t103",
+    "number": "103",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 315
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 319
+      },
+      {
+        "stationId": "isser",
+        "minutes": 322
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 326
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 333
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 338
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 342
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 347
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 350
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 361
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 366
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 369
+      }
+    ]
+  },
+  {
+    "id": "tB133",
+    "number": "B133",
+    "rule": "DAILY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 385
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 389
+      },
+      {
+        "stationId": "isser",
+        "minutes": 394
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 399
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 406
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 412
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 417
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 423
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 427
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 431
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 436
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 439
+      }
+    ]
+  },
+  {
+    "id": "t105",
+    "number": "105",
+    "rule": "DAILY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Agha",
+    "destinationLabel": "Oued Aissi",
+    "noteFr": "Direct Agha → Oued Aissi (correspondance \/ arrêt Thénia 07:29 – 07:32)",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 405
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 412
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 421
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 425
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 430
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 441
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 452,
+        "arrivalMinutes": 449
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 456
+      },
+      {
+        "stationId": "isser",
+        "minutes": 460
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 465
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 472
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 478
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 483
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 487
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 491
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 495
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 500
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 503
+      }
+    ]
+  },
+  {
+    "id": "tB135",
+    "number": "B135",
+    "rule": "DAILY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 560
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 564
+      },
+      {
+        "stationId": "isser",
+        "minutes": 568
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 573
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 580
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 586
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 591
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 596
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 600
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 604
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 609
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 612
+      }
+    ]
+  },
+  {
+    "id": "tB137",
+    "number": "B137",
+    "rule": "DAILY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 665
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 669
+      },
+      {
+        "stationId": "isser",
+        "minutes": 673
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 678
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 690
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 696
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 701
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 705
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 709
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 713
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 718
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 721
+      }
+    ]
+  },
+  {
+    "id": "tB139",
+    "number": "B139",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 725
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 729
+      },
+      {
+        "stationId": "isser",
+        "minutes": 733
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 738
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 745
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 751
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 756
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 764
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 768
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 772
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 777
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 780
+      }
+    ]
+  },
+  {
+    "id": "tB141",
+    "number": "B141",
+    "rule": "DAILY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 825
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 829
+      },
+      {
+        "stationId": "isser",
+        "minutes": 833
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 838
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 845
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 851
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 856
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 864
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 868
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 872
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 877
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 880
+      }
+    ]
+  },
+  {
+    "id": "tB143",
+    "number": "B143",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 905
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 909
+      },
+      {
+        "stationId": "isser",
+        "minutes": 913
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 918
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 925
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 931
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 936
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 944
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 948
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 952
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 957
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 960
+      }
+    ]
+  },
+  {
+    "id": "tB145",
+    "number": "B145",
+    "rule": "DAILY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Thénia",
+    "destinationLabel": "Oued Aissi",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 970
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 974
+      },
+      {
+        "stationId": "isser",
+        "minutes": 978
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 983
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 990
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 996
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 1001
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 1009
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 1013
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 1017
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 1022
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 1025
+      }
+    ]
+  },
+  {
+    "id": "t119",
+    "number": "119",
+    "rule": "DAILY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Agha",
+    "destinationLabel": "Oued Aissi",
+    "noteFr": "Direct Agha → Oued Aissi • Agha 16:21 (fiche Alger–Thénia) \/ 16:24 (fiche Oued Aissi)",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 984
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 991
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1000
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1004
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1009
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1020
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1032,
+        "arrivalMinutes": 1029
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 1036
+      },
+      {
+        "stationId": "isser",
+        "minutes": 1040
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 1045
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 1052
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 1058
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 1063
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 1067
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 1071
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 1075
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 1080
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 1083
+      }
+    ]
+  },
+  {
+    "id": "t121",
+    "number": "121",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_oued_aissi",
+    "originLabel": "Agha",
+    "destinationLabel": "Oued Aissi",
+    "noteFr": "Direct Agha → Oued Aissi • Agha 17:33 (fiche Alger–Thénia) \/ 17:35 (fiche Oued Aissi)",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 1055
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1064
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1073
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1077
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1082
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1093
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1102,
+        "arrivalMinutes": 1101
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 1106
+      },
+      {
+        "stationId": "isser",
+        "minutes": 1110
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 1115
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 1122
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 1128
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 1133
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 1137
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 1141
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 1145
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 1150
+      },
+      {
+        "stationId": "oued_aissi",
+        "minutes": 1153
+      }
+    ]
+  },
+  {
+    "id": "t22",
+    "number": "22",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 360
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 364
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 368
+      },
+      {
+        "stationId": "corso",
+        "minutes": 372
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 375
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 381
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 383
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 385
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 386
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 392
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 395
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 399
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 404
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 407
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 410
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 414
+      },
+      {
+        "stationId": "agha",
+        "minutes": 417
+      },
+      {
+        "stationId": "alger",
+        "minutes": 422
+      }
+    ]
+  },
+  {
+    "id": "t24",
+    "number": "24",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_alger",
+    "originLabel": "Réghaia",
+    "destinationLabel": "Alger",
+    "noteFr": "Départ de Réghaia",
+    "stops": [
+      {
+        "stationId": "reghaia",
+        "minutes": 410
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 412
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 415
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 416
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 422
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 425
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 429
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 434
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 437
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 440
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 444
+      },
+      {
+        "stationId": "agha",
+        "minutes": 447
+      },
+      {
+        "stationId": "alger",
+        "minutes": 452
+      }
+    ]
+  },
+  {
+    "id": "t28",
+    "number": "28",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 405
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 409
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 413
+      },
+      {
+        "stationId": "corso",
+        "minutes": 418
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 421
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 427
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 429
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 431
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 432
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 438
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 441
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 444
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 449
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 452
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 455
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 459
+      },
+      {
+        "stationId": "agha",
+        "minutes": 462
+      },
+      {
+        "stationId": "alger",
+        "minutes": 467
+      }
+    ]
+  },
+  {
+    "id": "t12",
+    "number": "12",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_alger",
+    "originLabel": "Bouira",
+    "destinationLabel": "Agha",
+    "noteFr": "Train régional en provenance de Bouira",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 420
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 428
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 438
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 444
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 450
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 458
+      },
+      {
+        "stationId": "agha",
+        "minutes": 468
+      }
+    ]
+  },
+  {
+    "id": "t34",
+    "number": "34",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 485
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 489
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 493
+      },
+      {
+        "stationId": "corso",
+        "minutes": 497
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 500
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 506
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 508
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 510
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 511
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 517
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 520
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 523
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 528
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 531
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 534
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 538
+      },
+      {
+        "stationId": "agha",
+        "minutes": 541
+      },
+      {
+        "stationId": "alger",
+        "minutes": 545
+      }
+    ]
+  },
+  {
+    "id": "t40",
+    "number": "40",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 565
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 569
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 573
+      },
+      {
+        "stationId": "corso",
+        "minutes": 577
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 580
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 586
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 591
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 597
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 600
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 603
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 608
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 612
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 615
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 619
+      },
+      {
+        "stationId": "agha",
+        "minutes": 622
+      },
+      {
+        "stationId": "alger",
+        "minutes": 627
+      }
+    ]
+  },
+  {
+    "id": "t44",
+    "number": "44",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 635
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 639
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 643
+      },
+      {
+        "stationId": "corso",
+        "minutes": 647
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 650
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 656
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 661
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 667
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 670
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 673
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 683
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 687
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 690
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 694
+      },
+      {
+        "stationId": "agha",
+        "minutes": 697
+      },
+      {
+        "stationId": "alger",
+        "minutes": 702
+      }
+    ]
+  },
+  {
+    "id": "t46",
+    "number": "46",
+    "rule": "FRIDAY_ONLY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 660
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 664
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 668
+      },
+      {
+        "stationId": "corso",
+        "minutes": 672
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 675
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 681
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 686
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 692
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 695
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 699
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 704
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 707
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 710
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 714
+      },
+      {
+        "stationId": "agha",
+        "minutes": 717
+      },
+      {
+        "stationId": "alger",
+        "minutes": 722
+      }
+    ]
+  },
+  {
+    "id": "t50",
+    "number": "50",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 720
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 724
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 728
+      },
+      {
+        "stationId": "corso",
+        "minutes": 732
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 735
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 741
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 746
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 752
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 755
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 759
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 764
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 768
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 771
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 775
+      },
+      {
+        "stationId": "agha",
+        "minutes": 778
+      },
+      {
+        "stationId": "alger",
+        "minutes": 783
+      }
+    ]
+  },
+  {
+    "id": "t56",
+    "number": "56",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 810
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 814
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 818
+      },
+      {
+        "stationId": "corso",
+        "minutes": 822
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 825
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 831
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 836
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 842
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 845
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 848
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 853
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 857
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 860
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 864
+      },
+      {
+        "stationId": "agha",
+        "minutes": 867
+      },
+      {
+        "stationId": "alger",
+        "minutes": 872
+      }
+    ]
+  },
+  {
+    "id": "t58",
+    "number": "58",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 855
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 859
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 863
+      },
+      {
+        "stationId": "corso",
+        "minutes": 867
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 870
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 876
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 881
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 887
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 890
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 893
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 898
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 902
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 905
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 909
+      },
+      {
+        "stationId": "agha",
+        "minutes": 912
+      },
+      {
+        "stationId": "alger",
+        "minutes": 917
+      }
+    ]
+  },
+  {
+    "id": "t62",
+    "number": "62",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 935
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 939
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 943
+      },
+      {
+        "stationId": "corso",
+        "minutes": 947
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 950
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 956
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 958
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 960
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 961
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 967
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 970
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 973
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 983
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 987
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 990
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 994
+      },
+      {
+        "stationId": "agha",
+        "minutes": 997
+      },
+      {
+        "stationId": "alger",
+        "minutes": 1002
+      }
+    ]
+  },
+  {
+    "id": "t66",
+    "number": "66",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 995
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 999
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1003
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1007
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1010
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1016
+      },
+      {
+        "stationId": "reghaia_ind",
+        "minutes": 1018
+      },
+      {
+        "stationId": "rouiba_ind",
+        "minutes": 1020
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1021
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1027
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1030
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1033
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1043
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1047
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1050
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1054
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1057
+      },
+      {
+        "stationId": "alger",
+        "minutes": 1062
+      }
+    ]
+  },
+  {
+    "id": "t74",
+    "number": "74",
+    "rule": "DAILY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 1065
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1069
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1073
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1077
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1080
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1086
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1091
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1097
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1100
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1103
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1108
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1112
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1115
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1119
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1122
+      },
+      {
+        "stationId": "alger",
+        "minutes": 1126
+      }
+    ]
+  },
+  {
+    "id": "t78",
+    "number": "78",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "thenia_alger",
+    "originLabel": "Thénia",
+    "destinationLabel": "Alger",
+    "stops": [
+      {
+        "stationId": "thenia",
+        "minutes": 1130
+      },
+      {
+        "stationId": "tidjelabine",
+        "minutes": 1134
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1138
+      },
+      {
+        "stationId": "corso",
+        "minutes": 1142
+      },
+      {
+        "stationId": "boudouaou",
+        "minutes": 1145
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1151
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1156
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1162
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 1165
+      },
+      {
+        "stationId": "oued_smar",
+        "minutes": 1168
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1173
+      },
+      {
+        "stationId": "caroubier",
+        "minutes": 1176
+      },
+      {
+        "stationId": "hussein_dey",
+        "minutes": 1179
+      },
+      {
+        "stationId": "ateliers",
+        "minutes": 1183
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1186
+      },
+      {
+        "stationId": "alger",
+        "minutes": 1191
+      }
+    ]
+  },
+  {
+    "id": "tB114",
+    "number": "B114",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Agha",
+    "noteFr": "Direct Oued Aissi → Agha • arrêt Bab Ezzouar 06:53 (fiche Thénia–Alger)",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 330
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 332
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 337
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 341
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 345
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 349
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 354
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 360
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 367
+      },
+      {
+        "stationId": "isser",
+        "minutes": 373
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 377
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 383,
+        "arrivalMinutes": 381
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 389
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 399
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 405
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 411
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 413
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 420
+      },
+      {
+        "stationId": "agha",
+        "minutes": 430
+      }
+    ]
+  },
+  {
+    "id": "t104",
+    "number": "104",
+    "rule": "DAILY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Agha",
+    "noteFr": "Direct Oued Aissi → Agha • arrêt Bab Ezzouar 08:04 (fiche Thénia–Alger)",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 400
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 402
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 407
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 411
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 415
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 418
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 423
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 429
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 436
+      },
+      {
+        "stationId": "isser",
+        "minutes": 441
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 445
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 454,
+        "arrivalMinutes": 450
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 460
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 470
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 476
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 482
+      },
+      {
+        "stationId": "bab_ezzouar",
+        "minutes": 484
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 490
+      },
+      {
+        "stationId": "agha",
+        "minutes": 500
+      }
+    ]
+  },
+  {
+    "id": "tB134",
+    "number": "B134",
+    "rule": "DAILY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 460
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 462
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 467
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 471
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 475
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 479
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 489
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 495
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 502
+      },
+      {
+        "stationId": "isser",
+        "minutes": 508
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 512
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 517
+      }
+    ]
+  },
+  {
+    "id": "tB136",
+    "number": "B136",
+    "rule": "DAILY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 570
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 572
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 577
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 581
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 585
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 589
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 597
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 603
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 608
+      },
+      {
+        "stationId": "isser",
+        "minutes": 614
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 618
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 623
+      }
+    ]
+  },
+  {
+    "id": "tB138",
+    "number": "B138",
+    "rule": "DAILY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 645
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 647
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 652
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 656
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 660
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 664
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 669
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 675
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 682
+      },
+      {
+        "stationId": "isser",
+        "minutes": 688
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 692
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 697
+      }
+    ]
+  },
+  {
+    "id": "tB140",
+    "number": "B140",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 740
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 742
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 747
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 751
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 755
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 759
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 764
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 770
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 777
+      },
+      {
+        "stationId": "isser",
+        "minutes": 783
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 787
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 792
+      }
+    ]
+  },
+  {
+    "id": "tB142",
+    "number": "B142",
+    "rule": "DAILY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 815
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 817
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 822
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 826
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 830
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 834
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 847
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 853
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 860
+      },
+      {
+        "stationId": "isser",
+        "minutes": 866
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 870
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 875
+      }
+    ]
+  },
+  {
+    "id": "tB144",
+    "number": "B144",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 895
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 897
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 902
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 906
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 910
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 914
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 919
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 925
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 932
+      },
+      {
+        "stationId": "isser",
+        "minutes": 938
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 942
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 947
+      }
+    ]
+  },
+  {
+    "id": "t118",
+    "number": "118",
+    "rule": "DAILY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Agha",
+    "noteFr": "Direct Oued Aissi → Agha",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 980
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 982
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 987
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 991
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 995
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 999
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 1004
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 1010
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 1017
+      },
+      {
+        "stationId": "isser",
+        "minutes": 1022
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 1026
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1031
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1039
+      },
+      {
+        "stationId": "reghaia",
+        "minutes": 1049
+      },
+      {
+        "stationId": "rouiba",
+        "minutes": 1055
+      },
+      {
+        "stationId": "dar_el_beida",
+        "minutes": 1059
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1068
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1078
+      }
+    ]
+  },
+  {
+    "id": "tB146",
+    "number": "B146",
+    "rule": "DAILY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 1055
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 1057
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 1062
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 1066
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 1076
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 1080
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 1085
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 1090
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 1096
+      },
+      {
+        "stationId": "isser",
+        "minutes": 1101
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 1105
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1112
+      }
+    ]
+  },
+  {
+    "id": "t120",
+    "number": "120",
+    "rule": "EXCEPT_FRIDAY",
+    "lineId": "oued_aissi_thenia",
+    "originLabel": "Oued Aissi",
+    "destinationLabel": "Thénia",
+    "stops": [
+      {
+        "stationId": "oued_aissi",
+        "minutes": 1110
+      },
+      {
+        "stationId": "oued_aissi_univ",
+        "minutes": 1112
+      },
+      {
+        "stationId": "kef_naadja",
+        "minutes": 1117
+      },
+      {
+        "stationId": "tizi_ouzou",
+        "minutes": 1121
+      },
+      {
+        "stationId": "boukhalfa",
+        "minutes": 1125
+      },
+      {
+        "stationId": "draa_ben_khedda",
+        "minutes": 1129
+      },
+      {
+        "stationId": "tadmait",
+        "minutes": 1139
+      },
+      {
+        "stationId": "naciria",
+        "minutes": 1145
+      },
+      {
+        "stationId": "bordj_menaiel",
+        "minutes": 1152
+      },
+      {
+        "stationId": "isser",
+        "minutes": 1157
+      },
+      {
+        "stationId": "si_mustapha",
+        "minutes": 1161
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1166
+      }
+    ]
+  }
+]

@@ -24,12 +24,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,6 +65,8 @@ fun RoutesScreen(
     onToggleUpcoming: () -> Unit,
     onToggleLanguage: () -> Unit,
     onToggleTheme: () -> Unit,
+    onOpenSettings: () -> Unit,
+    hasOtaUpdate: Boolean = false,
     onJourneyClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -105,8 +111,13 @@ fun RoutesScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(12.dp)
                             )
+                            val dateText = if (uiState.isArabicMode) {
+                                uiState.scheduleEffectiveDateAr
+                            } else {
+                                uiState.scheduleEffectiveDateFr
+                            }
                             Text(
-                                text = strings.programDatePrefix,
+                                text = dateText,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -152,6 +163,25 @@ fun RoutesScreen(
                             isDark = uiState.isDarkTheme,
                             onToggle = onToggleTheme
                         )
+
+                        IconButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier.testTag("open_settings_button")
+                        ) {
+                            BadgedBox(
+                                badge = {
+                                    if (hasOtaUpdate) {
+                                        Badge(containerColor = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = strings.actionOpenSettings,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -1,0 +1,1420 @@
+[
+  {
+    "id": "gl_agha_touggourt",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "agha_touggourt",
+    "originLabel": "Agha",
+    "destinationLabel": "Touggourt",
+    "noteFr": "Train de nuit • Samedi, Lundi et Mercredi",
+    "operatingDaysLabelFr": "Sam • Lun • Mer",
+    "operatingDaysLabelAr": "السبت • الإثنين • الأربعاء",
+    "operatingDays": [
+      2,
+      4,
+      7
+    ],
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 1093
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1120
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1130
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 1205
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1253
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1319
+      },
+      {
+        "stationId": "msila",
+        "minutes": 1370
+      },
+      {
+        "stationId": "barika",
+        "minutes": 1472
+      },
+      {
+        "stationId": "seggana",
+        "minutes": 1488
+      },
+      {
+        "stationId": "ain_touta",
+        "minutes": 1509
+      },
+      {
+        "stationId": "el_kantara",
+        "minutes": 1591
+      },
+      {
+        "stationId": "el_outaya",
+        "minutes": 1601
+      },
+      {
+        "stationId": "biskra",
+        "minutes": 1620
+      },
+      {
+        "stationId": "el_meghaier",
+        "minutes": 1682
+      },
+      {
+        "stationId": "djamaa",
+        "minutes": 1709
+      },
+      {
+        "stationId": "touggourt",
+        "minutes": 1740
+      }
+    ]
+  },
+  {
+    "id": "gl_touggourt_agha",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "touggourt_agha",
+    "originLabel": "Touggourt",
+    "destinationLabel": "Agha",
+    "noteFr": "Train de nuit • Dimanche, Mardi et Jeudi",
+    "operatingDaysLabelFr": "Dim • Mar • Jeu",
+    "operatingDaysLabelAr": "الأحد • الثلاثاء • الخميس",
+    "operatingDays": [
+      1,
+      3,
+      5
+    ],
+    "stops": [
+      {
+        "stationId": "touggourt",
+        "minutes": 1050
+      },
+      {
+        "stationId": "djamaa",
+        "minutes": 1078
+      },
+      {
+        "stationId": "el_meghaier",
+        "minutes": 1105
+      },
+      {
+        "stationId": "biskra",
+        "minutes": 1165
+      },
+      {
+        "stationId": "el_outaya",
+        "minutes": 1194
+      },
+      {
+        "stationId": "el_kantara",
+        "minutes": 1224
+      },
+      {
+        "stationId": "ain_touta",
+        "minutes": 1263
+      },
+      {
+        "stationId": "seggana",
+        "minutes": 1292
+      },
+      {
+        "stationId": "barika",
+        "minutes": 1310
+      },
+      {
+        "stationId": "msila",
+        "minutes": 1392
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1457
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1542
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 1594
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1673
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1687
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1736
+      }
+    ]
+  },
+  {
+    "id": "gl_agha_batna",
+    "number": "Batna",
+    "rule": "DAILY",
+    "lineId": "agha_batna",
+    "originLabel": "Agha",
+    "destinationLabel": "Batna",
+    "noteFr": "Grande ligne quotidienne Agha → Batna",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 795
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 841
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 921
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 962
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1024
+      },
+      {
+        "stationId": "msila",
+        "minutes": 1068
+      },
+      {
+        "stationId": "berhoum",
+        "minutes": 1104
+      },
+      {
+        "stationId": "barika",
+        "minutes": 1140
+      },
+      {
+        "stationId": "seggana",
+        "minutes": 1155
+      },
+      {
+        "stationId": "ain_touta",
+        "minutes": 1178
+      },
+      {
+        "stationId": "batna",
+        "minutes": 1204
+      }
+    ]
+  },
+  {
+    "id": "gl_batna_agha",
+    "number": "Batna",
+    "rule": "DAILY",
+    "lineId": "batna_agha",
+    "originLabel": "Batna",
+    "destinationLabel": "Agha",
+    "noteFr": "Grande ligne quotidienne Batna → Agha",
+    "stops": [
+      {
+        "stationId": "batna",
+        "minutes": 1370
+      },
+      {
+        "stationId": "ain_touta",
+        "minutes": 1393
+      },
+      {
+        "stationId": "seggana",
+        "minutes": 1420
+      },
+      {
+        "stationId": "barika",
+        "minutes": 1431
+      },
+      {
+        "stationId": "berhoum",
+        "minutes": 1468
+      },
+      {
+        "stationId": "msila",
+        "minutes": 1500
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1545
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1608
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 1648
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1723
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1763
+      }
+    ]
+  },
+  {
+    "id": "gl_1001",
+    "number": "1001",
+    "rule": "DAILY",
+    "lineId": "agha_oran",
+    "originLabel": "Agha",
+    "destinationLabel": "Oran",
+    "noteFr": "Train grandes lignes Agha → Oran",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 350
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 360
+      },
+      {
+        "stationId": "blida",
+        "minutes": 402
+      },
+      {
+        "stationId": "el_affroun",
+        "minutes": 425
+      },
+      {
+        "stationId": "khemis_miliana",
+        "minutes": 480
+      },
+      {
+        "stationId": "arib",
+        "minutes": 496
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 506
+      },
+      {
+        "stationId": "rouina",
+        "minutes": 520
+      },
+      {
+        "stationId": "el_attaf",
+        "minutes": 533
+      },
+      {
+        "stationId": "oued_fodda",
+        "minutes": 546
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 564
+      },
+      {
+        "stationId": "boukadir",
+        "minutes": 593
+      },
+      {
+        "stationId": "oued_rhiou",
+        "minutes": 609
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 636
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 669
+      },
+      {
+        "stationId": "sig",
+        "minutes": 688
+      },
+      {
+        "stationId": "oued_tlelat",
+        "minutes": 705
+      },
+      {
+        "stationId": "oran",
+        "minutes": 725
+      }
+    ]
+  },
+  {
+    "id": "gl_coradia_ao_0800",
+    "number": "Coradia",
+    "rule": "DAILY",
+    "lineId": "agha_oran",
+    "originLabel": "Agha",
+    "destinationLabel": "Oran",
+    "noteFr": "Autorail rapide Coradia • 4h38",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 480
+      },
+      {
+        "stationId": "blida",
+        "minutes": 524
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 598
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 638
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 690
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 716
+      },
+      {
+        "stationId": "oran",
+        "minutes": 758
+      }
+    ]
+  },
+  {
+    "id": "gl_1003",
+    "number": "1003",
+    "rule": "DAILY",
+    "lineId": "agha_oran",
+    "originLabel": "Agha",
+    "destinationLabel": "Oran",
+    "noteFr": "Train grandes lignes Agha → Oran",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 840
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 851
+      },
+      {
+        "stationId": "blida",
+        "minutes": 890
+      },
+      {
+        "stationId": "el_affroun",
+        "minutes": 910
+      },
+      {
+        "stationId": "khemis_miliana",
+        "minutes": 962
+      },
+      {
+        "stationId": "arib",
+        "minutes": 976
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 985
+      },
+      {
+        "stationId": "rouina",
+        "minutes": 998
+      },
+      {
+        "stationId": "el_attaf",
+        "minutes": 1010
+      },
+      {
+        "stationId": "oued_fodda",
+        "minutes": 1021
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 1038
+      },
+      {
+        "stationId": "boukadir",
+        "minutes": 1059
+      },
+      {
+        "stationId": "oued_rhiou",
+        "minutes": 1075
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 1112
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 1145
+      },
+      {
+        "stationId": "sig",
+        "minutes": 1164
+      },
+      {
+        "stationId": "oued_tlelat",
+        "minutes": 1181
+      },
+      {
+        "stationId": "oran",
+        "minutes": 1201
+      }
+    ]
+  },
+  {
+    "id": "gl_coradia_ao_1700",
+    "number": "Coradia",
+    "rule": "DAILY",
+    "lineId": "agha_oran",
+    "originLabel": "Agha",
+    "destinationLabel": "Oran",
+    "noteFr": "Autorail rapide Coradia • 4h49",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 1020
+      },
+      {
+        "stationId": "blida",
+        "minutes": 1064
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 1139
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 1182
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 1234
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 1264
+      },
+      {
+        "stationId": "oran",
+        "minutes": 1309
+      }
+    ]
+  },
+  {
+    "id": "gl_1002",
+    "number": "1002",
+    "rule": "DAILY",
+    "lineId": "oran_agha",
+    "originLabel": "Oran",
+    "destinationLabel": "Agha",
+    "noteFr": "Train grandes lignes Oran → Agha",
+    "stops": [
+      {
+        "stationId": "oran",
+        "minutes": 360
+      },
+      {
+        "stationId": "oued_tlelat",
+        "minutes": 377
+      },
+      {
+        "stationId": "sig",
+        "minutes": 394
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 412
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 445
+      },
+      {
+        "stationId": "oued_rhiou",
+        "minutes": 473
+      },
+      {
+        "stationId": "boukadir",
+        "minutes": 489
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 506
+      },
+      {
+        "stationId": "oued_fodda",
+        "minutes": 527
+      },
+      {
+        "stationId": "el_attaf",
+        "minutes": 538
+      },
+      {
+        "stationId": "rouina",
+        "minutes": 550
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 562
+      },
+      {
+        "stationId": "arib",
+        "minutes": 572
+      },
+      {
+        "stationId": "khemis_miliana",
+        "minutes": 584
+      },
+      {
+        "stationId": "el_affroun",
+        "minutes": 635
+      },
+      {
+        "stationId": "blida",
+        "minutes": 653
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 691
+      },
+      {
+        "stationId": "agha",
+        "minutes": 705
+      }
+    ]
+  },
+  {
+    "id": "gl_coradia_oa_0800",
+    "number": "Coradia",
+    "rule": "DAILY",
+    "lineId": "oran_agha",
+    "originLabel": "Oran",
+    "destinationLabel": "Agha",
+    "noteFr": "Autorail rapide Coradia • 4h38",
+    "stops": [
+      {
+        "stationId": "oran",
+        "minutes": 480
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 522
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 548
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 600
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 640
+      },
+      {
+        "stationId": "blida",
+        "minutes": 714
+      },
+      {
+        "stationId": "agha",
+        "minutes": 758
+      }
+    ]
+  },
+  {
+    "id": "gl_1004",
+    "number": "1004",
+    "rule": "DAILY",
+    "lineId": "oran_agha",
+    "originLabel": "Oran",
+    "destinationLabel": "Agha",
+    "noteFr": "Train grandes lignes Oran → Agha",
+    "stops": [
+      {
+        "stationId": "oran",
+        "minutes": 840
+      },
+      {
+        "stationId": "oued_tlelat",
+        "minutes": 857
+      },
+      {
+        "stationId": "sig",
+        "minutes": 874
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 892
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 926
+      },
+      {
+        "stationId": "oued_rhiou",
+        "minutes": 955
+      },
+      {
+        "stationId": "boukadir",
+        "minutes": 971
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 988
+      },
+      {
+        "stationId": "oued_fodda",
+        "minutes": 1009
+      },
+      {
+        "stationId": "el_attaf",
+        "minutes": 1020
+      },
+      {
+        "stationId": "rouina",
+        "minutes": 1032
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 1044
+      },
+      {
+        "stationId": "arib",
+        "minutes": 1055
+      },
+      {
+        "stationId": "khemis_miliana",
+        "minutes": 1067
+      },
+      {
+        "stationId": "el_affroun",
+        "minutes": 1131
+      },
+      {
+        "stationId": "blida",
+        "minutes": 1149
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1187
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1208
+      }
+    ]
+  },
+  {
+    "id": "gl_coradia_oa_1700",
+    "number": "Coradia",
+    "rule": "DAILY",
+    "lineId": "oran_agha",
+    "originLabel": "Oran",
+    "destinationLabel": "Agha",
+    "noteFr": "Autorail rapide Coradia • 4h53",
+    "stops": [
+      {
+        "stationId": "oran",
+        "minutes": 1020
+      },
+      {
+        "stationId": "mohammadia",
+        "minutes": 1062
+      },
+      {
+        "stationId": "relizane",
+        "minutes": 1092
+      },
+      {
+        "stationId": "chlef",
+        "minutes": 1143
+      },
+      {
+        "stationId": "ain_defla",
+        "minutes": 1188
+      },
+      {
+        "stationId": "blida",
+        "minutes": 1266
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1313
+      }
+    ]
+  },
+  {
+    "id": "gl_agha_annaba",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "agha_annaba",
+    "originLabel": "Agha",
+    "destinationLabel": "Annaba",
+    "noteFr": "Train de nuit • Dimanche, Mardi et Jeudi",
+    "operatingDaysLabelFr": "Dim • Mar • Jeu",
+    "operatingDaysLabelAr": "الأحد • الثلاثاء • الخميس",
+    "operatingDays": [
+      1,
+      3,
+      5
+    ],
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 1120
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1175
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 1251
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1298
+      },
+      {
+        "stationId": "mansourah",
+        "minutes": 1319
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1366
+      },
+      {
+        "stationId": "setif",
+        "minutes": 1417
+      },
+      {
+        "stationId": "el_eulma",
+        "minutes": 1446
+      },
+      {
+        "stationId": "tadjenanet",
+        "minutes": 1469
+      },
+      {
+        "stationId": "telerghma",
+        "minutes": 1502
+      },
+      {
+        "stationId": "el_gourzi",
+        "minutes": 1526
+      },
+      {
+        "stationId": "el_khroub",
+        "minutes": 1560
+      },
+      {
+        "stationId": "constantine",
+        "minutes": 1588
+      },
+      {
+        "stationId": "el_harrouch",
+        "minutes": 1664
+      },
+      {
+        "stationId": "ramdane_djamel",
+        "minutes": 1680
+      },
+      {
+        "stationId": "azzaba",
+        "minutes": 1705
+      },
+      {
+        "stationId": "annaba",
+        "minutes": 1768
+      }
+    ]
+  },
+  {
+    "id": "gl_annaba_agha",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "annaba_agha",
+    "originLabel": "Annaba",
+    "destinationLabel": "Agha",
+    "noteFr": "Train de nuit • Lundi, Mercredi et Vendredi",
+    "operatingDaysLabelFr": "Lun • Mer • Ven",
+    "operatingDaysLabelAr": "الإثنين • الأربعاء • الجمعة",
+    "operatingDays": [
+      2,
+      4,
+      6
+    ],
+    "stops": [
+      {
+        "stationId": "annaba",
+        "minutes": 1260
+      },
+      {
+        "stationId": "azzaba",
+        "minutes": 1316
+      },
+      {
+        "stationId": "ramdane_djamel",
+        "minutes": 1341
+      },
+      {
+        "stationId": "el_harrouch",
+        "minutes": 1357
+      },
+      {
+        "stationId": "constantine",
+        "minutes": 1414
+      },
+      {
+        "stationId": "el_khroub",
+        "minutes": 1438
+      },
+      {
+        "stationId": "el_gourzi",
+        "minutes": 1454
+      },
+      {
+        "stationId": "telerghma",
+        "minutes": 1474
+      },
+      {
+        "stationId": "tadjenanet",
+        "minutes": 1505
+      },
+      {
+        "stationId": "el_eulma",
+        "minutes": 1526
+      },
+      {
+        "stationId": "setif",
+        "minutes": 1557
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1607
+      },
+      {
+        "stationId": "mansourah",
+        "minutes": 1640
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1679
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 1729
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1806
+      },
+      {
+        "stationId": "el_harrach",
+        "minutes": 1848
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1866
+      }
+    ]
+  },
+  {
+    "id": "gl_agha_bejaia",
+    "number": "Béjaïa",
+    "rule": "DAILY",
+    "lineId": "agha_bejaia",
+    "originLabel": "Agha",
+    "destinationLabel": "Béjaïa",
+    "noteFr": "Train quotidien Agha → Béjaïa",
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 873
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 903
+      },
+      {
+        "stationId": "lakhdaria",
+        "minutes": 930
+      },
+      {
+        "stationId": "draa_el_mizan",
+        "minutes": 951
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 974
+      },
+      {
+        "stationId": "ahnif",
+        "minutes": 1005
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1019
+      },
+      {
+        "stationId": "tazmalt",
+        "minutes": 1033
+      },
+      {
+        "stationId": "allaghan",
+        "minutes": 1040
+      },
+      {
+        "stationId": "akbou",
+        "minutes": 1053
+      },
+      {
+        "stationId": "ighzer_amokrane",
+        "minutes": 1064
+      },
+      {
+        "stationId": "takrietz",
+        "minutes": 1070
+      },
+      {
+        "stationId": "sidi_aich",
+        "minutes": 1076
+      },
+      {
+        "stationId": "el_kseur",
+        "minutes": 1093
+      },
+      {
+        "stationId": "oued_ghir",
+        "minutes": 1106
+      },
+      {
+        "stationId": "bejaia",
+        "minutes": 1118
+      }
+    ]
+  },
+  {
+    "id": "gl_bejaia_agha",
+    "number": "Béjaïa",
+    "rule": "DAILY",
+    "lineId": "bejaia_agha",
+    "originLabel": "Béjaïa",
+    "destinationLabel": "Agha",
+    "noteFr": "Train quotidien Béjaïa → Agha",
+    "stops": [
+      {
+        "stationId": "bejaia",
+        "minutes": 390
+      },
+      {
+        "stationId": "oued_ghir",
+        "minutes": 402
+      },
+      {
+        "stationId": "el_kseur",
+        "minutes": 414
+      },
+      {
+        "stationId": "sidi_aich",
+        "minutes": 431
+      },
+      {
+        "stationId": "takrietz",
+        "minutes": 439
+      },
+      {
+        "stationId": "ighzer_amokrane",
+        "minutes": 445
+      },
+      {
+        "stationId": "akbou",
+        "minutes": 455
+      },
+      {
+        "stationId": "allaghan",
+        "minutes": 468
+      },
+      {
+        "stationId": "tazmalt",
+        "minutes": 474
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 483
+      },
+      {
+        "stationId": "ahnif",
+        "minutes": 495
+      },
+      {
+        "stationId": "el_adjiba",
+        "minutes": 505
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 533
+      },
+      {
+        "stationId": "draa_el_mizan",
+        "minutes": 563
+      },
+      {
+        "stationId": "lakhdaria",
+        "minutes": 581
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 608
+      },
+      {
+        "stationId": "agha",
+        "minutes": 639
+      }
+    ]
+  },
+  {
+    "id": "gl_oran_bechar",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "oran_bechar",
+    "originLabel": "Oran",
+    "destinationLabel": "Béchar",
+    "noteFr": "Train de nuit quotidien Oran → Béchar",
+    "stops": [
+      {
+        "stationId": "oran",
+        "minutes": 1170
+      },
+      {
+        "stationId": "sidi_bel_abbes",
+        "minutes": 1241
+      },
+      {
+        "stationId": "tabia",
+        "minutes": 1267
+      },
+      {
+        "stationId": "moulay_slissen",
+        "minutes": 1288
+      },
+      {
+        "stationId": "ras_el_ma",
+        "minutes": 1330
+      },
+      {
+        "stationId": "redjem_demouche",
+        "minutes": 1341
+      },
+      {
+        "stationId": "mecheria",
+        "minutes": 1474
+      },
+      {
+        "stationId": "naama",
+        "minutes": 1514
+      },
+      {
+        "stationId": "ain_sefra",
+        "minutes": 1588
+      },
+      {
+        "stationId": "tiout",
+        "minutes": 1600
+      },
+      {
+        "stationId": "moghrar",
+        "minutes": 1631
+      },
+      {
+        "stationId": "djenien_bourezg",
+        "minutes": 1655
+      },
+      {
+        "stationId": "beni_ounif",
+        "minutes": 1700
+      },
+      {
+        "stationId": "bechar",
+        "minutes": 1780
+      }
+    ]
+  },
+  {
+    "id": "gl_bechar_oran",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "bechar_oran",
+    "originLabel": "Béchar",
+    "destinationLabel": "Oran",
+    "noteFr": "Train de nuit quotidien Béchar → Oran",
+    "stops": [
+      {
+        "stationId": "bechar",
+        "minutes": 1260
+      },
+      {
+        "stationId": "beni_ounif",
+        "minutes": 1335
+      },
+      {
+        "stationId": "djenien_bourezg",
+        "minutes": 1380
+      },
+      {
+        "stationId": "moghrar",
+        "minutes": 1405
+      },
+      {
+        "stationId": "tiout",
+        "minutes": 1438
+      },
+      {
+        "stationId": "ain_sefra",
+        "minutes": 1448
+      },
+      {
+        "stationId": "naama",
+        "minutes": 1520
+      },
+      {
+        "stationId": "mecheria",
+        "minutes": 1558
+      },
+      {
+        "stationId": "redjem_demouche",
+        "minutes": 1699
+      },
+      {
+        "stationId": "ras_el_ma",
+        "minutes": 1713
+      },
+      {
+        "stationId": "moulay_slissen",
+        "minutes": 1756
+      },
+      {
+        "stationId": "tabia",
+        "minutes": 1776
+      },
+      {
+        "stationId": "sidi_bel_abbes",
+        "minutes": 1802
+      },
+      {
+        "stationId": "oued_tlelat",
+        "minutes": 1854
+      },
+      {
+        "stationId": "oran",
+        "minutes": 1872
+      }
+    ]
+  },
+  {
+    "id": "gl_agha_tebessa",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "agha_tebessa",
+    "originLabel": "Agha",
+    "destinationLabel": "Tébessa",
+    "noteFr": "Train de nuit • Dimanche, Mardi et Jeudi",
+    "operatingDaysLabelFr": "Dim • Mar • Jeu",
+    "operatingDaysLabelAr": "الأحد • الثلاثاء • الخميس",
+    "operatingDays": [
+      1,
+      3,
+      5
+    ],
+    "stops": [
+      {
+        "stationId": "agha",
+        "minutes": 1180
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1227
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1237
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 1313
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1360
+      },
+      {
+        "stationId": "mansourah",
+        "minutes": 1400
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1428
+      },
+      {
+        "stationId": "setif",
+        "minutes": 1479
+      },
+      {
+        "stationId": "el_eulma",
+        "minutes": 1508
+      },
+      {
+        "stationId": "tadjenanet",
+        "minutes": 1530
+      },
+      {
+        "stationId": "telerghma",
+        "minutes": 1563
+      },
+      {
+        "stationId": "el_gourzi",
+        "minutes": 1586
+      },
+      {
+        "stationId": "ain_mlila",
+        "minutes": 1615
+      },
+      {
+        "stationId": "ain_fakroun",
+        "minutes": 1653
+      },
+      {
+        "stationId": "oum_el_bouaghi",
+        "minutes": 1690
+      },
+      {
+        "stationId": "ain_beida",
+        "minutes": 1723
+      },
+      {
+        "stationId": "sidi_yahia",
+        "minutes": 1802
+      },
+      {
+        "stationId": "morsott",
+        "minutes": 1818
+      },
+      {
+        "stationId": "tebessa",
+        "minutes": 1851
+      }
+    ]
+  },
+  {
+    "id": "gl_tebessa_agha",
+    "number": "Nuit",
+    "rule": "DAILY",
+    "lineId": "tebessa_agha",
+    "originLabel": "Tébessa",
+    "destinationLabel": "Agha",
+    "noteFr": "Train de nuit • Samedi, Lundi et Mercredi",
+    "operatingDaysLabelFr": "Sam • Lun • Mer",
+    "operatingDaysLabelAr": "السبت • الإثنين • الأربعاء",
+    "operatingDays": [
+      2,
+      4,
+      7
+    ],
+    "stops": [
+      {
+        "stationId": "tebessa",
+        "minutes": 1050
+      },
+      {
+        "stationId": "morsott",
+        "minutes": 1082
+      },
+      {
+        "stationId": "sidi_yahia",
+        "minutes": 1098
+      },
+      {
+        "stationId": "ain_beida",
+        "minutes": 1173
+      },
+      {
+        "stationId": "oum_el_bouaghi",
+        "minutes": 1207
+      },
+      {
+        "stationId": "ain_fakroun",
+        "minutes": 1245
+      },
+      {
+        "stationId": "ain_mlila",
+        "minutes": 1283
+      },
+      {
+        "stationId": "el_gourzi",
+        "minutes": 1295
+      },
+      {
+        "stationId": "telerghma",
+        "minutes": 1338
+      },
+      {
+        "stationId": "tadjenanet",
+        "minutes": 1369
+      },
+      {
+        "stationId": "el_eulma",
+        "minutes": 1391
+      },
+      {
+        "stationId": "setif",
+        "minutes": 1419
+      },
+      {
+        "stationId": "bordj_bou_arreridj",
+        "minutes": 1468
+      },
+      {
+        "stationId": "mansourah",
+        "minutes": 1507
+      },
+      {
+        "stationId": "beni_mansour",
+        "minutes": 1545
+      },
+      {
+        "stationId": "bouira",
+        "minutes": 1597
+      },
+      {
+        "stationId": "thenia",
+        "minutes": 1677
+      },
+      {
+        "stationId": "boumerdes",
+        "minutes": 1688
+      },
+      {
+        "stationId": "agha",
+        "minutes": 1790
+      }
+    ]
+  }
+]

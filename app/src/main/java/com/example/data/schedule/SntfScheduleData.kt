@@ -10,17 +10,24 @@ import com.example.data.model.Station
 import com.example.data.model.TrainService
 import com.example.data.model.TrainStop
 import com.example.data.model.TransitLine
+import com.example.data.ota.OtaConfig
+import com.example.data.ota.OtaScheduleBundle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Official SNTF Banlieue d'Alger & Grandes Lignes timetables.
  * Suburban effective date: 19 septembre 2026.
+ * Supports atomic hot-swapping of validated OTA JSON bundles with instant built-in fallback.
  */
 object SntfScheduleData {
 
     const val EFFECTIVE_DATE_FR = "19 septembre 2026"
+    const val EFFECTIVE_DATE_AR = "19 سبتمبر 2026"
     const val OFFICIAL_WEBSITE = "https://www.sntf.dz"
 
-    val stations: List<Station> = listOf(
+    val builtInStations: List<Station> = listOf(
         // Central shared trunk (Alger - El Harrach)
         Station("alger", "Alger", "الجزائر", "ALG", RouteBranch.CENTRAL, 0),
         Station("agha", "Agha", "آغا", "AGH", RouteBranch.CENTRAL, 1),
@@ -80,38 +87,31 @@ object SntfScheduleData {
         Station("aeroport", "Aéroport H. Boumediene", "مطار هواري بومدين", "ALG-A", RouteBranch.AIRPORT, 43)
     ) + SntfLongDistanceData.longDistanceStations
 
-    val stationById: Map<String, Station> = stations.associateBy { it.id }
+    private val builtInStationById: Map<String, Station> = builtInStations.associateBy { it.id }
 
-    fun station(id: String): Station = stationById.getValue(id)
-
-    private val labelArMap: Map<String, String> by lazy {
-        buildMap {
-            stations.forEach { put(it.nameFr, it.nameAr) }
-            put("Bouira", "البويرة")
-            put("Aéroport", "مطار هواري بومدين")
-            put("Oued Aissi", "واد عيسى")
-            put("Thénia", "الثنية")
-            put("Alger", "الجزائر")
-            put("Agha", "آغا")
-            put("Réghaia", "رغاية")
-            put("El Affroun", "العفرون")
-            put("Zéralda", "زرالدة")
-            put("Touggourt", "تقرت")
-            put("Batna", "باتنة")
-            put("Oran", "وهران")
-            put("Annaba", "عنابة")
-            put("Béjaïa", "بجاية")
-            put("Tébessa", "تبسة")
-            put("Béchar", "بشار")
-            put("Coradia", "كوراديا")
-            put("Nuit", "ليلي")
-        }
+    private fun buildLabelMap(stationList: List<Station>): Map<String, String> = buildMap {
+        stationList.forEach { put(it.nameFr, it.nameAr) }
+        put("Bouira", "البويرة")
+        put("Aéroport", "مطار هواري بومدين")
+        put("Oued Aissi", "واد عيسى")
+        put("Thénia", "الثنية")
+        put("Alger", "الجزائر")
+        put("Agha", "آغا")
+        put("Réghaia", "رغاية")
+        put("El Affroun", "العفرون")
+        put("Zéralda", "زرالدة")
+        put("Touggourt", "تقرت")
+        put("Batna", "باتنة")
+        put("Oran", "وهران")
+        put("Annaba", "عنابة")
+        put("Béjaïa", "بجاية")
+        put("Tébessa", "تبسة")
+        put("Béchar", "بشار")
+        put("Coradia", "كوراديا")
+        put("Nuit", "ليلي")
     }
 
-    fun localizeLabel(labelFr: String, isArabic: Boolean): String =
-        if (isArabic) labelArMap[labelFr] ?: labelFr else labelFr
-
-    val lines: List<TransitLine> = listOf(
+    val builtInLines: List<TransitLine> = listOf(
         // Thénia & Tizi-Ouzou
         TransitLine(
             id = "alger_thenia",
@@ -487,7 +487,7 @@ object SntfScheduleData {
         )
     )
 
-    val popularSuggestions: List<RouteSuggestion> = listOf(
+    val builtInSuggestions: List<RouteSuggestion> = listOf(
         RouteSuggestion("alger", "thenia", "Thénia", "الثنية"),
         RouteSuggestion("agha", "aeroport", "Navette 20 min", "قطار المطار 20 د"),
         RouteSuggestion("agha", "oran", "Grandes lignes • Coradia", "خطوط كبرى • كوراديا"),
@@ -511,7 +511,7 @@ object SntfScheduleData {
         TrainStop(stationId = stationId, minutes = t(dep), arrivalMinutes = t(arr))
 
     // Complete trains transcribed from all 4 official PDFs (19 septembre 2026)
-    val allTrains: List<TrainService> = buildList {
+    val builtInTrains: List<TrainService> = buildList {
         // ============================================================
         // PDF 2: ALGER -> THÉNIA (local & Bouira) + direct Oued Aissi merged below
         // ============================================================
@@ -1249,6 +1249,109 @@ object SntfScheduleData {
         )
         addAll(SntfWestScheduleData.allWestAndAirportTrains)
         addAll(SntfLongDistanceData.longDistanceTrains)
+    }
+
+    private data class ScheduleSnapshot(
+        val dataVersion: String,
+        val effectiveDateFr: String,
+        val effectiveDateAr: String,
+        val officialWebsite: String,
+        val stations: List<Station>,
+        val stationById: Map<String, Station>,
+        val labelArMap: Map<String, String>,
+        val lines: List<TransitLine>,
+        val suggestions: List<RouteSuggestion>,
+        val allTrains: List<TrainService>
+    )
+
+    private val builtInSnapshot: ScheduleSnapshot by lazy {
+        ScheduleSnapshot(
+            dataVersion = OtaConfig.BUILT_IN_DATA_VERSION,
+            effectiveDateFr = EFFECTIVE_DATE_FR,
+            effectiveDateAr = EFFECTIVE_DATE_AR,
+            officialWebsite = OFFICIAL_WEBSITE,
+            stations = builtInStations,
+            stationById = builtInStationById,
+            labelArMap = buildLabelMap(builtInStations),
+            lines = builtInLines,
+            suggestions = builtInSuggestions,
+            allTrains = builtInTrains
+        )
+    }
+
+    @Volatile
+    private var activeSnapshot: ScheduleSnapshot? = null
+
+    private fun currentSnapshot(): ScheduleSnapshot = activeSnapshot ?: builtInSnapshot
+
+    private val _scheduleVersion = MutableStateFlow(0)
+    val scheduleVersion: StateFlow<Int> = _scheduleVersion.asStateFlow()
+
+    val activeDataVersion: String
+        get() = currentSnapshot().dataVersion
+
+    val effectiveDateFr: String
+        get() = currentSnapshot().effectiveDateFr
+
+    val effectiveDateAr: String
+        get() = currentSnapshot().effectiveDateAr
+
+    val officialWebsite: String
+        get() = currentSnapshot().officialWebsite
+
+    val stations: List<Station>
+        get() = currentSnapshot().stations
+
+    val stationById: Map<String, Station>
+        get() = currentSnapshot().stationById
+
+    val lines: List<TransitLine>
+        get() = currentSnapshot().lines
+
+    val popularSuggestions: List<RouteSuggestion>
+        get() = currentSnapshot().suggestions
+
+    val allTrains: List<TrainService>
+        get() = currentSnapshot().allTrains
+
+    fun station(id: String): Station =
+        currentSnapshot().stationById[id]
+            ?: builtInStationById[id]
+            ?: currentSnapshot().stations.first()
+
+    fun localizeLabel(labelFr: String, isArabic: Boolean): String =
+        if (isArabic) currentSnapshot().labelArMap[labelFr] ?: labelFr else labelFr
+
+    /**
+     * Atomically activates a pre-validated OTA timetable bundle and rebuilds transfer indexes.
+     */
+    fun applyOtaBundle(bundle: OtaScheduleBundle): Boolean {
+        val nextStationById = bundle.stations.associateBy { it.id }
+        val nextSnapshot = ScheduleSnapshot(
+            dataVersion = bundle.dataVersion,
+            effectiveDateFr = bundle.metadata.effectiveDateFr,
+            effectiveDateAr = bundle.metadata.effectiveDateAr,
+            officialWebsite = bundle.metadata.officialWebsite,
+            stations = bundle.stations,
+            stationById = nextStationById,
+            labelArMap = buildLabelMap(bundle.stations),
+            lines = bundle.lines,
+            suggestions = bundle.suggestions,
+            allTrains = bundle.trains
+        )
+        activeSnapshot = nextSnapshot
+        SntfTransferEngine.invalidateCache()
+        _scheduleVersion.value += 1
+        return true
+    }
+
+    /**
+     * Restores compiled built-in SNTF schedules and clears transfer engine caches.
+     */
+    fun resetToBuiltIn() {
+        activeSnapshot = builtInSnapshot
+        SntfTransferEngine.invalidateCache()
+        _scheduleVersion.value += 1
     }
 
     /**
