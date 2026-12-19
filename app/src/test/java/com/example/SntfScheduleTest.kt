@@ -79,8 +79,8 @@ class SntfScheduleTest {
         assertEquals(14, SntfScheduleData.trainsForLine("aeroport_agha", DayFilter.ALL).size)
         assertEquals(14, SntfScheduleData.trainsForLine("agha_zeralda", DayFilter.ALL).size)
         assertEquals(14, SntfScheduleData.trainsForLine("zeralda_agha", DayFilter.ALL).size)
-        assertEquals(18, SntfScheduleData.trainsForLine("alger_el_affroun", DayFilter.ALL).size)
-        assertEquals(19, SntfScheduleData.trainsForLine("el_affroun_alger", DayFilter.ALL).size)
+        assertEquals(20, SntfScheduleData.trainsForLine("alger_el_affroun", DayFilter.ALL).size)
+        assertEquals(21, SntfScheduleData.trainsForLine("el_affroun_alger", DayFilter.ALL).size)
         assertEquals(3, SntfScheduleData.trainsForLine("thenia_el_affroun", DayFilter.ALL).size)
         assertEquals(3, SntfScheduleData.trainsForLine("el_affroun_thenia", DayFilter.ALL).size)
         assertEquals(3, SntfScheduleData.trainsForLine("thenia_zeralda", DayFilter.ALL).size)
@@ -192,5 +192,46 @@ class SntfScheduleTest {
                 assertEquals("Loop/backtrack on $from -> $to: ${tr.key}", 1, s1.intersect(s2).size)
             }
         }
+    }
+
+    @Test
+    fun boardingDayNormalizationAndFridayFallbackSplittingAreExact() {
+        // 1. Night train Annaba -> Agha (origin Lun/Mer/Ven 21:00) boards at Thénia on Sam/Mar/Jeu at 06:06
+        val theniaAgha = SntfScheduleData.findJourneys("thenia", "agha", DayFilter.ALL, includeTransfers = false)
+            .filterIsInstance<JourneyOption.Direct>()
+        val annabaFromThenia = theniaAgha.single { it.train.id == "gl_annaba_agha" }
+        assertEquals("Normalized departure at Thénia should be 06:06 (366 min)", 366, annabaFromThenia.departureMinutes)
+        assertEquals(
+            setOf(java.util.Calendar.SATURDAY, java.util.Calendar.TUESDAY, java.util.Calendar.THURSDAY),
+            annabaFromThenia.effectiveDays
+        )
+        assertEquals(OperatingRule.EXCEPT_FRIDAY, annabaFromThenia.primaryRule)
+
+        // 2. Alger -> Thénia: weekday #27 dominates #1027->#105 Mon-Thu/Sat-Sun, so #1027->#105 is Friday-only
+        val algerThenia = SntfScheduleData.findJourneys("alger", "thenia", DayFilter.ALL, includeTransfers = true)
+        val fridayBridge = algerThenia.filterIsInstance<JourneyOption.WithTransfer>()
+            .single { it.firstLeg.train.id == "t1027" && it.secondLeg.train.id == "t105" }
+        assertEquals(OperatingRule.FRIDAY_ONLY, fridayBridge.primaryRule)
+
+        // 3. Alger -> Béjaïa: #57 via Boumerdès is strictly Friday-only fallback behind #1051 via Agha
+        val algerBejaia = SntfScheduleData.findJourneys("alger", "bejaia", DayFilter.ALL, includeTransfers = true)
+            .filterIsInstance<JourneyOption.WithTransfer>()
+        val viaBoumerdes = algerBejaia.single { it.firstLeg.train.id == "t57" }
+        val viaAgha = algerBejaia.single { it.firstLeg.train.id == "t1051_w" }
+        assertEquals(OperatingRule.FRIDAY_ONLY, viaBoumerdes.primaryRule)
+        assertEquals(OperatingRule.EXCEPT_FRIDAY, viaAgha.primaryRule)
+
+        // 4. Thénia -> El Affroun: #B114 -> #1029 stays full EXCEPT_FRIDAY (not stolen by night train)
+        val theniaAffroun = SntfScheduleData.findJourneys("thenia", "el_affroun", DayFilter.ALL, includeTransfers = true)
+            .filterIsInstance<JourneyOption.WithTransfer>()
+        val b114To1029 = theniaAffroun.single { it.firstLeg.train.id == "tB114" && it.secondLeg.train.id == "t1029" }
+        assertEquals(OperatingRule.EXCEPT_FRIDAY, b114To1029.primaryRule)
+        assertEquals(6, b114To1029.effectiveDays.size)
+
+        // 5. Blida -> Aéroport: never suggests a >60m Grandes Lignes wait for a suburban shuttle
+        val blidaAirport = SntfScheduleData.findJourneys("blida", "aeroport", DayFilter.ALL, includeTransfers = true)
+            .filterIsInstance<JourneyOption.WithTransfer>()
+        assertTrue(blidaAirport.all { it.waitMinutes in 4..60 })
+        assertFalse(blidaAirport.any { it.firstLeg.train.id == "gl_1002" })
     }
 }

@@ -211,7 +211,10 @@ fun StationPickerSheet(
                         StationPickerRow(
                             station = station,
                             isSelected = station.id == selectedStationId,
-                            isHub = station.id in setOf("thenia", "el_harrach", "birtouta", "bab_ezzouar"),
+                            isHub = station.id in setOf(
+                                "agha", "el_harrach", "thenia", "bab_ezzouar",
+                                "birtouta", "blida", "beni_mansour", "el_gourzi", "oran"
+                            ),
                             isSameAsOther = station.id == disabledStationId,
                             showArabic = isArabic,
                             onClick = { onSelect(station.id) }

@@ -146,16 +146,17 @@ sealed interface JourneyOption {
         val train: TrainService,
         val fromStop: TrainStop,
         val toStop: TrainStop,
-        val segmentStops: List<TrainStop>
+        val segmentStops: List<TrainStop>,
+        val computedRule: OperatingRule? = null,
+        override val customDaysLabelFr: String? = train.operatingDaysLabelFr,
+        override val customDaysLabelAr: String? = train.operatingDaysLabelAr,
+        override val effectiveDays: Set<Int> = train.effectiveDaysOfWeek()
     ) : JourneyOption {
         override val key: String = "d_${train.id}_${fromStop.stationId}_${toStop.stationId}"
         override val departureMinutes: Int = fromStop.minutes
         override val arrivalMinutes: Int = toStop.arrivalMinutes
         override val totalDurationMinutes: Int = arrivalMinutes - departureMinutes
-        override val primaryRule: OperatingRule = train.rule
-        override val customDaysLabelFr: String? = train.operatingDaysLabelFr
-        override val customDaysLabelAr: String? = train.operatingDaysLabelAr
-        override val effectiveDays: Set<Int> = train.effectiveDaysOfWeek()
+        override val primaryRule: OperatingRule = computedRule ?: train.rule
     }
 
     @Immutable

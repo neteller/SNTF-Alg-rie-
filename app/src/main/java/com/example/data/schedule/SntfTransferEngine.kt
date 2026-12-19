@@ -4,29 +4,36 @@ import com.example.data.model.DayFilter
 import com.example.data.model.JourneyOption
 import com.example.data.model.OperatingRule
 import com.example.data.model.TrainService
+import com.example.data.model.TrainStop
 import java.util.Calendar
 
 /**
  * Graph-based SNTF journey & smart transfer engine.
  *
- * Key guarantees:
- * 1. Dynamic hub discovery across the entire network (suburban, airport, transversal,
- *    and Grandes Lignes including Agha, El Harrach, Birtouta, Bab Ezzouar, Thénia,
- *    Beni Mansour, Bordj Bou Arréridj, El Gourzi, Oran, etc.).
- * 2. Zero backtracking or looping (leg 1 and leg 2 share strictly the single transfer hub).
- * 3. Exact calendar day-of-week compatibility across midnight wraparounds (e.g. Tébessa,
- *    Touggourt, Annaba night trains paired accurately with suburban or regional feeders).
- * 4. Realistic wait windows (4..60 min suburban↔suburban, 5..180 min with Grandes Lignes).
- * 5. Day-aware Pareto dominance & anti-spam pruning (no redundant early departures to the
- *    same connecting train, no dominated transfers behind direct trains).
+ * Design guarantees:
+ * 1. Boarding-day normalization: Night trains boarded after midnight at an intermediate station
+ *    (e.g. Annaba -> Agha stopping at Thénia at 06:06 +1 day) are normalized to clock minutes
+ *    [0..1439] with their exact shifted boarding days ({Mar, Jeu, Sam} instead of {Lun, Mer, Ven}).
+ * 2. Direct-first: Direct trains are ALWAYS returned unaltered. Transfers never duplicate or
+ *    overshadow a direct train running at a comparable time on the same day.
+ * 3. Symmetric wait windows based on the connecting (leg 2) train's frequency so a long-distance
+ *    leg 1 train can never outrank a better suburban leg 1 train with an absurd wait.
+ *    - Connecting suburban/airport/transversal: 4..60 min
+ *    - Suburban feeder -> Grande Ligne: 5..120 min
+ *    - Grande Ligne -> Grande Ligne: 10..480 min
+ * 4. Zero backtracking or looping: leg 1 and leg 2 share strictly the single transfer hub.
+ * 5. Exact per-day calendar algebra: Pareto dominance and anti-spam pruning are evaluated
+ *    independently for each boarding day of the week (Sat..Fri), then each surviving transfer's
+ *    effective days and rule badge (e.g. "Vendredi seul.") are recomputed from the exact days
+ *    where it is actually optimal.
  */
 object SntfTransferEngine {
 
     private const val MINUTES_PER_DAY = 24 * 60
     private const val SUBURBAN_MIN_WAIT = 4
     private const val SUBURBAN_MAX_WAIT = 60
-    private const val MIXED_MIN_WAIT = 5
-    private const val MIXED_MAX_WAIT = 180
+    private const val FEEDER_TO_LONG_MIN_WAIT = 5
+    private const val FEEDER_TO_LONG_MAX_WAIT = 120
     private const val LONG_TO_LONG_MIN_WAIT = 10
     private const val LONG_TO_LONG_MAX_WAIT = 480
 
@@ -38,6 +45,11 @@ object SntfTransferEngine {
         "agha_bejaia", "bejaia_agha",
         "agha_tebessa", "tebessa_agha",
         "oran_bechar", "bechar_oran"
+    )
+
+    private val majorHubIds: Set<String> = setOf(
+        "agha", "el_harrach", "thenia", "bab_ezzouar",
+        "birtouta", "blida", "beni_mansour", "el_gourzi", "oran"
     )
 
     private val orderedDaysSatToFri = listOf(
@@ -92,14 +104,45 @@ object SntfTransferEngine {
         map
     }
 
+    /**
+     * Builds a boarding-day-normalized leg from [fromIdx] to [toIdx].
+     * If [fromIdx] occurs on day +k of a night train, all stop minutes are shifted down by
+     * k * 1440 so departureMinutes is strictly in [0..1439], and effectiveDays / labels are
+     * shifted forward by +k days so they represent the ACTUAL boarding calendar day.
+     */
     private fun buildDirectLeg(train: TrainService, fromIdx: Int, toIdx: Int): JourneyOption.Direct {
-        val fromStop = train.stops[fromIdx]
-        val toStop = train.stops[toIdx]
+        val rawStops = train.stops.subList(fromIdx, toIdx + 1)
+        val dayShift = rawStops.first().minutes / MINUTES_PER_DAY
+
+        if (dayShift == 0) {
+            return JourneyOption.Direct(
+                train = train,
+                fromStop = rawStops.first(),
+                toStop = rawStops.last(),
+                segmentStops = rawStops
+            )
+        }
+
+        val shiftMinutes = dayShift * MINUTES_PER_DAY
+        val normalizedStops = rawStops.map { stop ->
+            TrainStop(
+                stationId = stop.stationId,
+                minutes = stop.minutes - shiftMinutes,
+                arrivalMinutes = stop.arrivalMinutes - shiftMinutes
+            )
+        }
+        val shiftedDays = train.effectiveDaysOfWeek().map { shiftDay(it, dayShift) }.toSet()
+        val (rule, labelFr, labelAr) = computeLabels(shiftedDays)
+
         return JourneyOption.Direct(
             train = train,
-            fromStop = fromStop,
-            toStop = toStop,
-            segmentStops = train.stops.subList(fromIdx, toIdx + 1)
+            fromStop = normalizedStops.first(),
+            toStop = normalizedStops.last(),
+            segmentStops = normalizedStops,
+            computedRule = rule,
+            customDaysLabelFr = labelFr,
+            customDaysLabelAr = labelAr,
+            effectiveDays = shiftedDays
         )
     }
 
@@ -135,7 +178,7 @@ object SntfTransferEngine {
         return reachableFromOrigin.intersect(canReachDest).filter { it != fromId && it != toId }
     }
 
-    private data class WaitMatch(val waitMinutes: Int, val leg2DayShift: Int)
+    private data class WaitMatch(val waitMinutes: Int, val leg2BoardingDayShift: Int)
 
     private fun computeBestWait(
         leg1: JourneyOption.Direct,
@@ -143,34 +186,32 @@ object SntfTransferEngine {
         minWait: Int,
         maxWait: Int
     ): WaitMatch? {
+        // Both leg1 and leg2 are already boarding-day-normalized (departure in [0..1439])
         val arr1 = leg1.arrivalMinutes
         val dep2 = leg2.departureMinutes
 
         val arr1DayOffset = arr1 / MINUTES_PER_DAY
         val arr1Clock = arr1 % MINUTES_PER_DAY
-        val dep2DayOffset = dep2 / MINUTES_PER_DAY
-        val dep2Clock = dep2 % MINUTES_PER_DAY
 
-        val waitCrossesMidnight = if (dep2Clock < arr1Clock) 1 else 0
-        val waitMinutes = (dep2Clock - arr1Clock) + waitCrossesMidnight * MINUTES_PER_DAY
+        val waitCrossesMidnight = if (dep2 < arr1Clock) 1 else 0
+        val waitMinutes = (dep2 - arr1Clock) + waitCrossesMidnight * MINUTES_PER_DAY
         if (waitMinutes !in minWait..maxWait) return null
 
-        // Exact shift of leg2's ORIGIN departure day relative to leg1's ORIGIN departure day
-        val leg2OriginDayShift = arr1DayOffset + waitCrossesMidnight - dep2DayOffset
-        return WaitMatch(waitMinutes = waitMinutes, leg2DayShift = leg2OriginDayShift)
+        // Shift from leg1's boarding day at origin to leg2's boarding day at hub
+        val leg2BoardingDayShift = arr1DayOffset + waitCrossesMidnight
+        return WaitMatch(waitMinutes = waitMinutes, leg2BoardingDayShift = leg2BoardingDayShift)
     }
 
     private fun validDepartureDaysForTransfer(
         leg1: JourneyOption.Direct,
         leg2: JourneyOption.Direct,
-        leg2DayShift: Int
+        leg2BoardingDayShift: Int
     ): Set<Int> {
         val days1 = leg1.effectiveDays
         val days2 = leg2.effectiveDays
         val result = mutableSetOf<Int>()
         for (d in days1) {
-            val leg2Day = shiftDay(d, leg2DayShift)
-            if (leg2Day in days2) {
+            if (shiftDay(d, leg2BoardingDayShift) in days2) {
                 result.add(d)
             }
         }
@@ -183,17 +224,13 @@ object SntfTransferEngine {
         DayFilter.FRIDAY -> TrainService.FRIDAY_ONLY_SET
     }
 
-    private fun computeLabels(
-        validDays: Set<Int>,
-        hasCustomDays: Boolean
-    ): Triple<OperatingRule, String?, String?> {
+    private fun computeLabels(validDays: Set<Int>): Triple<OperatingRule, String?, String?> {
         val rule = when {
             validDays == TrainService.FRIDAY_ONLY_SET -> OperatingRule.FRIDAY_ONLY
             Calendar.FRIDAY !in validDays -> OperatingRule.EXCEPT_FRIDAY
             else -> OperatingRule.DAILY
         }
-        if (!hasCustomDays ||
-            validDays == TrainService.ALL_DAYS_OF_WEEK ||
+        if (validDays == TrainService.ALL_DAYS_OF_WEEK ||
             validDays == TrainService.WEEKDAYS_SAT_TO_THU ||
             validDays == TrainService.FRIDAY_ONLY_SET
         ) {
@@ -206,17 +243,30 @@ object SntfTransferEngine {
     }
 
     private fun hubPreferenceScore(tr: JourneyOption.WithTransfer): Int {
-        // Prefer comfortable wait (>= 8 min) and hubs that minimize backtracking/risk
         val comfortPenalty = if (tr.waitMinutes < 8) 50 else 0
-        val hubBonus = when (tr.transferStationId) {
-            "agha", "el_harrach", "thenia", "bab_ezzouar", "birtouta", "blida", "beni_mansour", "el_gourzi", "oran" -> 0
-            else -> 15
-        }
+        val hubBonus = if (tr.transferStationId in majorHubIds) 0 else 15
         return comfortPenalty + hubBonus + tr.waitMinutes
     }
 
+    private fun isOvershadowedByDirectOnDay(
+        tr: JourneyOption.WithTransfer,
+        directsOnDay: List<JourneyOption.Direct>
+    ): Boolean {
+        if (directsOnDay.isEmpty()) return false
+        val proximityWindow = if (directsOnDay.size >= 8) 45 else 25
+        val arrTolerance = if (directsOnDay.size >= 8) 15 else 10
+        return directsOnDay.any { dir ->
+            val strictDominates = dir.departureMinutes >= tr.departureMinutes &&
+                dir.arrivalMinutes <= tr.arrivalMinutes
+            val practicalDominates =
+                kotlin.math.abs(dir.departureMinutes - tr.departureMinutes) <= proximityWindow &&
+                    dir.arrivalMinutes <= tr.arrivalMinutes + arrTolerance
+            strictDominates || practicalDominates
+        }
+    }
+
     /**
-     * Finds optimal direct journeys and clean, non-redundant 1-transfer connections.
+     * Finds all direct journeys and clean, non-redundant, boarding-day-exact 1-transfer connections.
      */
     fun findJourneys(
         fromId: String,
@@ -227,50 +277,46 @@ object SntfTransferEngine {
         if (fromId == toId) return emptyList()
         val filterDays = allowedDaysForFilter(dayFilter)
 
-        val eligibleTrains = SntfScheduleData.allTrains.filter { train ->
-            train.rule.runsOn(dayFilter) && train.effectiveDaysOfWeek().any { it in filterDays }
-        }
-
-        val directs = eligibleTrains.mapNotNull { train ->
-            buildDirectLeg(train, fromId, toId)
-        }
+        // Check ALL trains (shifted boarding days may move a Friday origin train to Saturday, etc.)
+        val allDirects = SntfScheduleData.allTrains
+            .mapNotNull { train -> buildDirectLeg(train, fromId, toId) }
+        val directs = allDirects
+            .filter { leg -> leg.effectiveDays.any { it in filterDays } }
+            .sortedWith(compareBy<JourneyOption.Direct> { it.departureMinutes }.thenBy { it.totalDurationMinutes })
 
         if (!includeTransfers) {
-            return directs.sortedWith(
-                compareBy<JourneyOption> { it.departureMinutes }.thenBy { it.totalDurationMinutes }
-            )
+            return directs
         }
 
-        val directTrainIds = directs.map { it.train.id }.toSet()
+        val directTrainIds = allDirects.map { it.train.id }.toSet()
 
-        // Index legs departing from origin and arriving at destination by hub
+        // Step 1: Index normalized candidate legs departing from origin and arriving at destination by hub
         val firstLegsByHub = mutableMapOf<String, MutableList<JourneyOption.Direct>>()
         for (ref in stopsByStation[fromId].orEmpty()) {
             val train = ref.train
-            if (train.id in directTrainIds || !train.rule.runsOn(dayFilter)) continue
-            if (train.effectiveDaysOfWeek().none { it in filterDays }) continue
+            if (train.id in directTrainIds) continue
             for (i in (ref.stopIndex + 1) until train.stops.size) {
                 val hubId = train.stops[i].stationId
                 if (hubId == toId) continue
-                firstLegsByHub.getOrPut(hubId) { mutableListOf() }
-                    .add(buildDirectLeg(train, ref.stopIndex, i))
+                val leg1 = buildDirectLeg(train, ref.stopIndex, i)
+                if (leg1.effectiveDays.none { it in filterDays }) continue
+                firstLegsByHub.getOrPut(hubId) { mutableListOf() }.add(leg1)
             }
         }
 
         val secondLegsByHub = mutableMapOf<String, MutableList<JourneyOption.Direct>>()
         for (ref in stopsByStation[toId].orEmpty()) {
             val train = ref.train
-            if (train.id in directTrainIds || !train.rule.runsOn(dayFilter)) continue
-            if (train.effectiveDaysOfWeek().none { it in filterDays }) continue
+            if (train.id in directTrainIds) continue
             for (i in 0 until ref.stopIndex) {
                 val hubId = train.stops[i].stationId
                 if (hubId == fromId || hubId !in firstLegsByHub) continue
-                secondLegsByHub.getOrPut(hubId) { mutableListOf() }
-                    .add(buildDirectLeg(train, i, ref.stopIndex))
+                val leg2 = buildDirectLeg(train, i, ref.stopIndex)
+                secondLegsByHub.getOrPut(hubId) { mutableListOf() }.add(leg2)
             }
         }
 
-        // Step A: Build valid non-backtracking transfers, keeping the single best hub per (train1, train2)
+        // Step 2: Build valid non-backtracking transfers, keeping best hub per (train1, train2)
         val bestByTrainPair = mutableMapOf<Pair<String, String>, JourneyOption.WithTransfer>()
 
         for ((hubId, firstLegs) in firstLegsByHub) {
@@ -289,25 +335,20 @@ object SntfTransferEngine {
                     val isLeg2Long = isLongDistance(leg2.train)
                     val (minWait, maxWait) = when {
                         isLeg1Long && isLeg2Long -> LONG_TO_LONG_MIN_WAIT to LONG_TO_LONG_MAX_WAIT
-                        isLeg1Long || isLeg2Long -> MIXED_MIN_WAIT to MIXED_MAX_WAIT
+                        isLeg2Long -> FEEDER_TO_LONG_MIN_WAIT to FEEDER_TO_LONG_MAX_WAIT
                         else -> SUBURBAN_MIN_WAIT to SUBURBAN_MAX_WAIT
                     }
 
                     val match = computeBestWait(leg1, leg2, minWait, maxWait) ?: continue
-                    val validDays = validDepartureDaysForTransfer(leg1, leg2, match.leg2DayShift)
+                    val validDays = validDepartureDaysForTransfer(leg1, leg2, match.leg2BoardingDayShift)
                     if (validDays.none { it in filterDays }) continue
 
-                    val hasCustom = leg1.train.operatingDays != null || leg2.train.operatingDays != null
-                    val (rule, labelFr, labelAr) = computeLabels(validDays, hasCustom)
                     val candidate = JourneyOption.WithTransfer(
                         firstLeg = leg1,
                         secondLeg = leg2,
                         transferStationId = hubId,
                         waitMinutes = match.waitMinutes,
-                        effectiveDays = validDays,
-                        computedRule = rule,
-                        customDaysLabelFr = labelFr,
-                        customDaysLabelAr = labelAr
+                        effectiveDays = validDays
                     )
 
                     val pairKey = leg1.train.id to leg2.train.id
@@ -319,59 +360,74 @@ object SntfTransferEngine {
             }
         }
 
-        // Step B: Prune redundant transfers sharing the same leg1 or leg2 on identical/subset day sets
         val rawTransfers = bestByTrainPair.values.toList()
+        if (rawTransfers.isEmpty()) {
+            return directs
+        }
 
-        // Step C: Exact day-aware Pareto dominance (kills dominated transfers behind directs or faster transfers)
-        val combined: List<JourneyOption> = directs + rawTransfers
-        val paretoOptimal = combined.filter { a ->
-            combined.none { b ->
-                if (a === b) return@none false
-                val bCoversA = a.effectiveDays.all { it in b.effectiveDays }
-                if (!bCoversA) return@none false
+        // Step 3: Exact per-day Pareto dominance, direct-first suppression, and leg2 dedup
+        val optimalDaysByKey = mutableMapOf<String, MutableSet<Int>>()
+        val transferByKey = rawTransfers.associateBy { it.key }
 
-                val bStartsNoEarlier = b.departureMinutes >= a.departureMinutes
-                val bArrivesNoLater = b.arrivalMinutes <= a.arrivalMinutes
-                if (!bStartsNoEarlier || !bArrivesNoLater) return@none false
+        for (day in orderedDaysSatToFri) {
+            if (day !in filterDays) continue
+            val directsOnDay = directs.filter { day in it.effectiveDays }
+            val candidatesOnDay = rawTransfers.filter {
+                day in it.effectiveDays && !isOvershadowedByDirectOnDay(it, directsOnDay)
+            }
+            if (candidatesOnDay.isEmpty()) continue
 
-                val strictlyBetterTime =
-                    b.departureMinutes > a.departureMinutes || b.arrivalMinutes < a.arrivalMinutes
-                val directBeatsTransfer =
-                    b is JourneyOption.Direct && a is JourneyOption.WithTransfer
+            val paretoOnDay = candidatesOnDay.filter { a ->
+                candidatesOnDay.none { b ->
+                    if (a === b) return@none false
+                    val bStartsNoEarlier = b.departureMinutes >= a.departureMinutes
+                    val bArrivesNoLater = b.arrivalMinutes <= a.arrivalMinutes
+                    if (!bStartsNoEarlier || !bArrivesNoLater) return@none false
 
-                when {
-                    directBeatsTransfer -> true
-                    a is JourneyOption.Direct && b is JourneyOption.WithTransfer -> false
-                    strictlyBetterTime -> true
-                    // Equal dep & arr between two transfers: prefer the one with more comfortable wait
-                    a is JourneyOption.WithTransfer && b is JourneyOption.WithTransfer -> {
+                    val strictlyBetterTime =
+                        b.departureMinutes > a.departureMinutes || b.arrivalMinutes < a.arrivalMinutes
+                    if (strictlyBetterTime) {
+                        true
+                    } else {
                         val scoreA = hubPreferenceScore(a)
                         val scoreB = hubPreferenceScore(b)
                         scoreB < scoreA || (scoreB == scoreA && b.key < a.key)
                     }
-                    else -> false
                 }
             }
-        }
 
-        // Step D: Anti-spam per connecting leg — for identical (leg2.train.id, effectiveDays), keep only
-        // the latest-departing leg1 (wait >= comfortable) so users aren't spammed by 5 early feeders.
-        val dedupedByLeg2 = paretoOptimal.filter { option ->
-            if (option !is JourneyOption.WithTransfer) return@filter true
-            paretoOptimal.none { other ->
-                other !== option &&
-                    other is JourneyOption.WithTransfer &&
-                    other.secondLeg.train.id == option.secondLeg.train.id &&
-                    option.effectiveDays.all { it in other.effectiveDays } &&
-                    other.departureMinutes > option.departureMinutes &&
-                    other.waitMinutes >= 4
+            // Anti-spam per connecting leg2 on this day: keep only the latest-departing feeder
+            val dedupedOnDay = paretoOnDay.filter { option ->
+                paretoOnDay.none { other ->
+                    other !== option &&
+                        other.secondLeg.train.id == option.secondLeg.train.id &&
+                        other.departureMinutes > option.departureMinutes &&
+                        other.waitMinutes >= 4
+                }
+            }
+
+            for (tr in dedupedOnDay) {
+                optimalDaysByKey.getOrPut(tr.key) { mutableSetOf() }.add(day)
             }
         }
 
-        return dedupedByLeg2.sortedWith(
-            compareBy<JourneyOption> { it.departureMinutes }
-                .thenBy { it.totalDurationMinutes }
-                .thenBy { if (it is JourneyOption.Direct) 0 else 1 }
-        )
+        // Step 4: Reconstruct each surviving transfer with its EXACT optimal boarding days & label
+        val cleanTransfers = optimalDaysByKey.entries
+            .mapNotNull { (key, days) ->
+                val base = transferByKey[key] ?: return@mapNotNull null
+                val (rule, labelFr, labelAr) = computeLabels(days)
+                base.copy(
+                    effectiveDays = days,
+                    computedRule = rule,
+                    customDaysLabelFr = labelFr,
+                    customDaysLabelAr = labelAr
+                )
+            }
+            .sortedWith(
+                compareBy<JourneyOption.WithTransfer> { it.departureMinutes }
+                    .thenBy { it.totalDurationMinutes }
+            )
+
+        return directs + cleanTransfers
     }
 }

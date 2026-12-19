@@ -117,8 +117,8 @@ object SntfScheduleData {
             id = "alger_thenia",
             titleFr = "Alger → Thénia",
             titleAr = "الجزائر ← الثنية",
-            subtitleFr = "Thénia • incl. directs Bouira & Oued Aissi",
-            subtitleAr = "الثنية • يشمل قطارات البويرة وواد عيسى",
+            subtitleFr = "Thénia • incl. Oued Aissi, Annaba, Touggourt, Tébessa",
+            subtitleAr = "الثنية • يشمل واد عيسى، عنابة، تقرت، تبسة",
             originStationId = "alger",
             destinationStationId = "thenia",
             reverseLineId = "thenia_alger",
@@ -130,8 +130,8 @@ object SntfScheduleData {
             id = "thenia_alger",
             titleFr = "Thénia → Alger",
             titleAr = "الثنية ← الجزائر",
-            subtitleFr = "Thénia • incl. directs Oued Aissi & Bouira",
-            subtitleAr = "الثنية • يشمل قطارات واد عيسى والبويرة",
+            subtitleFr = "Thénia • incl. Oued Aissi, Annaba, Touggourt, Tébessa",
+            subtitleAr = "الثنية • يشمل واد عيسى، عنابة، تقرت، تبسة",
             originStationId = "thenia",
             destinationStationId = "alger",
             reverseLineId = "alger_thenia",
@@ -171,8 +171,8 @@ object SntfScheduleData {
             id = "alger_el_affroun",
             titleFr = "Alger → El Affroun",
             titleAr = "الجزائر ← العفرون",
-            subtitleFr = "Via Blida, Boufarik & Birtouta",
-            subtitleAr = "عبر البليدة، بوفاريك وبئر توتة",
+            subtitleFr = "Via Blida, Boufarik • incl. directs Oran",
+            subtitleAr = "عبر البليدة وبوفاريك • يشمل قطارات وهران",
             originStationId = "alger",
             destinationStationId = "el_affroun",
             reverseLineId = "el_affroun_alger",
@@ -184,8 +184,8 @@ object SntfScheduleData {
             id = "el_affroun_alger",
             titleFr = "El Affroun → Alger",
             titleAr = "العفرون ← الجزائر",
-            subtitleFr = "Via Blida, Boufarik & Birtouta",
-            subtitleAr = "عبر البليدة، بوفاريك وبئر توتة",
+            subtitleFr = "Via Blida, Boufarik • incl. directs Oran",
+            subtitleAr = "عبر البليدة وبوفاريك • يشمل قطارات وهران",
             originStationId = "el_affroun",
             destinationStationId = "alger",
             reverseLineId = "alger_el_affroun",
@@ -1257,10 +1257,22 @@ object SntfScheduleData {
     fun trainsForLine(lineId: String, dayFilter: DayFilter): List<TrainService> {
         val matching = when (lineId) {
             "alger_thenia" -> allTrains.filter { tr ->
-                tr.lineId == "alger_thenia" || tr.id in setOf("t105", "t119", "t121")
+                tr.lineId == "alger_thenia" || tr.id in setOf(
+                    "t105", "t119", "t121",
+                    "gl_agha_touggourt", "gl_agha_annaba", "gl_agha_tebessa"
+                )
             }
             "thenia_alger" -> allTrains.filter { tr ->
-                tr.lineId == "thenia_alger" || tr.id in setOf("tB114", "t104", "t118")
+                tr.lineId == "thenia_alger" || tr.id in setOf(
+                    "tB114", "t104", "t118",
+                    "gl_touggourt_agha", "gl_annaba_agha", "gl_tebessa_agha"
+                )
+            }
+            "alger_el_affroun" -> allTrains.filter { tr ->
+                tr.lineId == "alger_el_affroun" || tr.id in setOf("gl_1001", "gl_1003")
+            }
+            "el_affroun_alger" -> allTrains.filter { tr ->
+                tr.lineId == "el_affroun_alger" || tr.id in setOf("gl_1002", "gl_1004")
             }
             else -> allTrains.filter { it.lineId == lineId }
         }

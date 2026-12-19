@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.data.model.JourneyOption
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.SntfUiState
 import com.example.ui.StationPickerTarget
@@ -178,9 +179,10 @@ fun RoutesScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    val count = uiState.journeys.size
+                    val directCount = uiState.journeys.count { it is JourneyOption.Direct }
+                    val transferCount = uiState.journeys.count { it is JourneyOption.WithTransfer }
                     Text(
-                        text = strings.departuresCount(count),
+                        text = strings.journeysBreakdown(directCount, transferCount),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -297,8 +299,45 @@ fun RoutesScreen(
                     }
                 }
             } else {
+                val directJourneys = uiState.journeys.filterIsInstance<JourneyOption.Direct>()
+                val transferJourneys = uiState.journeys.filterIsInstance<JourneyOption.WithTransfer>()
+                val showSectionHeaders = directJourneys.isNotEmpty() && transferJourneys.isNotEmpty()
+
+                if (showSectionHeaders) {
+                    item(key = "hdr_directs") {
+                        Text(
+                            text = "${strings.sectionDirectTrains} (${directJourneys.size})",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                        )
+                    }
+                }
                 items(
-                    items = uiState.journeys,
+                    items = directJourneys,
+                    key = { it.key }
+                ) { journey ->
+                    JourneyCard(
+                        journey = journey,
+                        isNextDeparture = journey.key == uiState.nextJourneyKey,
+                        currentMinutes = uiState.currentMinutesOfDay,
+                        isArabic = uiState.isArabicMode,
+                        onClick = { onJourneyClick(journey.key) },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+                if (showSectionHeaders) {
+                    item(key = "hdr_transfers") {
+                        Text(
+                            text = "${strings.sectionTransferOptions} (${transferJourneys.size})",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+                        )
+                    }
+                }
+                items(
+                    items = transferJourneys,
                     key = { it.key }
                 ) { journey ->
                     JourneyCard(

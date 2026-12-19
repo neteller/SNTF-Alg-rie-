@@ -47,6 +47,8 @@ data class AppStrings(
     val allTrainsDepartedHint: String,
     val directNoStop: String,
     val viewStops: String,
+    val sectionDirectTrains: String,
+    val sectionTransferOptions: String,
 
     // Favorites screen
     val favoritesSubtitle: String,
@@ -102,6 +104,22 @@ data class AppStrings(
             else -> "$count رحلة"
         }
         else -> "$count départs"
+    }
+
+    fun journeysBreakdown(directCount: Int, transferCount: Int): String = when {
+        directCount == 0 && transferCount == 0 -> noDeparture
+        transferCount == 0 -> departuresCount(directCount)
+        directCount == 0 -> if (isArabic) {
+            if (transferCount == 1) "تحويل واحد" else "$transferCount بالتحويل"
+        } else {
+            if (transferCount == 1) "1 correspondance" else "$transferCount corresp."
+        }
+        isArabic -> "$directCount مباشر • $transferCount بتحويل"
+        else -> {
+            val dLabel = if (directCount == 1) "1 direct" else "$directCount directs"
+            val tLabel = if (transferCount == 1) "1 corresp." else "$transferCount corresp."
+            "$dLabel • $tLabel"
+        }
     }
 
     fun directWithStops(interStops: Int): String = when {
@@ -198,6 +216,8 @@ val FrenchStrings = AppStrings(
     allTrainsDepartedHint = "Désactivez « À venir » pour consulter les horaires complets de la journée.",
     directNoStop = "Direct • sans arrêt",
     viewStops = "Voir les arrêts",
+    sectionDirectTrains = "Trains directs",
+    sectionTransferOptions = "Correspondances",
 
     favoritesSubtitle = "Vos trajets enregistrés pour un accès instantané",
     favoritesEmptyTitle = "Aucun trajet favori",
@@ -277,6 +297,8 @@ val ArabicStrings = AppStrings(
     allTrainsDepartedHint = "أوقف تفعيل « القادمة » لعرض جميع مواقيت اليوم.",
     directNoStop = "مباشر • دون توقف",
     viewStops = "عرض التوقفات",
+    sectionDirectTrains = "القطارات المباشرة",
+    sectionTransferOptions = "رحلات بالتحويل",
 
     favoritesSubtitle = "رحلاتك المحفوظة للوصول السريع للمواقيت",
     favoritesEmptyTitle = "لا توجد رحلات مفضلة",
