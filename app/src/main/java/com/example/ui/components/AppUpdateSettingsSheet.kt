@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudDownload
@@ -28,10 +29,13 @@ import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,7 +63,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppLanguage
 import com.example.data.update.AppUpdateConfig
 import com.example.data.update.AppUpdateError
 import com.example.data.update.AppUpdateStatus
@@ -76,7 +82,8 @@ import java.util.TimeZone
 @Composable
 fun AppUpdateSettingsSheet(
     updateState: AppUpdateUiState,
-    isArabic: Boolean,
+    currentLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onCheckUpdates: () -> Unit,
     onDownloadAndInstall: () -> Unit,
     onGrantInstallPermission: () -> Unit,
@@ -163,6 +170,77 @@ fun AppUpdateSettingsSheet(
                 }
             }
 
+            // Language Selector Card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Translate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = strings.languageLabel,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(
+                            AppLanguage.FRENCH to "Français",
+                            AppLanguage.ENGLISH to "English",
+                            AppLanguage.ARABIC to "العربية"
+                        ).forEach { (lang, label) ->
+                            val selected = currentLanguage == lang
+                            FilterChip(
+                                selected = selected,
+                                onClick = { onSelectLanguage(lang) },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                leadingIcon = if (selected) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                } else null,
+                                shape = CircleShape,
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.primary
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("settings_language_${lang.code}")
+                            )
+                        }
+                    }
+                }
+            }
+
             // Current & Latest Versions Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -198,12 +276,12 @@ fun AppUpdateSettingsSheet(
                         if (latest.publishedAt.isNotBlank()) {
                             VersionMetaRow(
                                 label = strings.updatePublishedAtLabel,
-                                value = formatIsoDate(latest.publishedAt, isArabic)
+                                value = formatIsoDate(latest.publishedAt, currentLanguage)
                             )
                         }
                         VersionMetaRow(
                             label = strings.updateFileSizeLabel,
-                            value = formatBytes(latest.apkSizeBytes, isArabic)
+                            value = formatBytes(latest.apkSizeBytes, currentLanguage)
                         )
                         if (latest.expectedSha256.isNotBlank()) {
                             Row(
@@ -233,7 +311,7 @@ fun AppUpdateSettingsSheet(
             // Status / Notification / Progress Banner
             UpdateStatusBanner(
                 updateState = updateState,
-                isArabic = isArabic,
+                language = currentLanguage,
                 strings = strings
             )
 
@@ -485,7 +563,7 @@ private fun VersionMetaRow(label: String, value: String) {
 @Composable
 private fun UpdateStatusBanner(
     updateState: AppUpdateUiState,
-    isArabic: Boolean,
+    language: AppLanguage,
     strings: AppStrings
 ) {
     when (updateState.status) {
@@ -560,7 +638,7 @@ private fun UpdateStatusBanner(
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "${formatBytes(progress.downloadedBytes, isArabic)} / ${formatBytes(progress.totalBytes, isArabic)}",
+                            text = "${formatBytes(progress.downloadedBytes, language)} / ${formatBytes(progress.totalBytes, language)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -694,25 +772,41 @@ private fun StatusBannerSurface(
     }
 }
 
-private fun formatBytes(bytes: Long, isArabic: Boolean): String {
-    if (bytes < 1024L) return if (isArabic) "$bytes بايت" else "$bytes o"
+private fun formatBytes(bytes: Long, language: AppLanguage): String {
+    if (bytes < 1024L) {
+        return when (language) {
+            AppLanguage.ARABIC -> "$bytes بايت"
+            AppLanguage.ENGLISH -> "$bytes bytes"
+            AppLanguage.FRENCH -> "$bytes o"
+        }
+    }
     val kb = bytes / 1024.0
     if (kb < 1024.0) {
-        return if (isArabic) String.format(Locale.ROOT, "%.1f ك.ب", kb)
-        else String.format(Locale.ROOT, "%.1f Ko", kb)
+        return when (language) {
+            AppLanguage.ARABIC -> String.format(Locale.ROOT, "%.1f ك.ب", kb)
+            AppLanguage.ENGLISH -> String.format(Locale.ROOT, "%.1f KB", kb)
+            AppLanguage.FRENCH -> String.format(Locale.ROOT, "%.1f Ko", kb)
+        }
     }
     val mb = kb / 1024.0
-    return if (isArabic) String.format(Locale.ROOT, "%.2f م.ب", mb)
-    else String.format(Locale.ROOT, "%.2f Mo", mb)
+    return when (language) {
+        AppLanguage.ARABIC -> String.format(Locale.ROOT, "%.2f م.ب", mb)
+        AppLanguage.ENGLISH -> String.format(Locale.ROOT, "%.2f MB", mb)
+        AppLanguage.FRENCH -> String.format(Locale.ROOT, "%.2f Mo", mb)
+    }
 }
 
-private fun formatIsoDate(isoDate: String, isArabic: Boolean): String {
+private fun formatIsoDate(isoDate: String, language: AppLanguage): String {
     return runCatching {
         val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
         }
         val date: Date = parser.parse(isoDate) ?: return isoDate
-        val locale = if (isArabic) Locale.forLanguageTag("ar") else Locale.FRENCH
+        val locale = when (language) {
+            AppLanguage.ARABIC -> Locale.forLanguageTag("ar")
+            AppLanguage.ENGLISH -> Locale.ENGLISH
+            AppLanguage.FRENCH -> Locale.FRENCH
+        }
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(date)
     }.getOrDefault(isoDate)
 }

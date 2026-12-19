@@ -3,12 +3,44 @@ package com.example.data.model
 import androidx.compose.runtime.Immutable
 import java.util.Locale
 
-enum class OperatingRule(val code: String, val labelFr: String, val labelAr: String) {
-    DAILY("[*]", "Tous les jours", "يسير كل يوم"),
-    EXCEPT_FRIDAY("[1]", "Hors vendredi", "لا يسير أيام الجمعة"),
-    FRIDAY_ONLY("[2]", "Vendredi seul.", "يسير أيام الجمعة فقط");
+enum class AppLanguage(val code: String, val shortLabel: String) {
+    FRENCH("fr", "FR"),
+    ENGLISH("en", "EN"),
+    ARABIC("ar", "AR");
 
-    fun displayLabel(isArabic: Boolean): String = if (isArabic) labelAr else labelFr
+    companion object {
+        fun fromCode(code: String?): AppLanguage = when (code?.lowercase(Locale.ROOT)) {
+            "en" -> ENGLISH
+            "ar" -> ARABIC
+            else -> FRENCH
+        }
+    }
+}
+
+private val operatingDaysEnMap: Map<String, String> = mapOf(
+    "Sam • Lun • Mer" to "Sat • Mon • Wed",
+    "Dim • Mar • Jeu" to "Sun • Tue • Thu",
+    "Lun • Mer • Ven" to "Mon • Wed • Fri"
+)
+
+enum class OperatingRule(
+    val code: String,
+    val labelFr: String,
+    val labelEn: String,
+    val labelAr: String
+) {
+    DAILY("[*]", "Tous les jours", "Daily", "يسير كل يوم"),
+    EXCEPT_FRIDAY("[1]", "Hors vendredi", "Excl. Friday", "لا يسير أيام الجمعة"),
+    FRIDAY_ONLY("[2]", "Vendredi seul.", "Friday only", "يسير أيام الجمعة فقط");
+
+    fun displayLabel(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> labelFr
+        AppLanguage.ENGLISH -> labelEn
+        AppLanguage.ARABIC -> labelAr
+    }
+
+    fun displayLabel(isArabic: Boolean): String =
+        displayLabel(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 
     fun runsOn(filter: DayFilter): Boolean = when (filter) {
         DayFilter.ALL -> true
@@ -17,10 +49,20 @@ enum class OperatingRule(val code: String, val labelFr: String, val labelAr: Str
     }
 }
 
-enum class DayFilter(val labelFr: String) {
-    ALL("Tous"),
-    WEEKDAYS("Sam – Jeu"),
-    FRIDAY("Vendredi")
+enum class DayFilter(
+    val labelFr: String,
+    val labelEn: String,
+    val labelAr: String
+) {
+    ALL("Tous", "All", "الكل"),
+    WEEKDAYS("Sam – Jeu", "Sat – Thu", "السبت – الخميس"),
+    FRIDAY("Vendredi", "Friday", "الجمعة");
+
+    fun displayLabel(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> labelFr
+        AppLanguage.ENGLISH -> labelEn
+        AppLanguage.ARABIC -> labelAr
+    }
 }
 
 enum class RouteBranch {
@@ -36,14 +78,25 @@ enum class RouteBranch {
     GRANDES_LIGNES_ORAN
 }
 
-enum class LineGroup(val labelFr: String, val labelAr: String) {
-    EAST("Thénia & Tizi-Ouzou", "الثنية وتيزي وزو"),
-    WEST("Banlieue Ouest", "الضاحية الغربية"),
-    AIRPORT("Navette Aéroport", "قطار المطار"),
-    TRANSVERSAL("Lignes transversales", "الخطوط العابرة"),
-    LONG_DISTANCE("Grandes lignes", "الخطوط الكبرى");
+enum class LineGroup(
+    val labelFr: String,
+    val labelEn: String,
+    val labelAr: String
+) {
+    EAST("Thénia & Tizi-Ouzou", "Thénia & Tizi-Ouzou", "الثنية وتيزي وزو"),
+    WEST("Banlieue Ouest", "Western Suburbs", "الضاحية الغربية"),
+    AIRPORT("Navette Aéroport", "Airport Shuttle", "قطار المطار"),
+    TRANSVERSAL("Lignes transversales", "Cross-City Lines", "الخطوط العابرة"),
+    LONG_DISTANCE("Grandes lignes", "Long-Distance Lines", "الخطوط الكبرى");
 
-    fun displayLabel(isArabic: Boolean): String = if (isArabic) labelAr else labelFr
+    fun displayLabel(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> labelFr
+        AppLanguage.ENGLISH -> labelEn
+        AppLanguage.ARABIC -> labelAr
+    }
+
+    fun displayLabel(isArabic: Boolean): String =
+        displayLabel(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 }
 
 @Immutable
@@ -53,9 +106,17 @@ data class Station(
     val nameAr: String,
     val shortCode: String,
     val branch: RouteBranch,
-    val orderIndex: Int
+    val orderIndex: Int,
+    val nameEn: String = nameFr
 ) {
-    fun displayName(isArabic: Boolean): String = if (isArabic) nameAr else nameFr
+    fun displayName(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> nameFr
+        AppLanguage.ENGLISH -> nameEn
+        AppLanguage.ARABIC -> nameAr
+    }
+
+    fun displayName(isArabic: Boolean): String =
+        displayName(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 }
 
 @Immutable
@@ -79,8 +140,17 @@ data class TrainService(
     val operatingDaysLabelAr: String? = null,
     val operatingDays: Set<Int>? = null
 ) {
+    val operatingDaysLabelEn: String?
+        get() = operatingDaysLabelFr?.let { operatingDaysEnMap[it] ?: it }
+
+    fun displayRuleLabel(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> operatingDaysLabelFr
+        AppLanguage.ENGLISH -> operatingDaysLabelEn
+        AppLanguage.ARABIC -> operatingDaysLabelAr
+    } ?: rule.displayLabel(language)
+
     fun displayRuleLabel(isArabic: Boolean): String =
-        (if (isArabic) operatingDaysLabelAr else operatingDaysLabelFr) ?: rule.displayLabel(isArabic)
+        displayRuleLabel(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 
     fun runsOnDayOfWeek(dayOfWeek: Int, todayFilter: DayFilter): Boolean =
         if (operatingDays != null) dayOfWeek in operatingDays else rule.runsOn(todayFilter)
@@ -118,10 +188,27 @@ data class TransitLine(
     val reverseLineId: String,
     val isEastbound: Boolean,
     val isKabylieBranch: Boolean,
-    val group: LineGroup = LineGroup.EAST
+    val group: LineGroup = LineGroup.EAST,
+    val titleEn: String = titleFr,
+    val subtitleEn: String = subtitleFr
 ) {
-    fun displayTitle(isArabic: Boolean): String = if (isArabic) titleAr else titleFr
-    fun displaySubtitle(isArabic: Boolean): String = if (isArabic) subtitleAr else subtitleFr
+    fun displayTitle(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> titleFr
+        AppLanguage.ENGLISH -> titleEn
+        AppLanguage.ARABIC -> titleAr
+    }
+
+    fun displaySubtitle(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> subtitleFr
+        AppLanguage.ENGLISH -> subtitleEn
+        AppLanguage.ARABIC -> subtitleAr
+    }
+
+    fun displayTitle(isArabic: Boolean): String =
+        displayTitle(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
+
+    fun displaySubtitle(isArabic: Boolean): String =
+        displaySubtitle(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 }
 
 @Immutable
@@ -135,8 +222,20 @@ sealed interface JourneyOption {
     val customDaysLabelAr: String?
     val effectiveDays: Set<Int>
 
+    val customDaysLabelEn: String?
+        get() = customDaysLabelFr?.let { operatingDaysEnMap[it] ?: it }
+
+    fun displayCustomDaysLabel(language: AppLanguage): String? = when (language) {
+        AppLanguage.FRENCH -> customDaysLabelFr
+        AppLanguage.ENGLISH -> customDaysLabelEn
+        AppLanguage.ARABIC -> customDaysLabelAr
+    }
+
+    fun displayRuleLabel(language: AppLanguage): String =
+        displayCustomDaysLabel(language) ?: primaryRule.displayLabel(language)
+
     fun displayRuleLabel(isArabic: Boolean): String =
-        (if (isArabic) customDaysLabelAr else customDaysLabelFr) ?: primaryRule.displayLabel(isArabic)
+        displayRuleLabel(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 
     fun runsOnDayOfWeek(dayOfWeek: Int, todayFilter: DayFilter): Boolean =
         dayOfWeek in effectiveDays && primaryRule.runsOn(todayFilter)
@@ -192,9 +291,17 @@ data class RouteSuggestion(
     val fromId: String,
     val toId: String,
     val tagFr: String,
-    val tagAr: String = tagFr
+    val tagAr: String = tagFr,
+    val tagEn: String = tagFr
 ) {
-    fun displayTag(isArabic: Boolean): String = if (isArabic) tagAr else tagFr
+    fun displayTag(language: AppLanguage): String = when (language) {
+        AppLanguage.FRENCH -> tagFr
+        AppLanguage.ENGLISH -> tagEn
+        AppLanguage.ARABIC -> tagAr
+    }
+
+    fun displayTag(isArabic: Boolean): String =
+        displayTag(if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 }
 
 fun formatMinutes(totalMinutes: Int): String {

@@ -16,6 +16,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
 import com.example.data.local.FavoriteRouteEntity
 import com.example.data.local.SntfDatabase
+import com.example.data.model.AppLanguage
 import com.example.data.model.DayFilter
 import com.example.data.model.JourneyOption
 import com.example.data.model.TrainService
@@ -36,8 +37,7 @@ import com.example.data.update.GitHubReleaseRepository
 import com.example.data.update.InstallSessionStartResult
 import com.example.data.update.OkHttpAppUpdateTransport
 import com.example.data.update.ReleaseCheckOutcome
-import com.example.ui.i18n.ArabicStrings
-import com.example.ui.i18n.FrenchStrings
+import com.example.ui.i18n.stringsForLanguage
 import java.io.File
 import java.util.Calendar
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +75,7 @@ data class SntfFilterState(
     val dayFilter: DayFilter = DayFilter.ALL,
     val includeTransfers: Boolean = true,
     val onlyUpcoming: Boolean = false,
-    val isArabicMode: Boolean = false,
+    val language: AppLanguage = AppLanguage.FRENCH,
     val isDarkTheme: Boolean = false,
     val pickerTarget: StationPickerTarget = StationPickerTarget.NONE,
     val selectedJourneyKey: String? = null,
@@ -96,7 +96,7 @@ data class SntfUiState(
     val todayDayFilter: DayFilter = defaultTodayFilter(),
     val includeTransfers: Boolean = true,
     val onlyUpcoming: Boolean = false,
-    val isArabicMode: Boolean = false,
+    val language: AppLanguage = AppLanguage.FRENCH,
     val isDarkTheme: Boolean = false,
     val pickerTarget: StationPickerTarget = StationPickerTarget.NONE,
     val journeys: List<JourneyOption> = emptyList(),
@@ -135,10 +135,15 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         (application.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
     }
-    private val initialArabicMode = prefs.getBoolean("arabic_mode", false)
+    private val initialLanguage: AppLanguage = when {
+        prefs.contains("app_language") ->
+            AppLanguage.fromCode(prefs.getString("app_language", AppLanguage.FRENCH.code))
+        prefs.getBoolean("arabic_mode", false) -> AppLanguage.ARABIC
+        else -> AppLanguage.FRENCH
+    }
     private val repository = SntfRepository(SntfDatabase.getInstance(application).favoriteRouteDao())
     private val _filterState = MutableStateFlow(
-        SntfFilterState(isDarkTheme = initialDarkTheme, isArabicMode = initialArabicMode)
+        SntfFilterState(isDarkTheme = initialDarkTheme, language = initialLanguage)
     )
 
     private val updatePrefs = AndroidAppUpdatePrefsStore(application)
@@ -192,7 +197,7 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
                 PackageInstaller.STATUS_FAILURE
             )
             val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            val strings = stringsForLanguage(_filterState.value.language)
             when (status) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     val confirmIntent: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -321,7 +326,7 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             todayDayFilter = state.todayDayFilter,
             includeTransfers = state.includeTransfers,
             onlyUpcoming = state.onlyUpcoming,
-            isArabicMode = state.isArabicMode,
+            language = state.language,
             isDarkTheme = state.isDarkTheme,
             pickerTarget = state.pickerTarget,
             journeys = displayedJourneys,
@@ -382,7 +387,7 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             updatePrefs.pendingInstallVersionCode = -1L
             updatePrefs.pendingInstallVersionName = ""
             updatePrefs.lastSeenVersionCode = currentCode
-            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            val strings = stringsForLanguage(_filterState.value.language)
             _updateState.update {
                 it.copy(
                     status = AppUpdateStatus.UPDATED,
@@ -515,15 +520,15 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     if (!isManual && updatePrefs.notifiedTagName != release.tagName) {
                         updatePrefs.notifiedTagName = release.tagName
-                        val isAr = _filterState.value.isArabicMode
-                        val strings = if (isAr) ArabicStrings else FrenchStrings
+                        val lang = _filterState.value.language
+                        val strings = stringsForLanguage(lang)
                         _filterState.update {
                             it.copy(snackbarMessage = strings.updateAvailableSnack(release.versionName))
                         }
                         AppUpdateNotifier.showUpdateAvailableNotification(
                             context = getApplication(),
                             release = release,
-                            isArabic = isAr
+                            language = lang
                         )
                     }
                 }
@@ -737,12 +742,23 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         _filterState.update { it.copy(onlyUpcoming = !it.onlyUpcoming) }
     }
 
-    fun toggleLanguage() {
-        _filterState.update { current ->
-            val next = !current.isArabicMode
-            prefs.edit().putBoolean("arabic_mode", next).apply()
-            current.copy(isArabicMode = next)
+    fun selectLanguage(language: AppLanguage) {
+        _filterState.update {
+            prefs.edit()
+                .putString("app_language", language.code)
+                .putBoolean("arabic_mode", language == AppLanguage.ARABIC)
+                .apply()
+            it.copy(language = language)
         }
+    }
+
+    fun toggleLanguage() {
+        val next = when (_filterState.value.language) {
+            AppLanguage.FRENCH -> AppLanguage.ENGLISH
+            AppLanguage.ENGLISH -> AppLanguage.ARABIC
+            AppLanguage.ARABIC -> AppLanguage.FRENCH
+        }
+        selectLanguage(next)
     }
 
     fun toggleTheme() {
@@ -756,10 +772,10 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleFavorite(fromId: String, toId: String) {
         viewModelScope.launch {
             val added = repository.toggleFavorite(fromId, toId)
-            val isAr = _filterState.value.isArabicMode
-            val strings = if (isAr) ArabicStrings else FrenchStrings
-            val fromName = SntfScheduleData.station(fromId).displayName(isAr)
-            val toName = SntfScheduleData.station(toId).displayName(isAr)
+            val lang = _filterState.value.language
+            val strings = stringsForLanguage(lang)
+            val fromName = SntfScheduleData.station(fromId).displayName(lang)
+            val toName = SntfScheduleData.station(toId).displayName(lang)
             val message = if (added) {
                 strings.favoriteAdded(fromName, toName)
             } else {
@@ -772,7 +788,7 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
     fun removeFavoriteById(id: String) {
         viewModelScope.launch {
             repository.removeFavorite(id)
-            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            val strings = stringsForLanguage(_filterState.value.language)
             _filterState.update { it.copy(snackbarMessage = strings.favoriteRemoved) }
         }
     }

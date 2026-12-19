@@ -149,7 +149,7 @@ object AppUpdateNotifier {
     fun showUpdateAvailableNotification(
         context: Context,
         release: GitHubReleaseInfo,
-        isArabic: Boolean
+        language: com.example.data.model.AppLanguage
     ) {
         if (!hasNotificationPermission(context)) return
         ensureChannel(context)
@@ -161,15 +161,16 @@ object AppUpdateNotifier {
         val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val pendingIntent = PendingIntent.getActivity(context, 1001, tapIntent, piFlags)
 
-        val title = if (isArabic) {
-            "تحديث جديد متوفر: v${release.versionName}"
-        } else {
-            "Mise à jour disponible : v${release.versionName}"
-        }
-        val body = if (isArabic) {
-            "اضغط لتحميل الإصدار الجديد من GitHub وتثبيته دون فقدان بياناتك."
-        } else {
-            "Appuyez pour télécharger et installer la nouvelle version depuis GitHub."
+        val (title, body) = when (language) {
+            com.example.data.model.AppLanguage.ARABIC ->
+                "تحديث جديد متوفر: v${release.versionName}" to
+                    "اضغط لتحميل الإصدار الجديد من GitHub وتثبيته دون فقدان بياناتك."
+            com.example.data.model.AppLanguage.ENGLISH ->
+                "Update available: v${release.versionName}" to
+                    "Tap to download and install the new version from GitHub without losing your data."
+            com.example.data.model.AppLanguage.FRENCH ->
+                "Mise à jour disponible : v${release.versionName}" to
+                    "Appuyez pour télécharger et installer la nouvelle version depuis GitHub."
         }
 
         val notification = NotificationCompat.Builder(context, AppUpdateConfig.NOTIFICATION_CHANNEL_ID)

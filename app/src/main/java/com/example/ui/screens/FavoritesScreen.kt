@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.local.FavoriteRouteEntity
+import com.example.data.model.AppLanguage
 import com.example.data.model.JourneyOption
 import com.example.data.model.formatMinutes
 import com.example.data.schedule.SntfScheduleData
@@ -142,7 +143,7 @@ fun FavoritesScreen(
                         favorite = fav,
                         nextJourney = next,
                         currentMinutes = uiState.currentMinutesOfDay,
-                        isArabic = uiState.isArabicMode,
+                        language = uiState.language,
                         onClick = { onOpenRoute(fav.fromStationId, fav.toStationId) },
                         onRemove = { onRemoveFavorite(fav.id) },
                         modifier = Modifier.animateItem()
@@ -193,7 +194,7 @@ fun FavoritesScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = from.displayName(uiState.isArabicMode),
+                                    text = from.displayName(uiState.language),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
@@ -206,7 +207,7 @@ fun FavoritesScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = to.displayName(uiState.isArabicMode),
+                                    text = to.displayName(uiState.language),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
@@ -214,7 +215,7 @@ fun FavoritesScreen(
                                 )
                             }
                             Text(
-                                text = suggestion.displayTag(uiState.isArabicMode),
+                                text = suggestion.displayTag(uiState.language),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -243,7 +244,7 @@ private fun FavoriteRouteCard(
     favorite: FavoriteRouteEntity,
     nextJourney: JourneyOption?,
     currentMinutes: Int,
-    isArabic: Boolean,
+    language: AppLanguage,
     onClick: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
@@ -278,7 +279,7 @@ private fun FavoriteRouteCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = from.displayName(isArabic),
+                        text = from.displayName(language),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -292,7 +293,7 @@ private fun FavoriteRouteCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = to.displayName(isArabic),
+                        text = to.displayName(language),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -345,7 +346,7 @@ private fun FavoriteRouteCard(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                             Text(
-                                text = "• ${formatCountdownLocalized(waitMin, isArabic)}",
+                                text = "• ${formatCountdownLocalized(waitMin, language)}",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )

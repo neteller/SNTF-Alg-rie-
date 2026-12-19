@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.model.AppLanguage
 import com.example.data.update.AppUpdateConfig
 import com.example.data.update.AppUpdateNotifier
 import com.example.ui.AppTab
@@ -60,9 +61,8 @@ import com.example.ui.components.AppUpdateSettingsSheet
 import com.example.ui.components.JourneyDetailSheet
 import com.example.ui.components.StationPickerSheet
 import com.example.ui.components.TrainDetailSheet
-import com.example.ui.i18n.ArabicStrings
-import com.example.ui.i18n.FrenchStrings
 import com.example.ui.i18n.LocalAppStrings
+import com.example.ui.i18n.stringsForLanguage
 import com.example.ui.screens.FavoritesScreen
 import com.example.ui.screens.LineDetailScreen
 import com.example.ui.screens.LinesScreen
@@ -82,8 +82,12 @@ class MainActivity : ComponentActivity() {
                     viewModel.openSettings()
                 }
             }
-            val strings = if (uiState.isArabicMode) ArabicStrings else FrenchStrings
-            val layoutDirection = if (uiState.isArabicMode) LayoutDirection.Rtl else LayoutDirection.Ltr
+            val strings = stringsForLanguage(uiState.language)
+            val layoutDirection = if (uiState.language == AppLanguage.ARABIC) {
+                LayoutDirection.Rtl
+            } else {
+                LayoutDirection.Ltr
+            }
             SntfTheme(darkTheme = uiState.isDarkTheme) {
                 CompositionLocalProvider(
                     LocalAppStrings provides strings,
@@ -245,7 +249,7 @@ private fun SntfApp(
                         },
                         onToggleTransfers = viewModel::toggleTransfers,
                         onToggleUpcoming = viewModel::toggleUpcomingOnly,
-                        onToggleLanguage = viewModel::toggleLanguage,
+                        onSelectLanguage = viewModel::selectLanguage,
                         onToggleTheme = viewModel::toggleTheme,
                         onOpenSettings = viewModel::openSettings,
                         hasAppUpdate = updateState.hasUpdateBadge,
@@ -261,14 +265,14 @@ private fun SntfApp(
                     tab == AppTab.LINES && selectedLineId != null -> LineDetailScreen(
                         lineId = selectedLineId,
                         trains = uiState.lineTrains,
-                        isArabic = uiState.isArabicMode,
+                        language = uiState.language,
                         onBack = viewModel::closeLine,
                         onReverseDirection = viewModel::reverseCurrentLine,
                         onStationChipClick = viewModel::startSearchFromStation,
                         onTrainClick = viewModel::openTrainDetail
                     )
                     else -> LinesScreen(
-                        isArabic = uiState.isArabicMode,
+                        language = uiState.language,
                         onOpenLine = viewModel::openLine
                     )
                 }
@@ -283,7 +287,7 @@ private fun SntfApp(
             title = if (isOrigin) strings.pickerDepartureTitle else strings.pickerArrivalTitle,
             selectedStationId = if (isOrigin) uiState.fromStationId else uiState.toStationId,
             disabledStationId = if (isOrigin) uiState.toStationId else uiState.fromStationId,
-            isArabic = uiState.isArabicMode,
+            language = uiState.language,
             onSelect = viewModel::selectStation,
             onDismiss = viewModel::closeStationPicker
         )
@@ -293,7 +297,7 @@ private fun SntfApp(
     uiState.selectedJourney?.let { journey ->
         JourneyDetailSheet(
             journey = journey,
-            isArabic = uiState.isArabicMode,
+            language = uiState.language,
             onDismiss = viewModel::closeJourneyDetail
         )
     }
@@ -302,7 +306,7 @@ private fun SntfApp(
     uiState.selectedTrainDetail?.let { train ->
         TrainDetailSheet(
             train = train,
-            isArabic = uiState.isArabicMode,
+            language = uiState.language,
             onDismiss = viewModel::closeTrainDetail
         )
     }
@@ -311,7 +315,8 @@ private fun SntfApp(
     if (uiState.showSettingsSheet) {
         AppUpdateSettingsSheet(
             updateState = updateState,
-            isArabic = uiState.isArabicMode,
+            currentLanguage = uiState.language,
+            onSelectLanguage = viewModel::selectLanguage,
             onCheckUpdates = { viewModel.checkForUpdates(isManual = true) },
             onDownloadAndInstall = viewModel::downloadAndInstallUpdate,
             onGrantInstallPermission = {

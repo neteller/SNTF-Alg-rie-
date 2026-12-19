@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppLanguage
 import com.example.data.model.JourneyOption
 import com.example.data.model.OperatingRule
 import com.example.data.model.Station
@@ -139,7 +140,7 @@ fun RuleBadge(
                 text = when {
                     customLabel != null -> customLabel
                     compact -> rule.code
-                    else -> rule.displayLabel(strings.isArabic)
+                    else -> rule.displayLabel(strings.language)
                 },
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = content,
@@ -196,7 +197,7 @@ fun RoutePickerCard(
     origin: Station,
     destination: Station,
     isFavorite: Boolean,
-    isArabic: Boolean,
+    language: AppLanguage,
     onOriginClick: () -> Unit,
     onDestinationClick: () -> Unit,
     onSwapClick: () -> Unit,
@@ -243,7 +244,7 @@ fun RoutePickerCard(
                         StationSelectorRow(
                             label = strings.labelDeparture,
                             station = origin,
-                            isArabic = isArabic,
+                            language = language,
                             isOrigin = true,
                             onClick = onOriginClick,
                             testTag = "origin_station_selector"
@@ -271,7 +272,7 @@ fun RoutePickerCard(
                         StationSelectorRow(
                             label = strings.labelArrival,
                             station = destination,
-                            isArabic = isArabic,
+                            language = language,
                             isOrigin = false,
                             onClick = onDestinationClick,
                             testTag = "destination_station_selector"
@@ -336,7 +337,7 @@ fun RoutePickerCard(
 private fun StationSelectorRow(
     label: String,
     station: Station,
-    isArabic: Boolean,
+    language: AppLanguage,
     isOrigin: Boolean,
     onClick: () -> Unit,
     testTag: String
@@ -374,7 +375,7 @@ private fun StationSelectorRow(
             )
             Spacer(modifier = Modifier.height(1.dp))
             Text(
-                text = station.displayName(isArabic),
+                text = station.displayName(language),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -389,7 +390,7 @@ fun JourneyCard(
     journey: JourneyOption,
     isNextDeparture: Boolean,
     currentMinutes: Int,
-    isArabic: Boolean,
+    language: AppLanguage,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -405,7 +406,7 @@ fun JourneyCard(
         BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     }
     val minutesUntil = journey.departureMinutes - currentMinutes
-    val customRule = if (isArabic) journey.customDaysLabelAr else journey.customDaysLabelFr
+    val customRule = journey.displayCustomDaysLabel(language)
 
     Card(
         onClick = onClick,
@@ -437,12 +438,12 @@ fun JourneyCard(
                         is JourneyOption.Direct -> {
                             val isKabylie = journey.train.lineId.contains("oued_aissi")
                             TrainNumberChip(
-                                number = SntfScheduleData.localizeLabel(journey.train.number, isArabic),
+                                number = SntfScheduleData.localizeLabel(journey.train.number, language),
                                 isKabylie = isKabylie,
                                 monochromeBlue = isNextDeparture
                             )
                             Text(
-                                text = strings.destArrow(SntfScheduleData.localizeLabel(journey.train.destinationLabel, isArabic)),
+                                text = strings.destArrow(SntfScheduleData.localizeLabel(journey.train.destinationLabel, language)),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (isNextDeparture) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -452,7 +453,7 @@ fun JourneyCard(
                         }
                         is JourneyOption.WithTransfer -> {
                             TrainNumberChip(
-                                number = SntfScheduleData.localizeLabel(journey.firstLeg.train.number, isArabic),
+                                number = SntfScheduleData.localizeLabel(journey.firstLeg.train.number, language),
                                 isKabylie = journey.firstLeg.train.lineId.contains("oued_aissi"),
                                 monochromeBlue = isNextDeparture
                             )
@@ -464,7 +465,7 @@ fun JourneyCard(
                                 modifier = Modifier.size(16.dp)
                             )
                             TrainNumberChip(
-                                number = SntfScheduleData.localizeLabel(journey.secondLeg.train.number, isArabic),
+                                number = SntfScheduleData.localizeLabel(journey.secondLeg.train.number, language),
                                 isKabylie = journey.secondLeg.train.lineId.contains("oued_aissi"),
                                 monochromeBlue = isNextDeparture
                             )
@@ -489,7 +490,7 @@ fun JourneyCard(
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = formatCountdownLocalized(minutesUntil, isArabic),
+                                text = formatCountdownLocalized(minutesUntil, language),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
@@ -525,7 +526,7 @@ fun JourneyCard(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = formatDurationLocalized(journey.totalDurationMinutes, isArabic),
+                        text = formatDurationLocalized(journey.totalDurationMinutes, language),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = if (isNextDeparture) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
                         else MaterialTheme.colorScheme.onSurfaceVariant
@@ -589,7 +590,7 @@ fun JourneyCard(
                             strings.directWithStops(inter)
                         }
                         is JourneyOption.WithTransfer -> {
-                            val hub = SntfScheduleData.station(journey.transferStationId).displayName(isArabic)
+                            val hub = SntfScheduleData.station(journey.transferStationId).displayName(language)
                             strings.transferSummary(hub, journey.waitMinutes)
                         }
                     }
@@ -616,7 +617,7 @@ fun JourneyCard(
 
             if (journey is JourneyOption.WithTransfer) {
                 Spacer(modifier = Modifier.height(10.dp))
-                val hubName = SntfScheduleData.station(journey.transferStationId).displayName(isArabic)
+                val hubName = SntfScheduleData.station(journey.transferStationId).displayName(language)
                 val stripBg = when {
                     isNextDeparture -> MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                     journey.isTightConnection -> SntfAmberContainer.copy(alpha = 0.55f)
@@ -718,7 +719,7 @@ fun CompactTrainRowCard(
     arrivalMinutes: Int,
     rule: OperatingRule,
     isKabylie: Boolean,
-    isArabic: Boolean,
+    language: AppLanguage,
     customRuleLabel: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -749,7 +750,7 @@ fun CompactTrainRowCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     TrainNumberChip(
-                        number = SntfScheduleData.localizeLabel(number, isArabic),
+                        number = SntfScheduleData.localizeLabel(number, language),
                         isKabylie = isKabylie
                     )
                     Column {
@@ -777,8 +778,8 @@ fun CompactTrainRowCard(
                             )
                         }
                         val strings = LocalAppStrings.current
-                        val oLabel = SntfScheduleData.localizeLabel(originLabel, isArabic)
-                        val dLabel = SntfScheduleData.localizeLabel(destinationLabel, isArabic)
+                        val oLabel = SntfScheduleData.localizeLabel(originLabel, language)
+                        val dLabel = SntfScheduleData.localizeLabel(destinationLabel, language)
                         Text(
                             text = strings.routeArrow(oLabel, dLabel),
                             style = MaterialTheme.typography.labelMedium,

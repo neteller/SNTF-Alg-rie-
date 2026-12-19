@@ -2,15 +2,20 @@ package com.example.ui.i18n
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
+import com.example.data.model.AppLanguage
 import java.util.Locale
 
 @Immutable
 data class AppStrings(
-    val isArabic: Boolean,
+    val language: AppLanguage,
     val appName: String,
     val effectiveDateShort: String,
     val effectiveDateFull: String,
     val programDatePrefix: String,
+
+    // Language selector
+    val languageLabel: String,
+    val actionSelectLanguage: String,
 
     // Navigation tabs
     val tabRoutes: String,
@@ -145,26 +150,35 @@ data class AppStrings(
     val updateErrorInstallFailed: String,
     val updateErrorStorage: String
 ) {
+    val isArabic: Boolean
+        get() = language == AppLanguage.ARABIC
+
     fun departuresCount(count: Int): String = when {
         count == 0 -> noDeparture
         count == 1 -> oneDeparture
-        isArabic -> when {
+        language == AppLanguage.ARABIC -> when {
             count == 2 -> "رحلتان"
             count in 3..10 -> "$count رحلات"
             else -> "$count رحلة"
         }
+        language == AppLanguage.ENGLISH -> "$count departures"
         else -> "$count départs"
     }
 
     fun journeysBreakdown(directCount: Int, transferCount: Int): String = when {
         directCount == 0 && transferCount == 0 -> noDeparture
         transferCount == 0 -> departuresCount(directCount)
-        directCount == 0 -> if (isArabic) {
-            if (transferCount == 1) "تحويل واحد" else "$transferCount بالتحويل"
-        } else {
-            if (transferCount == 1) "1 correspondance" else "$transferCount corresp."
+        directCount == 0 -> when (language) {
+            AppLanguage.ARABIC -> if (transferCount == 1) "تحويل واحد" else "$transferCount بالتحويل"
+            AppLanguage.ENGLISH -> if (transferCount == 1) "1 transfer" else "$transferCount transfers"
+            AppLanguage.FRENCH -> if (transferCount == 1) "1 correspondance" else "$transferCount corresp."
         }
-        isArabic -> "$directCount مباشر • $transferCount بتحويل"
+        language == AppLanguage.ARABIC -> "$directCount مباشر • $transferCount بتحويل"
+        language == AppLanguage.ENGLISH -> {
+            val dLabel = if (directCount == 1) "1 direct" else "$directCount direct"
+            val tLabel = if (transferCount == 1) "1 transfer" else "$transferCount transfers"
+            "$dLabel • $tLabel"
+        }
         else -> {
             val dLabel = if (directCount == 1) "1 direct" else "$directCount directs"
             val tLabel = if (transferCount == 1) "1 corresp." else "$transferCount corresp."
@@ -174,52 +188,81 @@ data class AppStrings(
 
     fun directWithStops(interStops: Int): String = when {
         interStops <= 0 -> directNoStop
-        isArabic -> when {
+        language == AppLanguage.ARABIC -> when {
             interStops == 1 -> "مباشر • توقف واحد"
             interStops == 2 -> "مباشر • توقفان"
             interStops in 3..10 -> "مباشر • $interStops توقفات"
             else -> "مباشر • $interStops توقفاً"
         }
+        language == AppLanguage.ENGLISH ->
+            if (interStops == 1) "Direct • 1 stop" else "Direct • $interStops stops"
         else -> "Direct • $interStops arrêts"
     }
 
     fun transferSummary(hub: String, waitMin: Int): String {
-        val w = formatDurationLocalized(waitMin, isArabic)
-        return if (isArabic) "تحويل $hub • $w" else "Corresp. $hub • $w"
+        val w = formatDurationLocalized(waitMin, language)
+        return when (language) {
+            AppLanguage.ARABIC -> "تحويل $hub • $w"
+            AppLanguage.ENGLISH -> "Transfer $hub • $w"
+            AppLanguage.FRENCH -> "Corresp. $hub • $w"
+        }
     }
 
-    fun transferLegTiming(hub: String, arr: String, dep: String): String =
-        if (isArabic) "$hub • وصول $arr ← انطلاق $dep"
-        else "$hub • arr. $arr → dép. $dep"
+    fun transferLegTiming(hub: String, arr: String, dep: String): String = when (language) {
+        AppLanguage.ARABIC -> "$hub • وصول $arr ← انطلاق $dep"
+        AppLanguage.ENGLISH -> "$hub • arr. $arr → dep. $dep"
+        AppLanguage.FRENCH -> "$hub • arr. $arr → dép. $dep"
+    }
 
-    fun lineSubtitleWithCount(trainCount: Int, subtitle: String): String =
-        if (isArabic) "$trainCount قطاراً • $subtitle"
-        else "$trainCount trains • $subtitle"
+    fun lineSubtitleWithCount(trainCount: Int, subtitle: String): String = when (language) {
+        AppLanguage.ARABIC -> "$trainCount قطاراً • $subtitle"
+        AppLanguage.ENGLISH ->
+            if (trainCount == 1) "1 train • $subtitle" else "$trainCount trains • $subtitle"
+        AppLanguage.FRENCH -> "$trainCount trains • $subtitle"
+    }
 
-    fun scheduledTrainsCount(count: Int): String =
-        if (isArabic) "$count قطاراً مبرمجاً"
-        else "$count trains programmés"
+    fun scheduledTrainsCount(count: Int): String = when (language) {
+        AppLanguage.ARABIC -> "$count قطاراً مبرمجاً"
+        AppLanguage.ENGLISH ->
+            if (count == 1) "1 scheduled train" else "$count scheduled trains"
+        AppLanguage.FRENCH -> "$count trains programmés"
+    }
 
     fun totalDuration(minutes: Int): String {
-        val d = formatDurationLocalized(minutes, isArabic)
-        return if (isArabic) "المدة الإجمالية: $d" else "Durée totale : $d"
+        val d = formatDurationLocalized(minutes, language)
+        return when (language) {
+            AppLanguage.ARABIC -> "المدة الإجمالية: $d"
+            AppLanguage.ENGLISH -> "Total duration: $d"
+            AppLanguage.FRENCH -> "Durée totale : $d"
+        }
     }
 
-    fun transferAt(hub: String): String =
-        if (isArabic) "تحويل في $hub" else "Correspondance à $hub"
+    fun transferAt(hub: String): String = when (language) {
+        AppLanguage.ARABIC -> "تحويل في $hub"
+        AppLanguage.ENGLISH -> "Transfer at $hub"
+        AppLanguage.FRENCH -> "Correspondance à $hub"
+    }
 
     fun waitTime(waitMin: Int): String {
-        val w = formatDurationLocalized(waitMin, isArabic)
-        return if (isArabic) "مدة الانتظار: $w" else "Temps d'attente : $w"
+        val w = formatDurationLocalized(waitMin, language)
+        return when (language) {
+            AppLanguage.ARABIC -> "مدة الانتظار: $w"
+            AppLanguage.ENGLISH -> "Wait time: $w"
+            AppLanguage.FRENCH -> "Temps d'attente : $w"
+        }
     }
 
-    fun noStationFound(query: String): String =
-        if (isArabic) "لم يتم العثور على أي محطة لـ « $query »"
-        else "Aucune gare trouvée pour « $query »"
+    fun noStationFound(query: String): String = when (language) {
+        AppLanguage.ARABIC -> "لم يتم العثور على أي محطة لـ « $query »"
+        AppLanguage.ENGLISH -> "No station found for \"$query\""
+        AppLanguage.FRENCH -> "Aucune gare trouvée pour « $query »"
+    }
 
-    fun favoriteAdded(from: String, to: String): String =
-        if (isArabic) "تمت الإضافة للمفضلة: $from ← $to"
-        else "Favori ajouté : $from → $to"
+    fun favoriteAdded(from: String, to: String): String = when (language) {
+        AppLanguage.ARABIC -> "تمت الإضافة للمفضلة: $from ← $to"
+        AppLanguage.ENGLISH -> "Added to favorites: $from → $to"
+        AppLanguage.FRENCH -> "Favori ajouté : $from → $to"
+    }
 
     fun routeArrow(origin: String, destination: String): String =
         if (isArabic) "$origin ← $destination" else "$origin → $destination"
@@ -227,21 +270,27 @@ data class AppStrings(
     fun destArrow(destination: String): String =
         if (isArabic) "← $destination" else "→ $destination"
 
-    fun updateAvailableSnack(version: String): String =
-        if (isArabic) "تحديث جديد للتطبيق متوفر: v$version"
-        else "Nouvelle version disponible : v$version"
+    fun updateAvailableSnack(version: String): String = when (language) {
+        AppLanguage.ARABIC -> "تحديث جديد للتطبيق متوفر: v$version"
+        AppLanguage.ENGLISH -> "New app update available: v$version"
+        AppLanguage.FRENCH -> "Nouvelle version disponible : v$version"
+    }
 
-    fun appUpdatedSnack(version: String): String =
-        if (isArabic) "تم تحديث التطبيق بنجاح إلى الإصدار v$version"
-        else "Application mise à jour vers v$version avec succès !"
+    fun appUpdatedSnack(version: String): String = when (language) {
+        AppLanguage.ARABIC -> "تم تحديث التطبيق بنجاح إلى الإصدار v$version"
+        AppLanguage.ENGLISH -> "App successfully updated to v$version!"
+        AppLanguage.FRENCH -> "Application mise à jour vers v$version avec succès !"
+    }
 }
 
 val FrenchStrings = AppStrings(
-    isArabic = false,
+    language = AppLanguage.FRENCH,
     appName = "SNTF Algérie",
     effectiveDateShort = "19 sept. 2026",
     effectiveDateFull = "Programme officiel en vigueur dès le 19 septembre 2026",
     programDatePrefix = "Programme du 19 sept. 2026",
+    languageLabel = "Langue",
+    actionSelectLanguage = "Choisir la langue",
 
     tabRoutes = "Trajets",
     tabFavorites = "Favoris",
@@ -366,12 +415,146 @@ val FrenchStrings = AppStrings(
     updateErrorStorage = "Espace de stockage insuffisant pour télécharger ou préparer l'APK."
 )
 
+val EnglishStrings = AppStrings(
+    language = AppLanguage.ENGLISH,
+    appName = "SNTF Algeria",
+    effectiveDateShort = "Sep 19, 2026",
+    effectiveDateFull = "Official timetable effective September 19, 2026",
+    programDatePrefix = "Schedule • Sep 19, 2026",
+    languageLabel = "Language",
+    actionSelectLanguage = "Choose language",
+
+    tabRoutes = "Routes",
+    tabFavorites = "Favorites",
+    tabLines = "Lines",
+
+    labelDeparture = "Departure",
+    labelArrival = "Arrival",
+    actionSwapStations = "Swap departure and arrival",
+    actionFavoriteAdd = "Add to favorites",
+    actionFavoriteRemove = "Remove from favorites",
+    actionSearchStation = "Search a station…",
+    actionClose = "Close",
+    actionBack = "Back",
+    actionOpenWebsite = "Visit sntf.dz",
+    actionViewTimetable = "View line",
+    switchDirection = "Reverse direction",
+    switchToLightMode = "Switch to light mode",
+    switchToDarkMode = "Switch to dark mode",
+
+    filterUpcoming = "Upcoming",
+    filterTransfers = "Transfers",
+    showAllDay = "Show all day",
+    includeTransfersAction = "Include transfers",
+
+    noDeparture = "No departures",
+    oneDeparture = "1 departure",
+    noTrainsFound = "No trains found for this filter",
+    noTrainsFoundHint = "Try enabling transfers or choosing different stations.",
+    allTrainsDeparted = "No more trains today",
+    allTrainsDepartedHint = "Turn off “Upcoming” to view the full timetable for the day.",
+    directNoStop = "Direct • nonstop",
+    viewStops = "View stops",
+    sectionDirectTrains = "Direct trains",
+    sectionTransferOptions = "Transfers",
+
+    favoritesSubtitle = "Your saved routes for instant timetable access",
+    favoritesEmptyTitle = "No favorite routes",
+    favoritesEmptyBody = "Tap the heart on your regular routes for instant access to the next train.",
+    sectionPopularRoutes = "Suggested routes",
+    noMoreDeparturesToday = "No more departures today",
+    schedulesCta = "Timetable",
+
+    heroBannerTitle = "SNTF Algeria Network",
+    heroBannerSubtitle = "Thénia • Tizi-Ouzou • West • Airport • Long-Distance",
+    sectionLegend = "Official legend",
+    legendDailyDesc = "Runs every day of the week",
+    legendNoFridayDesc = "Does not run on Fridays or public holidays (Saturday to Thursday)",
+    legendFridayOnlyDesc = "Runs on Fridays only",
+    infoOtherLines = "Algiers suburban network and long-distance lines (Oran, Béchar, Annaba, Batna, Béjaïa, Tébessa, Touggourt) included. Visit the official website for bookings.",
+    servedStationsHint = "Served stations (tap to search)",
+
+    pickerDepartureTitle = "Departure station",
+    pickerArrivalTitle = "Arrival station",
+    groupCentral = "Center • Algiers – El Harrach",
+    groupEast = "Thénia • Oued Smar – Thénia",
+    groupKabylie = "Tizi-Ouzou • Thénia – Oued Aissi",
+    groupWest = "Western Suburbs • El Affroun",
+    groupZeralda = "Zéralda Line",
+    groupAirport = "Airport Shuttle",
+    groupLongDistanceEast = "Long Distance • Annaba, Batna, Béjaïa, Tébessa, Touggourt",
+    groupLongDistanceWest = "Long Distance • Oran, Béchar",
+    transferBadgeShort = "Transfer",
+    willSwapLabel = "(will swap)",
+
+    timelineTitle = "Stops & timetable",
+    depShortPrefix = "dep.",
+    arrShortPrefix = "arr.",
+    tightConnectionLabel = "Tight",
+    tightConnectionHint = "Short transfer — allow extra time to switch platforms.",
+
+    cdHeroTrain = "SNTF commuter train crossing a coastal viaduct at sunrise",
+
+    favoriteRemoved = "Route removed from favorites",
+
+    settingsTitle = "Settings & Updates",
+    actionOpenSettings = "Settings & updates",
+    updateSectionTitle = "APK Update (GitHub Releases)",
+    updateCurrentVersionLabel = "Installed version",
+    updateLatestVersionLabel = "Latest on GitHub",
+    updateNotCheckedYet = "Not checked",
+    updatePublishedAtLabel = "Published",
+    updateFileSizeLabel = "APK size",
+    updateSha256Label = "SHA-256 checksum",
+    updateNotesTitle = "What's new & fixes",
+    updateActionCheck = "Check for updates",
+    updateActionDownloadInstall = "Download & install",
+    updateActionInstallNow = "Update now",
+    updateActionGrantPermission = "Allow installation",
+    updateActionSaveRepo = "Save",
+    updateActionResetRepo = "Reset",
+    updateAutoCheckTitle = "Automatic checks",
+    updateAutoCheckSubtitle = "On startup and periodically (every 6 h)",
+    updateRepoInputLabel = "GitHub repository (e.g. owner/repo)",
+    updateRepoInputHelper = "Enter “owner/repo” or https://github.com/owner/repo (no token required).",
+    updateStatusNotConfigured = "Configure your GitHub repository to enable full APK updates from GitHub Releases.",
+    updateStatusChecking = "Checking GitHub for the latest release…",
+    updateStatusUpToDate = "You are already using the latest version.",
+    updateStatusAvailable = "New version available!",
+    updateStatusDownloading = "Downloading APK…",
+    updateStatusVerifying = "Verifying SHA-256, signature, and compatibility…",
+    updateStatusPermissionRequired = "Enable “Install unknown apps” permission to complete the update.",
+    updateStatusReadyToInstall = "APK verified and ready. Tap to launch Android's official installer.",
+    updateStatusInstalling = "Android system installer running…",
+    updateStatusUpdated = "Update complete! Your favorites and settings were preserved.",
+    updateRequirementsTitle = "Android updates & security",
+    updateRequirementsBody = "The new APK must keep the same applicationId and signing certificate to update in place without uninstalling. Standard Android devices require user confirmation on the final install prompt.",
+    updateErrorOffline = "No internet connection detected.",
+    updateErrorInvalidRepo = "Invalid GitHub repository. Use “owner/repo” or https://github.com/owner/repo.",
+    updateErrorHttp = "Error communicating with GitHub Releases.",
+    updateErrorRateLimited = "GitHub API rate limit reached. Please try again later.",
+    updateErrorNoRelease = "No release containing an APK asset was found in this repository.",
+    updateErrorMissingSha256 = "Missing SHA-256 checksum in the GitHub release. Update blocked for safety.",
+    updateErrorNetwork = "Download interrupted. Retry to resume from where it stopped.",
+    updateErrorIntegrity = "SHA-256 verification failed or corrupted APK. Installation cancelled.",
+    updateErrorPackage = "The downloaded APK has a different package ID (applicationId).",
+    updateErrorVersion = "The downloaded APK is not newer than the installed versionCode.",
+    updateErrorSdk = "This APK requires a newer Android version.",
+    updateErrorSignature = "The APK signing certificate does not match the installed app.",
+    updateErrorPermissionDenied = "Install permission denied in Android settings.",
+    updateErrorCancelled = "Installation cancelled. Your current version remains intact.",
+    updateErrorInstallFailed = "Android installer could not complete the update.",
+    updateErrorStorage = "Insufficient storage space to download or stage the APK."
+)
+
 val ArabicStrings = AppStrings(
-    isArabic = true,
+    language = AppLanguage.ARABIC,
     appName = "SNTF الجزائر",
     effectiveDateShort = "19 سبتمبر 2026",
     effectiveDateFull = "البرنامج الرسمي ساري المفعول ابتداءً من 19 سبتمبر 2026",
     programDatePrefix = "برنامج 19 سبتمبر 2026",
+    languageLabel = "اللغة",
+    actionSelectLanguage = "اختر اللغة",
 
     tabRoutes = "الرحلات",
     tabFavorites = "المفضلة",
@@ -496,20 +679,30 @@ val ArabicStrings = AppStrings(
     updateErrorStorage = "مساحة التخزين غير كافية لتحميل ملف APK."
 )
 
+fun stringsForLanguage(language: AppLanguage): AppStrings = when (language) {
+    AppLanguage.FRENCH -> FrenchStrings
+    AppLanguage.ENGLISH -> EnglishStrings
+    AppLanguage.ARABIC -> ArabicStrings
+}
+
 val LocalAppStrings = compositionLocalOf { FrenchStrings }
 
-fun formatDurationLocalized(minutes: Int, isArabic: Boolean): String {
+fun formatDurationLocalized(minutes: Int, language: AppLanguage): String {
     val safe = minutes.coerceAtLeast(0)
     val h = safe / 60
     val m = safe % 60
-    return if (isArabic) {
-        when {
+    return when (language) {
+        AppLanguage.ARABIC -> when {
             h == 0 -> "$m د"
             m == 0 -> "$h س"
             else -> String.format(Locale.ROOT, "%d س %02d د", h, m)
         }
-    } else {
-        when {
+        AppLanguage.ENGLISH -> when {
+            h == 0 -> "$m min"
+            m == 0 -> "${h}h"
+            else -> String.format(Locale.ROOT, "%dh %02dm", h, m)
+        }
+        AppLanguage.FRENCH -> when {
             h == 0 -> "$m min"
             m == 0 -> "${h}h"
             else -> String.format(Locale.ROOT, "%dh %02d", h, m)
@@ -517,8 +710,11 @@ fun formatDurationLocalized(minutes: Int, isArabic: Boolean): String {
     }
 }
 
-fun formatCountdownLocalized(minutesUntil: Int, isArabic: Boolean): String = if (isArabic) {
-    when {
+fun formatDurationLocalized(minutes: Int, isArabic: Boolean): String =
+    formatDurationLocalized(minutes, if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
+
+fun formatCountdownLocalized(minutesUntil: Int, language: AppLanguage): String = when (language) {
+    AppLanguage.ARABIC -> when {
         minutesUntil < 0 -> "غادر"
         minutesUntil == 0 -> "الآن"
         minutesUntil < 60 -> "بعد $minutesUntil د"
@@ -528,8 +724,17 @@ fun formatCountdownLocalized(minutesUntil: Int, isArabic: Boolean): String = if 
             if (m == 0) "بعد $h س" else "بعد $h س ${String.format(Locale.ROOT, "%02d", m)} د"
         }
     }
-} else {
-    when {
+    AppLanguage.ENGLISH -> when {
+        minutesUntil < 0 -> "Departed"
+        minutesUntil == 0 -> "Now"
+        minutesUntil < 60 -> "In $minutesUntil min"
+        else -> {
+            val h = minutesUntil / 60
+            val m = minutesUntil % 60
+            if (m == 0) "In ${h}h" else "In ${h}h ${String.format(Locale.ROOT, "%02d", m)}m"
+        }
+    }
+    AppLanguage.FRENCH -> when {
         minutesUntil < 0 -> "Parti"
         minutesUntil == 0 -> "Maintenant"
         minutesUntil < 60 -> "Dans $minutesUntil min"
@@ -540,6 +745,9 @@ fun formatCountdownLocalized(minutesUntil: Int, isArabic: Boolean): String = if 
         }
     }
 }
+
+fun formatCountdownLocalized(minutesUntil: Int, isArabic: Boolean): String =
+    formatCountdownLocalized(minutesUntil, if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)
 
 private val noteArMap: Map<String, String> = mapOf(
     "Train régional direct Agha → Bouira (arrêt à Thénia à 17:43)" to
@@ -578,5 +786,48 @@ private val noteArMap: Map<String, String> = mapOf(
     "Train de nuit quotidien Béchar → Oran" to "قطار ليلي يومي بشار ← وهران"
 )
 
+private val noteEnMap: Map<String, String> = mapOf(
+    "Train régional direct Agha → Bouira (arrêt à Thénia à 17:43)" to
+        "Direct regional train Agha → Bouira (stops at Thénia at 17:43)",
+    "Terminus Réghaia" to "Terminates at Réghaia",
+    "Départ de Réghaia" to "Departs from Réghaia",
+    "Direct Agha → Oued Aissi (correspondance / arrêt Thénia 07:29 – 07:32)" to
+        "Direct Agha → Oued Aissi (stop at Thénia 07:29 – 07:32)",
+    "Direct Agha → Oued Aissi • Agha 16:21 (fiche Alger–Thénia) / 16:24 (fiche Oued Aissi)" to
+        "Direct Agha → Oued Aissi • Agha 16:21 (Algiers–Thénia table) / 16:24 (Oued Aissi table)",
+    "Direct Agha → Oued Aissi • Agha 17:33 (fiche Alger–Thénia) / 17:35 (fiche Oued Aissi)" to
+        "Direct Agha → Oued Aissi • Agha 17:33 (Algiers–Thénia table) / 17:35 (Oued Aissi table)",
+    "Train régional en provenance de Bouira" to "Regional train arriving from Bouira",
+    "Direct Oued Aissi → Agha • arrêt Bab Ezzouar 06:53 (fiche Thénia–Alger)" to
+        "Direct Oued Aissi → Agha • Bab Ezzouar stop 06:53 (Thénia–Algiers table)",
+    "Direct Oued Aissi → Agha • arrêt Bab Ezzouar 08:04 (fiche Thénia–Alger)" to
+        "Direct Oued Aissi → Agha • Bab Ezzouar stop 08:04 (Thénia–Algiers table)",
+    "Direct Oued Aissi → Agha" to "Direct Oued Aissi → Agha",
+    "Ligne transversale Thénia → El Affroun" to "Cross-city line Thénia → El Affroun",
+    "Ligne transversale El Affroun → Thénia" to "Cross-city line El Affroun → Thénia",
+    "Ligne transversale Zéralda → Thénia" to "Cross-city line Zéralda → Thénia",
+    "Ligne transversale Thénia → Zéralda" to "Cross-city line Thénia → Zéralda",
+    "Train de nuit • Samedi, Lundi et Mercredi" to "Night train • Saturday, Monday & Wednesday",
+    "Train de nuit • Dimanche, Mardi et Jeudi" to "Night train • Sunday, Tuesday & Thursday",
+    "Train de nuit • Lundi, Mercredi et Vendredi" to "Night train • Monday, Wednesday & Friday",
+    "Grande ligne quotidienne Agha → Batna" to "Daily long-distance train Agha → Batna",
+    "Grande ligne quotidienne Batna → Agha" to "Daily long-distance train Batna → Agha",
+    "Train grandes lignes Agha → Oran" to "Long-distance train Agha → Oran",
+    "Train grandes lignes Oran → Agha" to "Long-distance train Oran → Agha",
+    "Autorail rapide Coradia • 4h38" to "Coradia express train • 4h 38m",
+    "Autorail rapide Coradia • 4h49" to "Coradia express train • 4h 49m",
+    "Autorail rapide Coradia • 4h53" to "Coradia express train • 4h 53m",
+    "Train quotidien Agha → Béjaïa" to "Daily train Agha → Béjaïa",
+    "Train quotidien Béjaïa → Agha" to "Daily train Béjaïa → Agha",
+    "Train de nuit quotidien Oran → Béchar" to "Daily night train Oran → Béchar",
+    "Train de nuit quotidien Béchar → Oran" to "Daily night train Béchar → Oran"
+)
+
+fun localizeNote(noteFr: String, language: AppLanguage): String = when (language) {
+    AppLanguage.FRENCH -> noteFr
+    AppLanguage.ENGLISH -> noteEnMap[noteFr] ?: noteFr
+    AppLanguage.ARABIC -> noteArMap[noteFr] ?: noteFr
+}
+
 fun localizeNote(noteFr: String, isArabic: Boolean): String =
-    if (isArabic) noteArMap[noteFr] ?: noteFr else noteFr
+    localizeNote(noteFr, if (isArabic) AppLanguage.ARABIC else AppLanguage.FRENCH)

@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppLanguage
 import com.example.data.model.JourneyOption
 import com.example.data.model.RouteBranch
 import com.example.data.model.Station
@@ -66,7 +67,7 @@ fun StationPickerSheet(
     title: String,
     selectedStationId: String,
     disabledStationId: String,
-    isArabic: Boolean,
+    language: AppLanguage,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -81,6 +82,7 @@ fun StationPickerSheet(
         } else {
             SntfScheduleData.stations.filter { st ->
                 st.nameFr.lowercase().contains(q) ||
+                    st.nameEn.lowercase().contains(q) ||
                     st.nameAr.contains(query.trim()) ||
                     st.shortCode.lowercase().contains(q)
             }
@@ -216,7 +218,7 @@ fun StationPickerSheet(
                                 "birtouta", "blida", "beni_mansour", "el_gourzi", "oran"
                             ),
                             isSameAsOther = station.id == disabledStationId,
-                            showArabic = isArabic,
+                            language = language,
                             onClick = { onSelect(station.id) }
                         )
                     }
@@ -258,7 +260,7 @@ private fun StationPickerRow(
     isSelected: Boolean,
     isHub: Boolean,
     isSameAsOther: Boolean,
-    showArabic: Boolean,
+    language: AppLanguage,
     onClick: () -> Unit
 ) {
     val bg = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
@@ -300,7 +302,7 @@ private fun StationPickerRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = station.displayName(showArabic),
+                        text = station.displayName(language),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -342,7 +344,7 @@ private fun StationPickerRow(
 @Composable
 fun JourneyDetailSheet(
     journey: JourneyOption,
-    isArabic: Boolean,
+    language: AppLanguage,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -410,14 +412,14 @@ fun JourneyDetailSheet(
                             is JourneyOption.WithTransfer -> journey.firstLeg.fromStop.stationId
                         }
                         Text(
-                            text = SntfScheduleData.station(fromId).displayName(isArabic),
+                            text = SntfScheduleData.station(fromId).displayName(language),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     RuleBadge(
                         rule = journey.primaryRule,
-                        customLabel = if (isArabic) journey.customDaysLabelAr else journey.customDaysLabelFr
+                        customLabel = journey.displayCustomDaysLabel(language)
                     )
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
@@ -430,7 +432,7 @@ fun JourneyDetailSheet(
                             is JourneyOption.WithTransfer -> journey.secondLeg.toStop.stationId
                         }
                         Text(
-                            text = SntfScheduleData.station(toId).displayName(isArabic),
+                            text = SntfScheduleData.station(toId).displayName(language),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -449,7 +451,7 @@ fun JourneyDetailSheet(
                 when (journey) {
                     is JourneyOption.Direct -> {
                         item {
-                            LegHeader(journey.train, isArabic)
+                            LegHeader(journey.train, language)
                         }
                         items(journey.segmentStops.indices.toList()) { idx ->
                             val stop = journey.segmentStops[idx]
@@ -457,20 +459,20 @@ fun JourneyDetailSheet(
                                 stop = stop,
                                 isFirst = idx == 0,
                                 isLast = idx == journey.segmentStops.lastIndex,
-                                isArabic = isArabic,
+                                language = language,
                                 isHighlight = idx == 0 || idx == journey.segmentStops.lastIndex
                             )
                         }
                     }
                     is JourneyOption.WithTransfer -> {
-                        item { LegHeader(journey.firstLeg.train, isArabic) }
+                        item { LegHeader(journey.firstLeg.train, language) }
                         items(journey.firstLeg.segmentStops.indices.toList()) { idx ->
                             val stop = journey.firstLeg.segmentStops[idx]
                             TimelineStopRow(
                                 stop = stop,
                                 isFirst = idx == 0,
                                 isLast = idx == journey.firstLeg.segmentStops.lastIndex,
-                                isArabic = isArabic,
+                                language = language,
                                 isHighlight = idx == 0 || idx == journey.firstLeg.segmentStops.lastIndex
                             )
                         }
@@ -510,7 +512,7 @@ fun JourneyDetailSheet(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = strings.transferAt(
-                                                    SntfScheduleData.station(journey.transferStationId).displayName(isArabic)
+                                                    SntfScheduleData.station(journey.transferStationId).displayName(language)
                                                 ),
                                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                                 color = contentColor
@@ -546,14 +548,14 @@ fun JourneyDetailSheet(
                                 }
                             }
                         }
-                        item { LegHeader(journey.secondLeg.train, isArabic) }
+                        item { LegHeader(journey.secondLeg.train, language) }
                         items(journey.secondLeg.segmentStops.indices.toList()) { idx ->
                             val stop = journey.secondLeg.segmentStops[idx]
                             TimelineStopRow(
                                 stop = stop,
                                 isFirst = idx == 0,
                                 isLast = idx == journey.secondLeg.segmentStops.lastIndex,
-                                isArabic = isArabic,
+                                language = language,
                                 isHighlight = idx == 0 || idx == journey.secondLeg.segmentStops.lastIndex
                             )
                         }
@@ -568,7 +570,7 @@ fun JourneyDetailSheet(
 @Composable
 fun TrainDetailSheet(
     train: TrainService,
-    isArabic: Boolean,
+    language: AppLanguage,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -595,19 +597,19 @@ fun TrainDetailSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     TrainNumberChip(
-                        number = SntfScheduleData.localizeLabel(train.number, isArabic),
+                        number = SntfScheduleData.localizeLabel(train.number, language),
                         isKabylie = train.lineId.contains("oued_aissi")
                     )
                     Column {
-                        val oLabel = SntfScheduleData.localizeLabel(train.originLabel, isArabic)
-                        val dLabel = SntfScheduleData.localizeLabel(train.destinationLabel, isArabic)
+                        val oLabel = SntfScheduleData.localizeLabel(train.originLabel, language)
+                        val dLabel = SntfScheduleData.localizeLabel(train.destinationLabel, language)
                         Text(
                             text = strings.routeArrow(oLabel, dLabel),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = train.displayRuleLabel(isArabic),
+                            text = train.displayRuleLabel(language),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -640,7 +642,7 @@ fun TrainDetailSheet(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = localizeNote(train.noteFr, isArabic),
+                            text = localizeNote(train.noteFr, language),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -663,7 +665,7 @@ fun TrainDetailSheet(
                         stop = train.stops[idx],
                         isFirst = idx == 0,
                         isLast = idx == train.stops.lastIndex,
-                        isArabic = isArabic,
+                        language = language,
                         isHighlight = idx == 0 || idx == train.stops.lastIndex
                     )
                 }
@@ -673,19 +675,19 @@ fun TrainDetailSheet(
 }
 
 @Composable
-private fun LegHeader(train: TrainService, isArabic: Boolean) {
+private fun LegHeader(train: TrainService, language: AppLanguage) {
     Column(modifier = Modifier.padding(bottom = 8.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TrainNumberChip(
-                number = SntfScheduleData.localizeLabel(train.number, isArabic),
+                number = SntfScheduleData.localizeLabel(train.number, language),
                 isKabylie = train.lineId.contains("oued_aissi")
             )
             val strings = LocalAppStrings.current
-            val oLabel = SntfScheduleData.localizeLabel(train.originLabel, isArabic)
-            val dLabel = SntfScheduleData.localizeLabel(train.destinationLabel, isArabic)
+            val oLabel = SntfScheduleData.localizeLabel(train.originLabel, language)
+            val dLabel = SntfScheduleData.localizeLabel(train.destinationLabel, language)
             Text(
                 text = strings.routeArrow(oLabel, dLabel),
                 style = MaterialTheme.typography.titleSmall,
@@ -695,13 +697,17 @@ private fun LegHeader(train: TrainService, isArabic: Boolean) {
             RuleBadge(
                 rule = train.rule,
                 compact = true,
-                customLabel = if (isArabic) train.operatingDaysLabelAr else train.operatingDaysLabelFr
+                customLabel = when (language) {
+                    AppLanguage.FRENCH -> train.operatingDaysLabelFr
+                    AppLanguage.ENGLISH -> train.operatingDaysLabelEn
+                    AppLanguage.ARABIC -> train.operatingDaysLabelAr
+                }
             )
         }
         if (train.noteFr != null) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = localizeNote(train.noteFr, isArabic),
+                text = localizeNote(train.noteFr, language),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -714,7 +720,7 @@ private fun TimelineStopRow(
     stop: TrainStop,
     isFirst: Boolean,
     isLast: Boolean,
-    isArabic: Boolean,
+    language: AppLanguage,
     isHighlight: Boolean
 ) {
     val station = SntfScheduleData.station(stop.stationId)
@@ -785,7 +791,7 @@ private fun TimelineStopRow(
         Spacer(modifier = Modifier.width(10.dp))
 
         Text(
-            text = station.displayName(isArabic),
+            text = station.displayName(language),
             style = MaterialTheme.typography.bodyLarge.copy(
                 fontWeight = if (isHighlight) FontWeight.SemiBold else FontWeight.Normal
             ),

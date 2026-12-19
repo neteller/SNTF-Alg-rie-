@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.model.AppLanguage
 import com.example.data.model.DayFilter
 import com.example.data.model.LineGroup
 import com.example.data.model.OperatingRule
@@ -58,7 +59,7 @@ import com.example.ui.i18n.LocalAppStrings
 
 @Composable
 fun LinesScreen(
-    isArabic: Boolean,
+    language: AppLanguage,
     onOpenLine: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -112,7 +113,7 @@ fun LinesScreen(
                                 .fillMaxSize()
                                 .background(
                                     Brush.horizontalGradient(
-                                        colors = if (isArabic) listOf(
+                                        colors = if (language == AppLanguage.ARABIC) listOf(
                                             Color.Transparent,
                                             Color(0xB30A3963),
                                             Color(0xE60A3963)
@@ -163,7 +164,7 @@ fun LinesScreen(
                 if (groupLines.isNotEmpty()) {
                     item(key = "grp_${group.name}") {
                         Text(
-                            text = group.displayLabel(isArabic),
+                            text = group.displayLabel(language),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(start = 6.dp, top = 8.dp, bottom = 2.dp)
@@ -175,7 +176,7 @@ fun LinesScreen(
                     ) { line ->
                         LineOverviewCard(
                             line = line,
-                            isArabic = isArabic,
+                            language = language,
                             trainCount = SntfScheduleData.trainsForLine(line.id, DayFilter.ALL).size,
                             onClick = { onOpenLine(line.id) }
                         )
@@ -267,7 +268,7 @@ fun LinesScreen(
 @Composable
 private fun LineOverviewCard(
     line: TransitLine,
-    isArabic: Boolean,
+    language: AppLanguage,
     trainCount: Int,
     onClick: () -> Unit
 ) {
@@ -335,13 +336,13 @@ private fun LineOverviewCard(
             val strings = LocalAppStrings.current
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = line.displayTitle(isArabic),
+                    text = line.displayTitle(language),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = strings.lineSubtitleWithCount(trainCount, line.displaySubtitle(isArabic)),
+                    text = strings.lineSubtitleWithCount(trainCount, line.displaySubtitle(language)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

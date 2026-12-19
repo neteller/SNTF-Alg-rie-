@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -30,6 +31,8 @@ import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -39,6 +42,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +53,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppLanguage
 import com.example.data.model.JourneyOption
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.SntfUiState
@@ -63,7 +71,7 @@ fun RoutesScreen(
     onToggleFavorite: () -> Unit,
     onToggleTransfers: () -> Unit,
     onToggleUpcoming: () -> Unit,
-    onToggleLanguage: () -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
     hasAppUpdate: Boolean = false,
@@ -74,6 +82,7 @@ fun RoutesScreen(
     val destination = SntfScheduleData.station(uiState.toStationId)
     val crossesHub = SntfScheduleData.transferHubsFor(origin.id, destination.id).isNotEmpty()
     val strings = LocalAppStrings.current
+    var showLanguageMenu by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -123,36 +132,75 @@ fun RoutesScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        FilterChip(
-                            selected = uiState.isArabicMode,
-                            onClick = onToggleLanguage,
-                            label = {
-                                Text(
-                                    text = if (uiState.isArabicMode) "AR" else "FR",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Translate,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            },
-                            shape = CircleShape,
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                selectedLeadingIconColor = MaterialTheme.colorScheme.primary
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = uiState.isArabicMode,
-                                borderColor = MaterialTheme.colorScheme.outlineVariant,
-                                selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-                            ),
-                            modifier = Modifier.testTag("toggle_arabic_chip")
-                        )
+                        Box {
+                            val isCustomLang = uiState.language != AppLanguage.FRENCH
+                            FilterChip(
+                                selected = isCustomLang,
+                                onClick = { showLanguageMenu = true },
+                                label = {
+                                    Text(
+                                        text = uiState.language.shortLabel,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Translate,
+                                        contentDescription = strings.actionSelectLanguage,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                },
+                                shape = CircleShape,
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.primary
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = isCustomLang,
+                                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                                    selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                                ),
+                                modifier = Modifier.testTag("toggle_language_chip")
+                            )
+
+                            DropdownMenu(
+                                expanded = showLanguageMenu,
+                                onDismissRequest = { showLanguageMenu = false }
+                            ) {
+                                listOf(
+                                    AppLanguage.FRENCH to "Français (FR)",
+                                    AppLanguage.ENGLISH to "English (EN)",
+                                    AppLanguage.ARABIC to "العربية (AR)"
+                                ).forEach { (lang, label) ->
+                                    val isSelected = uiState.language == lang
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = label,
+                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                                            )
+                                        },
+                                        trailingIcon = {
+                                            if (isSelected) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Check,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            onSelectLanguage(lang)
+                                            showLanguageMenu = false
+                                        },
+                                        modifier = Modifier.testTag("language_option_${lang.code}")
+                                    )
+                                }
+                            }
+                        }
 
                         DayNightThemeToggle(
                             isDark = uiState.isDarkTheme,
@@ -187,7 +235,7 @@ fun RoutesScreen(
                     origin = origin,
                     destination = destination,
                     isFavorite = uiState.isCurrentRouteFavorite,
-                    isArabic = uiState.isArabicMode,
+                    language = uiState.language,
                     onOriginClick = { onOpenPicker(StationPickerTarget.ORIGIN) },
                     onDestinationClick = { onOpenPicker(StationPickerTarget.DESTINATION) },
                     onSwapClick = onSwapStations,
@@ -346,7 +394,7 @@ fun RoutesScreen(
                         journey = journey,
                         isNextDeparture = journey.key == uiState.nextJourneyKey,
                         currentMinutes = uiState.currentMinutesOfDay,
-                        isArabic = uiState.isArabicMode,
+                        language = uiState.language,
                         onClick = { onJourneyClick(journey.key) },
                         modifier = Modifier.animateItem()
                     )
@@ -369,7 +417,7 @@ fun RoutesScreen(
                         journey = journey,
                         isNextDeparture = journey.key == uiState.nextJourneyKey,
                         currentMinutes = uiState.currentMinutesOfDay,
-                        isArabic = uiState.isArabicMode,
+                        language = uiState.language,
                         onClick = { onJourneyClick(journey.key) },
                         modifier = Modifier.animateItem()
                     )

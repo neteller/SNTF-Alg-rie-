@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppLanguage
 import com.example.data.model.TrainService
 import com.example.data.schedule.SntfScheduleData
 import com.example.ui.components.CompactTrainRowCard
@@ -40,7 +41,7 @@ import com.example.ui.i18n.LocalAppStrings
 fun LineDetailScreen(
     lineId: String,
     trains: List<TrainService>,
-    isArabic: Boolean,
+    language: AppLanguage,
     onBack: () -> Unit,
     onReverseDirection: () -> Unit,
     onStationChipClick: (String) -> Unit,
@@ -84,7 +85,7 @@ fun LineDetailScreen(
                             )
                         }
                         Text(
-                            text = line.displayTitle(isArabic),
+                            text = line.displayTitle(language),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -125,7 +126,7 @@ fun LineDetailScreen(
                         items(stations, key = { it.id }) { station ->
                             AssistChip(
                                 onClick = { onStationChipClick(station.id) },
-                                label = { Text(station.displayName(isArabic)) },
+                                label = { Text(station.displayName(language)) },
                                 shape = CircleShape
                             )
                         }
@@ -154,8 +155,12 @@ fun LineDetailScreen(
                     arrivalMinutes = lastStop.arrivalMinutes,
                     rule = train.rule,
                     isKabylie = train.lineId.contains("oued_aissi"),
-                    isArabic = isArabic,
-                    customRuleLabel = if (isArabic) train.operatingDaysLabelAr else train.operatingDaysLabelFr,
+                    language = language,
+                    customRuleLabel = when (language) {
+                        AppLanguage.FRENCH -> train.operatingDaysLabelFr
+                        AppLanguage.ENGLISH -> train.operatingDaysLabelEn
+                        AppLanguage.ARABIC -> train.operatingDaysLabelAr
+                    },
                     onClick = { onTrainClick(train) },
                     modifier = Modifier.animateItem()
                 )
