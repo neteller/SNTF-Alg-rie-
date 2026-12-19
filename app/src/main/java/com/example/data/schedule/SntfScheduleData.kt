@@ -100,6 +100,9 @@ object SntfScheduleData {
             put("Batna", "باتنة")
             put("Oran", "وهران")
             put("Annaba", "عنابة")
+            put("Béjaïa", "بجاية")
+            put("Tébessa", "تبسة")
+            put("Béchar", "بشار")
             put("Coradia", "كوراديا")
             put("Nuit", "ليلي")
         }
@@ -403,6 +406,84 @@ object SntfScheduleData {
             isEastbound = false,
             isKabylieBranch = false,
             group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "agha_bejaia",
+            titleFr = "Alger (Agha) → Béjaïa",
+            titleAr = "الجزائر (آغا) ← بجاية",
+            subtitleFr = "Quotidien • Via Bouira, Akbou & Sidi Aïch",
+            subtitleAr = "يومي • عبر البويرة، أقبو وسيدي عيش",
+            originStationId = "agha",
+            destinationStationId = "bejaia",
+            reverseLineId = "bejaia_agha",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "bejaia_agha",
+            titleFr = "Béjaïa → Alger (Agha)",
+            titleAr = "بجاية ← الجزائر (آغا)",
+            subtitleFr = "Quotidien • Via Sidi Aïch, Akbou & Bouira",
+            subtitleAr = "يومي • عبر سيدي عيش، أقبو والبويرة",
+            originStationId = "bejaia",
+            destinationStationId = "agha",
+            reverseLineId = "agha_bejaia",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "agha_tebessa",
+            titleFr = "Alger (Agha) → Tébessa",
+            titleAr = "الجزائر (آغا) ← تبسة",
+            subtitleFr = "Train de nuit • Dim, Mar, Jeu via Sétif",
+            subtitleAr = "قطار ليلي • الأحد، الثلاثاء، الخميس عبر سطيف",
+            originStationId = "agha",
+            destinationStationId = "tebessa",
+            reverseLineId = "tebessa_agha",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "tebessa_agha",
+            titleFr = "Tébessa → Alger (Agha)",
+            titleAr = "تبسة ← الجزائر (آغا)",
+            subtitleFr = "Train de nuit • Sam, Lun, Mer via Sétif",
+            subtitleAr = "قطار ليلي • السبت، الإثنين، الأربعاء عبر سطيف",
+            originStationId = "tebessa",
+            destinationStationId = "agha",
+            reverseLineId = "agha_tebessa",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "oran_bechar",
+            titleFr = "Oran → Béchar",
+            titleAr = "وهران ← بشار",
+            subtitleFr = "Train de nuit quotidien • Via Sidi Bel Abbès",
+            subtitleAr = "قطار ليلي يومي • عبر سيدي بلعباس",
+            originStationId = "oran",
+            destinationStationId = "bechar",
+            reverseLineId = "bechar_oran",
+            isEastbound = false,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
+        ),
+        TransitLine(
+            id = "bechar_oran",
+            titleFr = "Béchar → Oran",
+            titleAr = "بشار ← وهران",
+            subtitleFr = "Train de nuit quotidien • Via Sidi Bel Abbès",
+            subtitleAr = "قطار ليلي يومي • عبر سيدي بلعباس",
+            originStationId = "bechar",
+            destinationStationId = "oran",
+            reverseLineId = "oran_bechar",
+            isEastbound = true,
+            isKabylieBranch = false,
+            group = LineGroup.LONG_DISTANCE
         )
     )
 
@@ -410,9 +491,12 @@ object SntfScheduleData {
         RouteSuggestion("alger", "thenia", "Thénia", "الثنية"),
         RouteSuggestion("agha", "aeroport", "Navette 20 min", "قطار المطار 20 د"),
         RouteSuggestion("agha", "oran", "Grandes lignes • Coradia", "خطوط كبرى • كوراديا"),
+        RouteSuggestion("agha", "bejaia", "Quotidien", "يومي"),
         RouteSuggestion("agha", "annaba", "Train de nuit", "قطار ليلي"),
         RouteSuggestion("agha", "batna", "Quotidien", "يومي"),
         RouteSuggestion("agha", "touggourt", "Train de nuit • via Biskra", "قطار ليلي • عبر بسكرة"),
+        RouteSuggestion("agha", "tebessa", "Train de nuit • Dim/Mar/Jeu", "قطار ليلي • أحد/ثلاثاء/خميس"),
+        RouteSuggestion("oran", "bechar", "Train de nuit quotidien", "قطار ليلي يومي"),
         RouteSuggestion("alger", "blida", "Banlieue Ouest", "الضاحية الغربية"),
         RouteSuggestion("agha", "zeralda", "Via Sidi Abdellah", "عبر سيدي عبد الله"),
         RouteSuggestion("agha", "tizi_ouzou", "Direct & corresp.", "مباشر وتحويل")
@@ -1247,6 +1331,33 @@ object SntfScheduleData {
             "el_gourzi", "telerghma", "tadjenanet", "el_eulma", "setif", "bordj_bou_arreridj",
             "mansourah", "beni_mansour", "bouira", "thenia", "el_harrach", "agha"
         ).map { station(it) }
+        "agha_bejaia" -> listOf(
+            "agha", "boumerdes", "lakhdaria", "draa_el_mizan", "bouira", "ahnif",
+            "beni_mansour", "tazmalt", "allaghan", "akbou", "ighzer_amokrane",
+            "takrietz", "sidi_aich", "el_kseur", "oued_ghir", "bejaia"
+        ).map { station(it) }
+        "bejaia_agha" -> listOf(
+            "bejaia", "oued_ghir", "el_kseur", "sidi_aich", "takrietz", "ighzer_amokrane",
+            "akbou", "allaghan", "tazmalt", "beni_mansour", "ahnif", "el_adjiba",
+            "bouira", "draa_el_mizan", "lakhdaria", "boumerdes", "agha"
+        ).map { station(it) }
+        "agha_tebessa" -> listOf(
+            "agha", "boumerdes", "thenia", "bouira", "beni_mansour", "mansourah",
+            "bordj_bou_arreridj", "setif", "el_eulma", "tadjenanet", "telerghma",
+            "el_gourzi", "ain_mlila", "ain_fakroun", "oum_el_bouaghi", "ain_beida",
+            "sidi_yahia", "morsott", "tebessa"
+        ).map { station(it) }
+        "tebessa_agha" -> stationsForLine("agha_tebessa").reversed()
+        "oran_bechar" -> listOf(
+            "oran", "sidi_bel_abbes", "tabia", "moulay_slissen", "ras_el_ma",
+            "redjem_demouche", "mecheria", "naama", "ain_sefra", "tiout",
+            "moghrar", "djenien_bourezg", "beni_ounif", "bechar"
+        ).map { station(it) }
+        "bechar_oran" -> listOf(
+            "bechar", "beni_ounif", "djenien_bourezg", "moghrar", "tiout",
+            "ain_sefra", "naama", "mecheria", "redjem_demouche", "ras_el_ma",
+            "moulay_slissen", "tabia", "sidi_bel_abbes", "oued_tlelat", "oran"
+        ).map { station(it) }
         else -> emptyList()
     }
 
@@ -1382,7 +1493,16 @@ object SntfScheduleData {
         currentMinutes: Int,
         todayFilter: DayFilter
     ): JourneyOption? {
+        val todayDow = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
         val journeys = findJourneys(fromId, toId, todayFilter, includeTransfers = true)
-        return journeys.firstOrNull { it.departureMinutes >= currentMinutes }
+        return journeys.firstOrNull { option ->
+            val runsToday = when (option) {
+                is JourneyOption.Direct -> option.train.runsOnDayOfWeek(todayDow, todayFilter)
+                is JourneyOption.WithTransfer ->
+                    option.firstLeg.train.runsOnDayOfWeek(todayDow, todayFilter) &&
+                        option.secondLeg.train.runsOnDayOfWeek(todayDow, todayFilter)
+            }
+            runsToday && option.departureMinutes >= currentMinutes
+        }
     }
 }

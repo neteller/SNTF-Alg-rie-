@@ -202,7 +202,7 @@ val FrenchStrings = AppStrings(
     legendDailyDesc = "Circule tous les jours de la semaine",
     legendNoFridayDesc = "Ne circule pas les vendredis et les jours fériés (Samedi au Jeudi)",
     legendFridayOnlyDesc = "Circule uniquement les vendredis",
-    infoOtherLines = "Banlieue d'Alger et grandes lignes (Oran, Annaba, Batna, Touggourt) incluses. Pour les réservations, consultez le site officiel.",
+    infoOtherLines = "Banlieue d'Alger et grandes lignes (Oran, Béchar, Annaba, Batna, Béjaïa, Tébessa, Touggourt) incluses. Pour les réservations, consultez le site officiel.",
     servedStationsHint = "Gares desservies (appuyez pour rechercher)",
 
     pickerDepartureTitle = "Gare de départ",
@@ -213,8 +213,8 @@ val FrenchStrings = AppStrings(
     groupWest = "Banlieue Ouest • El Affroun",
     groupZeralda = "Ligne Zéralda",
     groupAirport = "Navette Aéroport",
-    groupLongDistanceEast = "Grandes lignes • Annaba, Batna, Touggourt",
-    groupLongDistanceWest = "Grandes lignes • Oran",
+    groupLongDistanceEast = "Grandes lignes • Annaba, Batna, Béjaïa, Tébessa, Touggourt",
+    groupLongDistanceWest = "Grandes lignes • Oran, Béchar",
     transferBadgeShort = "Corresp.",
     willSwapLabel = "(inversera)",
 
@@ -278,7 +278,7 @@ val ArabicStrings = AppStrings(
     legendDailyDesc = "يسير كل أيام الأسبوع",
     legendNoFridayDesc = "لا يسير أيام الجمعة والأعياد الرسمية (السبت إلى الخميس)",
     legendFridayOnlyDesc = "يسير أيام الجمعة فقط",
-    infoOtherLines = "ضاحية الجزائر والخطوط الكبرى (وهران، عنابة، باتنة، تقرت) متوفرة. لحجز التذاكر، يرجى زيارة الموقع الرسمي.",
+    infoOtherLines = "ضاحية الجزائر والخطوط الكبرى (وهران، بشار، عنابة، باتنة، بجاية، تبسة، تقرت) متوفرة. لحجز التذاكر، يرجى زيارة الموقع الرسمي.",
     servedStationsHint = "المحطات المخدومة (اضغط للبحث)",
 
     pickerDepartureTitle = "محطة الانطلاق",
@@ -289,8 +289,8 @@ val ArabicStrings = AppStrings(
     groupWest = "الضاحية الغربية • العفرون",
     groupZeralda = "خط زرالدة",
     groupAirport = "قطار المطار",
-    groupLongDistanceEast = "الخطوط الكبرى • عنابة، باتنة، تقرت",
-    groupLongDistanceWest = "الخطوط الكبرى • وهران",
+    groupLongDistanceEast = "الخطوط الكبرى • عنابة، باتنة، بجاية، تبسة، تقرت",
+    groupLongDistanceWest = "الخطوط الكبرى • وهران، بشار",
     transferBadgeShort = "تحويل",
     willSwapLabel = "(سيعكس)",
 
@@ -377,7 +377,11 @@ private val noteArMap: Map<String, String> = mapOf(
     "Train grandes lignes Oran → Agha" to "قطار الخطوط الكبرى وهران ← آغا",
     "Autorail rapide Coradia • 4h38" to "قطار كوراديا السريع • 4 س 38 د",
     "Autorail rapide Coradia • 4h49" to "قطار كوراديا السريع • 4 س 49 د",
-    "Autorail rapide Coradia • 4h53" to "قطار كوراديا السريع • 4 س 53 د"
+    "Autorail rapide Coradia • 4h53" to "قطار كوراديا السريع • 4 س 53 د",
+    "Train quotidien Agha → Béjaïa" to "قطار يومي آغا ← بجاية",
+    "Train quotidien Béjaïa → Agha" to "قطار يومي بجاية ← آغا",
+    "Train de nuit quotidien Oran → Béchar" to "قطار ليلي يومي وهران ← بشار",
+    "Train de nuit quotidien Béchar → Oran" to "قطار ليلي يومي بشار ← وهران"
 )
 
 fun localizeNote(noteFr: String, isArabic: Boolean): String =

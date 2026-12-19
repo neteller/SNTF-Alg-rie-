@@ -104,4 +104,38 @@ class SntfScheduleTest {
         val affrounToZeralda = SntfScheduleData.findJourneys("blida", "zeralda", DayFilter.WEEKDAYS, includeTransfers = true)
         assertTrue("Expected transfer options Blida -> Zéralda via Birtouta", affrounToZeralda.any { it is JourneyOption.WithTransfer })
     }
+
+    @Test
+    fun longDistanceBejaiaBecharTebessaSchedulesAreAccurate() {
+        val aghaBejaia = SntfScheduleData.trainsForLine("agha_bejaia", DayFilter.ALL).single()
+        val bejaiaAgha = SntfScheduleData.trainsForLine("bejaia_agha", DayFilter.ALL).single()
+        assertEquals(16, aghaBejaia.stops.size)
+        assertEquals(17, bejaiaAgha.stops.size)
+        assertTrue(bejaiaAgha.stops.any { it.stationId == "el_adjiba" })
+        assertFalse(aghaBejaia.stops.any { it.stationId == "el_adjiba" })
+
+        val oranBechar = SntfScheduleData.trainsForLine("oran_bechar", DayFilter.ALL).single()
+        val becharOran = SntfScheduleData.trainsForLine("bechar_oran", DayFilter.ALL).single()
+        assertEquals(14, oranBechar.stops.size)
+        assertEquals(15, becharOran.stops.size)
+        assertTrue(becharOran.stops.any { it.stationId == "oued_tlelat" })
+        assertFalse(oranBechar.stops.any { it.stationId == "oued_tlelat" })
+
+        val aghaTebessa = SntfScheduleData.trainsForLine("agha_tebessa", DayFilter.ALL).single()
+        val tebessaAgha = SntfScheduleData.trainsForLine("tebessa_agha", DayFilter.ALL).single()
+        assertEquals(19, aghaTebessa.stops.size)
+        assertEquals(19, tebessaAgha.stops.size)
+        assertEquals(
+            setOf(java.util.Calendar.SUNDAY, java.util.Calendar.TUESDAY, java.util.Calendar.THURSDAY),
+            aghaTebessa.operatingDays
+        )
+        assertFalse(aghaTebessa.runsOnDayOfWeek(java.util.Calendar.SATURDAY, DayFilter.WEEKDAYS))
+        assertTrue(aghaTebessa.runsOnDayOfWeek(java.util.Calendar.SUNDAY, DayFilter.WEEKDAYS))
+        assertEquals(
+            setOf(java.util.Calendar.SATURDAY, java.util.Calendar.MONDAY, java.util.Calendar.WEDNESDAY),
+            tebessaAgha.operatingDays
+        )
+        assertTrue(tebessaAgha.runsOnDayOfWeek(java.util.Calendar.SATURDAY, DayFilter.WEEKDAYS))
+        assertFalse(tebessaAgha.runsOnDayOfWeek(java.util.Calendar.SUNDAY, DayFilter.WEEKDAYS))
+    }
 }

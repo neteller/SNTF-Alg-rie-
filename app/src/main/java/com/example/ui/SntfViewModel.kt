@@ -349,7 +349,8 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             com.example.data.model.RouteBranch.ALGER_THENIA,
             com.example.data.model.RouteBranch.HUB -> "alger"
             com.example.data.model.RouteBranch.GRANDES_LIGNES_EST -> "agha"
-            com.example.data.model.RouteBranch.GRANDES_LIGNES_ORAN -> "agha"
+            com.example.data.model.RouteBranch.GRANDES_LIGNES_ORAN ->
+                if (station.orderIndex >= 161) "oran" else "agha"
         }
         selectRoute(fromId = stationId, toId = defaultDest, switchToRoutesTab = true)
     }

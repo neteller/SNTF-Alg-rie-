@@ -8,7 +8,7 @@ import com.example.data.model.TrainStop
 import java.util.Calendar
 
 /**
- * Official SNTF Grandes Lignes timetables (Touggourt, Batna, Oran, Annaba).
+ * Official SNTF Grandes Lignes timetables (Touggourt, Batna, Oran, Annaba, Béjaïa, Béchar, Tébessa).
  * Times wrapped past midnight are stored as +1440 minutes to preserve accurate durations
  * and stop ordering while formatMinutes() displays HH:mm cleanly.
  */
@@ -67,7 +67,46 @@ object SntfLongDistanceData {
         Station("mohammadia", "Mohammadia", "المحمدية", "MHD", RouteBranch.GRANDES_LIGNES_ORAN, 137),
         Station("sig", "Sig", "سيق", "SIG", RouteBranch.GRANDES_LIGNES_ORAN, 138),
         Station("oued_tlelat", "Oued Tlelat", "واد تليلات", "OTL", RouteBranch.GRANDES_LIGNES_ORAN, 139),
-        Station("oran", "Oran", "وهران", "ORN", RouteBranch.GRANDES_LIGNES_ORAN, 140)
+        Station("oran", "Oran", "وهران", "ORN", RouteBranch.GRANDES_LIGNES_ORAN, 140),
+
+        // Régional / Grande Ligne Alger – Béjaïa
+        Station("lakhdaria", "Lakhdaria", "الأخضرية", "LKD", RouteBranch.GRANDES_LIGNES_EST, 141),
+        Station("draa_el_mizan", "Draâ El Mizan", "ذراع الميزان", "DEM", RouteBranch.GRANDES_LIGNES_EST, 142),
+        Station("el_adjiba", "El Adjiba", "العجيبة", "EAJ", RouteBranch.GRANDES_LIGNES_EST, 143),
+        Station("ahnif", "Ahnif", "أحنيف", "AHN", RouteBranch.GRANDES_LIGNES_EST, 144),
+        Station("tazmalt", "Tazmalt", "تازمالت", "TZM", RouteBranch.GRANDES_LIGNES_EST, 145),
+        Station("allaghan", "Allaghan", "اللاغن", "ALN", RouteBranch.GRANDES_LIGNES_EST, 146),
+        Station("akbou", "Akbou", "أقبو", "AKB", RouteBranch.GRANDES_LIGNES_EST, 147),
+        Station("ighzer_amokrane", "Ighzer Amokrane", "إيغزر أمقران", "IGA", RouteBranch.GRANDES_LIGNES_EST, 148),
+        Station("takrietz", "Takrietz-Seddouk", "ثيغرتس", "TKR", RouteBranch.GRANDES_LIGNES_EST, 149),
+        Station("sidi_aich", "Sidi Aïch", "سيدي عيش", "SAC", RouteBranch.GRANDES_LIGNES_EST, 150),
+        Station("el_kseur", "El Kseur", "القصر", "EKS", RouteBranch.GRANDES_LIGNES_EST, 151),
+        Station("oued_ghir", "Oued Ghir", "واد غير", "OGH", RouteBranch.GRANDES_LIGNES_EST, 152),
+        Station("bejaia", "Béjaïa", "بجاية", "BJA", RouteBranch.GRANDES_LIGNES_EST, 153),
+
+        // Grande Ligne Alger – Tébessa (branches from El Gourzi)
+        Station("ain_mlila", "Aïn M'lila", "عين مليلة", "AML", RouteBranch.GRANDES_LIGNES_EST, 154),
+        Station("ain_fakroun", "Aïn Fakroun", "عين فكرون", "AFK", RouteBranch.GRANDES_LIGNES_EST, 155),
+        Station("oum_el_bouaghi", "Oum El Bouaghi", "أم البواقي", "OEB", RouteBranch.GRANDES_LIGNES_EST, 156),
+        Station("ain_beida", "Aïn Beïda", "عين البيضاء", "ABD", RouteBranch.GRANDES_LIGNES_EST, 157),
+        Station("sidi_yahia", "Sidi Yahia", "سيدي يحي", "SYH", RouteBranch.GRANDES_LIGNES_EST, 158),
+        Station("morsott", "Morsott", "مرسط", "MRT", RouteBranch.GRANDES_LIGNES_EST, 159),
+        Station("tebessa", "Tébessa", "تبسة", "TBS", RouteBranch.GRANDES_LIGNES_EST, 160),
+
+        // Grande Ligne Oran – Béchar
+        Station("sidi_bel_abbes", "Sidi Bel Abbès", "سيدي بلعباس", "SBA", RouteBranch.GRANDES_LIGNES_ORAN, 161),
+        Station("tabia", "Tabia", "طابية", "TAB", RouteBranch.GRANDES_LIGNES_ORAN, 162),
+        Station("moulay_slissen", "Moulay Slissen", "مولاي سليسن", "MLS", RouteBranch.GRANDES_LIGNES_ORAN, 163),
+        Station("ras_el_ma", "Ras El Ma", "راس الماء", "REM", RouteBranch.GRANDES_LIGNES_ORAN, 164),
+        Station("redjem_demouche", "Redjem Demouche", "رجم دموش", "RDM", RouteBranch.GRANDES_LIGNES_ORAN, 165),
+        Station("mecheria", "Mécheria", "مشرية", "MCH", RouteBranch.GRANDES_LIGNES_ORAN, 166),
+        Station("naama", "Naâma", "النعامة", "NMA", RouteBranch.GRANDES_LIGNES_ORAN, 167),
+        Station("ain_sefra", "Aïn Sefra", "عين الصفراء", "ASF", RouteBranch.GRANDES_LIGNES_ORAN, 168),
+        Station("tiout", "Tiout", "تيوت", "TIT", RouteBranch.GRANDES_LIGNES_ORAN, 169),
+        Station("moghrar", "Moghrar", "مغرار", "MGR", RouteBranch.GRANDES_LIGNES_ORAN, 170),
+        Station("djenien_bourezg", "Djenien Bourezg", "جنان بورزق", "DBZ", RouteBranch.GRANDES_LIGNES_ORAN, 171),
+        Station("beni_ounif", "Béni Ounif", "بني ونيف", "BOF", RouteBranch.GRANDES_LIGNES_ORAN, 172),
+        Station("bechar", "Béchar", "بشار", "CBH", RouteBranch.GRANDES_LIGNES_ORAN, 173)
     )
 
     val longDistanceTrains: List<TrainService> = listOf(
@@ -431,6 +470,184 @@ object SntfLongDistanceData {
                 s("thenia", "06:06", nextDay = true),
                 s("el_harrach", "06:48", nextDay = true),
                 s("agha", "07:06", nextDay = true)
+            )
+        ),
+
+        // === 5. ALGER (AGHA) <-> BÉJAÏA (Quotidien) ===
+        TrainService(
+            id = "gl_agha_bejaia",
+            number = "Béjaïa",
+            rule = OperatingRule.DAILY,
+            lineId = "agha_bejaia",
+            originLabel = "Agha",
+            destinationLabel = "Béjaïa",
+            noteFr = "Train quotidien Agha → Béjaïa",
+            stops = listOf(
+                s("agha", "14:33"),
+                s("boumerdes", "15:03"),
+                s("lakhdaria", "15:30"),
+                s("draa_el_mizan", "15:51"),
+                s("bouira", "16:14"),
+                s("ahnif", "16:45"),
+                s("beni_mansour", "16:59"),
+                s("tazmalt", "17:13"),
+                s("allaghan", "17:20"),
+                s("akbou", "17:33"),
+                s("ighzer_amokrane", "17:44"),
+                s("takrietz", "17:50"),
+                s("sidi_aich", "17:56"),
+                s("el_kseur", "18:13"),
+                s("oued_ghir", "18:26"),
+                s("bejaia", "18:38")
+            )
+        ),
+        TrainService(
+            id = "gl_bejaia_agha",
+            number = "Béjaïa",
+            rule = OperatingRule.DAILY,
+            lineId = "bejaia_agha",
+            originLabel = "Béjaïa",
+            destinationLabel = "Agha",
+            noteFr = "Train quotidien Béjaïa → Agha",
+            stops = listOf(
+                s("bejaia", "06:30"),
+                s("oued_ghir", "06:42"),
+                s("el_kseur", "06:54"),
+                s("sidi_aich", "07:11"),
+                s("takrietz", "07:19"),
+                s("ighzer_amokrane", "07:25"),
+                s("akbou", "07:35"),
+                s("allaghan", "07:48"),
+                s("tazmalt", "07:54"),
+                s("beni_mansour", "08:03"),
+                s("ahnif", "08:15"),
+                s("el_adjiba", "08:25"),
+                s("bouira", "08:53"),
+                s("draa_el_mizan", "09:23"),
+                s("lakhdaria", "09:41"),
+                s("boumerdes", "10:08"),
+                s("agha", "10:39")
+            )
+        ),
+
+        // === 6. ORAN <-> BÉCHAR (Train de nuit quotidien) ===
+        TrainService(
+            id = "gl_oran_bechar",
+            number = "Nuit",
+            rule = OperatingRule.DAILY,
+            lineId = "oran_bechar",
+            originLabel = "Oran",
+            destinationLabel = "Béchar",
+            noteFr = "Train de nuit quotidien Oran → Béchar",
+            stops = listOf(
+                s("oran", "19:30"),
+                s("sidi_bel_abbes", "20:41"),
+                s("tabia", "21:07"),
+                s("moulay_slissen", "21:28"),
+                s("ras_el_ma", "22:10"),
+                s("redjem_demouche", "22:21"),
+                s("mecheria", "00:34", nextDay = true),
+                s("naama", "01:14", nextDay = true),
+                s("ain_sefra", "02:28", nextDay = true),
+                s("tiout", "02:40", nextDay = true),
+                s("moghrar", "03:11", nextDay = true),
+                s("djenien_bourezg", "03:35", nextDay = true),
+                s("beni_ounif", "04:20", nextDay = true),
+                s("bechar", "05:40", nextDay = true)
+            )
+        ),
+        TrainService(
+            id = "gl_bechar_oran",
+            number = "Nuit",
+            rule = OperatingRule.DAILY,
+            lineId = "bechar_oran",
+            originLabel = "Béchar",
+            destinationLabel = "Oran",
+            noteFr = "Train de nuit quotidien Béchar → Oran",
+            stops = listOf(
+                s("bechar", "21:00"),
+                s("beni_ounif", "22:15"),
+                s("djenien_bourezg", "23:00"),
+                s("moghrar", "23:25"),
+                s("tiout", "23:58"),
+                s("ain_sefra", "00:08", nextDay = true),
+                s("naama", "01:20", nextDay = true),
+                s("mecheria", "01:58", nextDay = true),
+                s("redjem_demouche", "04:19", nextDay = true),
+                s("ras_el_ma", "04:33", nextDay = true),
+                s("moulay_slissen", "05:16", nextDay = true),
+                s("tabia", "05:36", nextDay = true),
+                s("sidi_bel_abbes", "06:02", nextDay = true),
+                s("oued_tlelat", "06:54", nextDay = true),
+                s("oran", "07:12", nextDay = true)
+            )
+        ),
+
+        // === 7. ALGER (AGHA) <-> TÉBESSA (Train de nuit non quotidien) ===
+        TrainService(
+            id = "gl_agha_tebessa",
+            number = "Nuit",
+            rule = OperatingRule.DAILY,
+            lineId = "agha_tebessa",
+            originLabel = "Agha",
+            destinationLabel = "Tébessa",
+            noteFr = "Train de nuit • Dimanche, Mardi et Jeudi",
+            operatingDaysLabelFr = "Dim • Mar • Jeu",
+            operatingDaysLabelAr = "الأحد • الثلاثاء • الخميس",
+            operatingDays = setOf(Calendar.SUNDAY, Calendar.TUESDAY, Calendar.THURSDAY),
+            stops = listOf(
+                s("agha", "19:40"),
+                s("boumerdes", "20:27"),
+                s("thenia", "20:37"),
+                s("bouira", "21:53"),
+                s("beni_mansour", "22:40"),
+                s("mansourah", "23:20"),
+                s("bordj_bou_arreridj", "23:48"),
+                s("setif", "00:39", nextDay = true),
+                s("el_eulma", "01:08", nextDay = true),
+                s("tadjenanet", "01:30", nextDay = true),
+                s("telerghma", "02:03", nextDay = true),
+                s("el_gourzi", "02:26", nextDay = true),
+                s("ain_mlila", "02:55", nextDay = true),
+                s("ain_fakroun", "03:33", nextDay = true),
+                s("oum_el_bouaghi", "04:10", nextDay = true),
+                s("ain_beida", "04:43", nextDay = true),
+                s("sidi_yahia", "06:02", nextDay = true),
+                s("morsott", "06:18", nextDay = true),
+                s("tebessa", "06:51", nextDay = true)
+            )
+        ),
+        TrainService(
+            id = "gl_tebessa_agha",
+            number = "Nuit",
+            rule = OperatingRule.DAILY,
+            lineId = "tebessa_agha",
+            originLabel = "Tébessa",
+            destinationLabel = "Agha",
+            noteFr = "Train de nuit • Samedi, Lundi et Mercredi",
+            operatingDaysLabelFr = "Sam • Lun • Mer",
+            operatingDaysLabelAr = "السبت • الإثنين • الأربعاء",
+            operatingDays = setOf(Calendar.SATURDAY, Calendar.MONDAY, Calendar.WEDNESDAY),
+            stops = listOf(
+                s("tebessa", "17:30"),
+                s("morsott", "18:02"),
+                s("sidi_yahia", "18:18"),
+                s("ain_beida", "19:33"),
+                s("oum_el_bouaghi", "20:07"),
+                s("ain_fakroun", "20:45"),
+                s("ain_mlila", "21:23"),
+                s("el_gourzi", "21:35"),
+                s("telerghma", "22:18"),
+                s("tadjenanet", "22:49"),
+                s("el_eulma", "23:11"),
+                s("setif", "23:39"),
+                s("bordj_bou_arreridj", "00:28", nextDay = true),
+                s("mansourah", "01:07", nextDay = true),
+                s("beni_mansour", "01:45", nextDay = true),
+                s("bouira", "02:37", nextDay = true),
+                s("thenia", "03:57", nextDay = true),
+                s("boumerdes", "04:08", nextDay = true),
+                s("agha", "05:50", nextDay = true)
             )
         )
     )
