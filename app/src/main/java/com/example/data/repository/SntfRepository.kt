@@ -13,10 +13,8 @@ import kotlinx.coroutines.flow.Flow
 class SntfRepository(
     private val favoriteDao: FavoriteRouteDao
 ) {
-    val allStations: List<Station>
-        get() = SntfScheduleData.stations
-    val allLines: List<TransitLine>
-        get() = SntfScheduleData.lines
+    val allStations: List<Station> = SntfScheduleData.stations
+    val allLines: List<TransitLine> = SntfScheduleData.lines
 
     fun observeFavorites(): Flow<List<FavoriteRouteEntity>> = favoriteDao.observeAll()
 

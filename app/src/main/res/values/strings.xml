@@ -45,4 +45,6 @@
     <string name="switch_direction">Inverser le sens</string>
     <string name="action_view_timetable">Voir la ligne</string>
     <string name="label_today_auto">Aujourd\'hui</string>
+    <string name="notification_channel_updates_name">Mises à jour de l\'application</string>
+    <string name="notification_channel_updates_desc">Notifications lorsqu\'une nouvelle version APK est disponible sur GitHub Releases.</string>
 </resources>

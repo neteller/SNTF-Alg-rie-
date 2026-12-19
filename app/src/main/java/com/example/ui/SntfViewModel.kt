@@ -1,10 +1,16 @@
 package com.example.ui
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageInstaller
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
@@ -13,30 +19,35 @@ import com.example.data.local.SntfDatabase
 import com.example.data.model.DayFilter
 import com.example.data.model.JourneyOption
 import com.example.data.model.TrainService
-import com.example.data.ota.AndroidOtaPrefsStore
-import com.example.data.ota.OkHttpOtaTransport
-import com.example.data.ota.OtaCheckOutcome
-import com.example.data.ota.OtaConfig
-import com.example.data.ota.OtaErrorCode
-import com.example.data.ota.OtaInstallOutcome
-import com.example.data.ota.OtaManifest
-import com.example.data.ota.OtaNetworkChecker
-import com.example.data.ota.OtaStatus
-import com.example.data.ota.OtaStorageManager
-import com.example.data.ota.OtaUiState
-import com.example.data.ota.OtaUpdater
-import com.example.data.ota.OtaValidator
 import com.example.data.repository.SntfRepository
 import com.example.data.schedule.SntfScheduleData
+import com.example.data.update.AndroidAppUpdatePrefsStore
+import com.example.data.update.ApkDownloadOutcome
+import com.example.data.update.ApkInstaller
+import com.example.data.update.ApkPackageVerifier
+import com.example.data.update.AppUpdateConfig
+import com.example.data.update.AppUpdateError
+import com.example.data.update.AppUpdateNetworkChecker
+import com.example.data.update.AppUpdateNotifier
+import com.example.data.update.AppUpdateStatus
+import com.example.data.update.AppUpdateUiState
+import com.example.data.update.GitHubReleaseInfo
+import com.example.data.update.GitHubReleaseRepository
+import com.example.data.update.InstallSessionStartResult
+import com.example.data.update.OkHttpAppUpdateTransport
+import com.example.data.update.ReleaseCheckOutcome
 import com.example.ui.i18n.ArabicStrings
 import com.example.ui.i18n.FrenchStrings
 import java.io.File
 import java.util.Calendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -99,8 +110,6 @@ data class SntfUiState(
     val selectedTrainDetail: TrainService? = null,
     val currentMinutesOfDay: Int = currentClockMinutes(),
     val showSettingsSheet: Boolean = false,
-    val scheduleEffectiveDateFr: String = SntfScheduleData.EFFECTIVE_DATE_FR,
-    val scheduleEffectiveDateAr: String = SntfScheduleData.EFFECTIVE_DATE_AR,
     val snackbarMessage: String? = null
 )
 
@@ -132,9 +141,9 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         SntfFilterState(isDarkTheme = initialDarkTheme, isArabicMode = initialArabicMode)
     )
 
-    private val otaPrefs = AndroidOtaPrefsStore(application)
-    private val otaStorage = OtaStorageManager(File(application.filesDir, "ota"), otaPrefs)
-    private val otaNetworkChecker = object : OtaNetworkChecker {
+    private val updatePrefs = AndroidAppUpdatePrefsStore(application)
+    private val updatesDir = File(application.cacheDir, "updates")
+    private val networkChecker = object : AppUpdateNetworkChecker {
         override fun isOnline(): Boolean {
             val cm = application.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
                 ?: return false
@@ -144,37 +153,141 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
                 caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         }
     }
-    private val otaUpdater = OtaUpdater(
-        storage = otaStorage,
-        transport = OkHttpOtaTransport(),
-        networkChecker = otaNetworkChecker,
-        appVersionCode = BuildConfig.VERSION_CODE
+    private val releaseRepository = GitHubReleaseRepository(
+        updatesDir = updatesDir,
+        prefs = updatePrefs,
+        transport = OkHttpAppUpdateTransport(),
+        networkChecker = networkChecker,
+        currentVersionName = BuildConfig.VERSION_NAME,
+        currentVersionCode = BuildConfig.VERSION_CODE.toLong(),
+        currentSdkInt = Build.VERSION.SDK_INT
     )
 
-    private var pendingManifest: OtaManifest? = null
-    private var pendingRawManifestJson: String? = null
+    private var verifiedApkFile: File? = null
 
-    private val _otaState = MutableStateFlow(
-        OtaUiState(
-            status = if (OtaConfig.isPlaceholderUrl(otaPrefs.manifestUrl)) OtaStatus.NOT_CONFIGURED else OtaStatus.IDLE,
-            currentDataVersion = otaPrefs.activeDataVersion,
-            currentPublishedAt = otaPrefs.activePublishedAt,
-            isUsingOtaData = otaPrefs.isUsingOtaData,
-            autoCheckEnabled = otaPrefs.autoCheckEnabled,
-            manifestUrl = otaPrefs.manifestUrl,
-            lastCheckEpochMs = otaPrefs.lastCheckEpochMs,
-            hasBackup = otaStorage.hasBackup(),
-            appVersionName = BuildConfig.VERSION_NAME,
-            appVersionCode = BuildConfig.VERSION_CODE
+    private val _installPromptEvents = MutableSharedFlow<Intent>(extraBufferCapacity = 4)
+    val installPromptEvents: SharedFlow<Intent> = _installPromptEvents.asSharedFlow()
+
+    private val _updateState = MutableStateFlow(
+        AppUpdateUiState(
+            status = if (AppUpdateConfig.isPlaceholderRepo(updatePrefs.repoInput)) {
+                AppUpdateStatus.NOT_CONFIGURED
+            } else {
+                AppUpdateStatus.IDLE
+            },
+            currentVersionName = BuildConfig.VERSION_NAME,
+            currentVersionCode = BuildConfig.VERSION_CODE.toLong(),
+            autoCheckEnabled = updatePrefs.autoCheckEnabled,
+            repoInput = updatePrefs.repoInput,
+            lastCheckEpochMs = updatePrefs.lastCheckEpochMs
         )
     )
-    val otaState: StateFlow<OtaUiState> = _otaState.asStateFlow()
+    val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
+
+    private val installStatusReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != AppUpdateConfig.ACTION_APK_INSTALL_RESULT) return
+            val status = intent.getIntExtra(
+                PackageInstaller.EXTRA_STATUS,
+                PackageInstaller.STATUS_FAILURE
+            )
+            val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            when (status) {
+                PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                    val confirmIntent: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(Intent.EXTRA_INTENT)
+                    }
+                    if (confirmIntent != null) {
+                        _updateState.update { it.copy(status = AppUpdateStatus.INSTALLING) }
+                        _installPromptEvents.tryEmit(confirmIntent)
+                    } else {
+                        _updateState.update {
+                            it.copy(
+                                status = AppUpdateStatus.ERROR,
+                                error = AppUpdateError.INSTALL_FAILED,
+                                errorDetail = "Missing system confirmation intent"
+                            )
+                        }
+                    }
+                }
+                PackageInstaller.STATUS_SUCCESS -> {
+                    updatePrefs.pendingInstallVersionCode = -1L
+                    updatePrefs.pendingInstallVersionName = ""
+                    updatePrefs.lastSeenVersionCode = BuildConfig.VERSION_CODE.toLong()
+                    _updateState.update {
+                        it.copy(
+                            status = AppUpdateStatus.UPDATED,
+                            error = AppUpdateError.NONE,
+                            errorDetail = null,
+                            justUpdatedVersionName = BuildConfig.VERSION_NAME
+                        )
+                    }
+                    _filterState.update {
+                        it.copy(snackbarMessage = strings.appUpdatedSnack(BuildConfig.VERSION_NAME))
+                    }
+                }
+                PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                    updatePrefs.pendingInstallVersionCode = -1L
+                    _updateState.update {
+                        it.copy(
+                            status = AppUpdateStatus.ERROR,
+                            error = AppUpdateError.INSTALL_CANCELLED,
+                            errorDetail = msg
+                        )
+                    }
+                }
+                PackageInstaller.STATUS_FAILURE_CONFLICT -> {
+                    updatePrefs.pendingInstallVersionCode = -1L
+                    _updateState.update {
+                        it.copy(
+                            status = AppUpdateStatus.ERROR,
+                            error = AppUpdateError.SIGNATURE_MISMATCH,
+                            errorDetail = msg
+                        )
+                    }
+                }
+                PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> {
+                    updatePrefs.pendingInstallVersionCode = -1L
+                    _updateState.update {
+                        it.copy(
+                            status = AppUpdateStatus.ERROR,
+                            error = AppUpdateError.INCOMPATIBLE_SDK,
+                            errorDetail = msg
+                        )
+                    }
+                }
+                PackageInstaller.STATUS_FAILURE_STORAGE -> {
+                    updatePrefs.pendingInstallVersionCode = -1L
+                    _updateState.update {
+                        it.copy(
+                            status = AppUpdateStatus.ERROR,
+                            error = AppUpdateError.STORAGE_ERROR,
+                            errorDetail = msg
+                        )
+                    }
+                }
+                else -> {
+                    updatePrefs.pendingInstallVersionCode = -1L
+                    _updateState.update {
+                        it.copy(
+                            status = AppUpdateStatus.ERROR,
+                            error = AppUpdateError.INSTALL_FAILED,
+                            errorDetail = msg
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     val uiState: StateFlow<SntfUiState> = combine(
         _filterState,
-        repository.observeFavorites(),
-        SntfScheduleData.scheduleVersion
-    ) { state, favorites, _ ->
+        repository.observeFavorites()
+    ) { state, favorites ->
         val allMatches = repository.findJourneys(
             fromId = state.fromStationId,
             toId = state.toStationId,
@@ -222,8 +335,6 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
             selectedTrainDetail = state.selectedTrainDetail,
             currentMinutesOfDay = state.currentMinutesOfDay,
             showSettingsSheet = state.showSettingsSheet,
-            scheduleEffectiveDateFr = SntfScheduleData.effectiveDateFr,
-            scheduleEffectiveDateAr = SntfScheduleData.effectiveDateAr,
             snackbarMessage = state.snackbarMessage
         )
     }.stateIn(
@@ -233,37 +344,17 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     init {
-        // Load previously installed OTA bundle safely (with automatic rollback if corrupted)
-        viewModelScope.launch {
-            val (bundle, rolledBack) = withContext(Dispatchers.IO) {
-                otaUpdater.loadInstalledBundleSafely()
-            }
-            if (bundle != null) {
-                SntfScheduleData.applyOtaBundle(bundle)
-            } else {
-                SntfScheduleData.resetToBuiltIn()
-            }
-            _otaState.update {
-                it.copy(
-                    status = if (rolledBack) OtaStatus.ROLLED_BACK else it.status,
-                    currentDataVersion = otaPrefs.activeDataVersion,
-                    currentPublishedAt = otaPrefs.activePublishedAt,
-                    isUsingOtaData = otaPrefs.isUsingOtaData,
-                    hasBackup = otaStorage.hasBackup()
-                )
-            }
-            if (rolledBack) {
-                val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
-                _filterState.update {
-                    it.copy(snackbarMessage = strings.otaRolledBackSnack(otaPrefs.activeDataVersion))
-                }
-            }
-            // Smart startup check if auto-check is enabled and interval elapsed
-            maybeRunAutoCheck()
-        }
+        ContextCompat.registerReceiver(
+            application,
+            installStatusReceiver,
+            IntentFilter(AppUpdateConfig.ACTION_APK_INSTALL_RESULT),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
-        // Periodic clock + OTA check loop while ViewModel is active
+        detectPostUpdateConfirmation()
+
         viewModelScope.launch {
+            maybeRunAutoCheck()
             while (isActive) {
                 delay(30_000)
                 _filterState.update {
@@ -277,17 +368,46 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    override fun onCleared() {
+        runCatching { getApplication<Application>().unregisterReceiver(installStatusReceiver) }
+        super.onCleared()
+    }
+
+    private fun detectPostUpdateConfirmation() {
+        val currentCode = BuildConfig.VERSION_CODE.toLong()
+        val lastSeen = updatePrefs.lastSeenVersionCode
+        val pendingCode = updatePrefs.pendingInstallVersionCode
+
+        if (lastSeen in 1L until currentCode || (pendingCode in 1L..currentCode)) {
+            updatePrefs.pendingInstallVersionCode = -1L
+            updatePrefs.pendingInstallVersionName = ""
+            updatePrefs.lastSeenVersionCode = currentCode
+            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+            _updateState.update {
+                it.copy(
+                    status = AppUpdateStatus.UPDATED,
+                    justUpdatedVersionName = BuildConfig.VERSION_NAME
+                )
+            }
+            _filterState.update {
+                it.copy(snackbarMessage = strings.appUpdatedSnack(BuildConfig.VERSION_NAME))
+            }
+        } else if (lastSeen <= 0L) {
+            updatePrefs.lastSeenVersionCode = currentCode
+        }
+    }
+
     private fun maybeRunAutoCheck() {
-        val state = _otaState.value
+        val state = _updateState.value
         if (!state.autoCheckEnabled) return
-        if (OtaConfig.isPlaceholderUrl(state.manifestUrl)) return
-        if (state.status == OtaStatus.CHECKING ||
-            state.status == OtaStatus.DOWNLOADING ||
-            state.status == OtaStatus.VERIFYING ||
-            state.status == OtaStatus.INSTALLING
+        if (AppUpdateConfig.isPlaceholderRepo(state.repoInput)) return
+        if (state.status == AppUpdateStatus.CHECKING ||
+            state.status == AppUpdateStatus.DOWNLOADING ||
+            state.status == AppUpdateStatus.VERIFYING ||
+            state.status == AppUpdateStatus.INSTALLING
         ) return
-        val elapsed = System.currentTimeMillis() - otaPrefs.lastCheckEpochMs
-        if (elapsed >= OtaConfig.CHECK_INTERVAL_MS && otaNetworkChecker.isOnline()) {
+        val elapsed = System.currentTimeMillis() - updatePrefs.lastCheckEpochMs
+        if (elapsed >= AppUpdateConfig.CHECK_INTERVAL_MS && networkChecker.isOnline()) {
             checkForUpdates(isManual = false)
         }
     }
@@ -301,96 +421,117 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setAutoCheckEnabled(enabled: Boolean) {
-        otaPrefs.autoCheckEnabled = enabled
-        _otaState.update { it.copy(autoCheckEnabled = enabled) }
+        updatePrefs.autoCheckEnabled = enabled
+        _updateState.update { it.copy(autoCheckEnabled = enabled) }
     }
 
-    fun updateManifestUrl(rawUrl: String): Boolean {
-        val trimmed = rawUrl.trim()
-        val isDefaultPlaceholder = trimmed == OtaConfig.DEFAULT_MANIFEST_URL
-        if (!isDefaultPlaceholder && !OtaValidator.isSafeGitHubHttpsUrl(trimmed)) {
-            _otaState.update {
+    fun saveGitHubRepo(rawInput: String): Boolean {
+        val trimmed = rawInput.trim()
+        val isPlaceholder = trimmed == AppUpdateConfig.DEFAULT_GITHUB_REPO
+        val normalized = com.example.data.update.AppUpdateValidator.normalizeRepoSlug(trimmed)
+        if (!isPlaceholder && normalized == null) {
+            _updateState.update {
                 it.copy(
-                    status = OtaStatus.ERROR,
-                    errorCode = OtaErrorCode.INVALID_URL,
-                    errorDetail = "Invalid HTTPS GitHub URL"
+                    status = AppUpdateStatus.ERROR,
+                    error = AppUpdateError.INVALID_REPO,
+                    errorDetail = trimmed
                 )
             }
             return false
         }
-        otaPrefs.manifestUrl = trimmed
-        pendingManifest = null
-        pendingRawManifestJson = null
-        _otaState.update {
+        val toStore = if (isPlaceholder) AppUpdateConfig.DEFAULT_GITHUB_REPO else normalized!!
+        updatePrefs.repoInput = toStore
+        updatePrefs.notifiedTagName = ""
+        verifiedApkFile = null
+        _updateState.update {
             it.copy(
-                manifestUrl = trimmed,
-                status = if (OtaConfig.isPlaceholderUrl(trimmed)) OtaStatus.NOT_CONFIGURED else OtaStatus.IDLE,
-                errorCode = OtaErrorCode.NONE,
+                repoInput = toStore,
+                status = if (isPlaceholder) AppUpdateStatus.NOT_CONFIGURED else AppUpdateStatus.IDLE,
+                error = AppUpdateError.NONE,
                 errorDetail = null,
-                latestManifest = null,
-                filesToDownloadCount = 0,
-                bytesToDownload = 0L
+                latestRelease = null,
+                hasDownloadedApk = false
             )
         }
         return true
     }
 
     fun checkForUpdates(isManual: Boolean = true) {
-        val current = _otaState.value
-        if (current.status == OtaStatus.CHECKING ||
-            current.status == OtaStatus.DOWNLOADING ||
-            current.status == OtaStatus.VERIFYING ||
-            current.status == OtaStatus.INSTALLING
+        val current = _updateState.value
+        if (current.status == AppUpdateStatus.CHECKING ||
+            current.status == AppUpdateStatus.DOWNLOADING ||
+            current.status == AppUpdateStatus.VERIFYING ||
+            current.status == AppUpdateStatus.INSTALLING
         ) return
 
         viewModelScope.launch {
-            _otaState.update {
-                it.copy(status = OtaStatus.CHECKING, errorCode = OtaErrorCode.NONE, errorDetail = null)
+            _updateState.update {
+                it.copy(
+                    status = AppUpdateStatus.CHECKING,
+                    error = AppUpdateError.NONE,
+                    errorDetail = null
+                )
             }
-            when (val outcome = otaUpdater.checkForUpdate(otaPrefs.manifestUrl)) {
-                OtaCheckOutcome.NotConfigured -> {
-                    _otaState.update {
-                        it.copy(status = OtaStatus.NOT_CONFIGURED, errorCode = OtaErrorCode.NONE)
+            when (val outcome = releaseRepository.checkLatestRelease(updatePrefs.repoInput)) {
+                ReleaseCheckOutcome.NotConfigured -> {
+                    _updateState.update {
+                        it.copy(status = AppUpdateStatus.NOT_CONFIGURED, error = AppUpdateError.NONE)
                     }
                 }
-                is OtaCheckOutcome.UpToDate -> {
-                    pendingManifest = null
-                    pendingRawManifestJson = null
-                    _otaState.update {
+                is ReleaseCheckOutcome.UpToDate -> {
+                    verifiedApkFile = null
+                    _updateState.update {
                         it.copy(
-                            status = OtaStatus.UP_TO_DATE,
-                            errorCode = OtaErrorCode.NONE,
-                            lastCheckEpochMs = otaPrefs.lastCheckEpochMs,
-                            filesToDownloadCount = 0,
-                            bytesToDownload = 0L
+                            status = AppUpdateStatus.UP_TO_DATE,
+                            error = AppUpdateError.NONE,
+                            latestRelease = outcome.release,
+                            lastCheckEpochMs = updatePrefs.lastCheckEpochMs,
+                            hasDownloadedApk = false
                         )
                     }
                 }
-                is OtaCheckOutcome.UpdateAvailable -> {
-                    pendingManifest = outcome.manifest
-                    pendingRawManifestJson = outcome.rawManifestJson
-                    _otaState.update {
+                is ReleaseCheckOutcome.UpdateAvailable -> {
+                    val release = outcome.release
+                    val alreadyDownloaded = withContext(Dispatchers.IO) {
+                        releaseRepository.hasCachedVerifiedApk(release)
+                    }
+                    if (alreadyDownloaded) {
+                        verifiedApkFile = releaseRepository.apkFileFor(release)
+                    } else {
+                        verifiedApkFile = null
+                    }
+                    _updateState.update {
                         it.copy(
-                            status = OtaStatus.UPDATE_AVAILABLE,
-                            errorCode = OtaErrorCode.NONE,
-                            latestManifest = outcome.manifest,
-                            filesToDownloadCount = outcome.filesToDownload.size,
-                            bytesToDownload = outcome.bytesToDownload,
-                            lastCheckEpochMs = otaPrefs.lastCheckEpochMs
+                            status = if (alreadyDownloaded) {
+                                AppUpdateStatus.READY_TO_INSTALL
+                            } else {
+                                AppUpdateStatus.UPDATE_AVAILABLE
+                            },
+                            error = AppUpdateError.NONE,
+                            latestRelease = release,
+                            lastCheckEpochMs = updatePrefs.lastCheckEpochMs,
+                            hasDownloadedApk = alreadyDownloaded
                         )
                     }
-                    if (!isManual) {
-                        val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+                    if (!isManual && updatePrefs.notifiedTagName != release.tagName) {
+                        updatePrefs.notifiedTagName = release.tagName
+                        val isAr = _filterState.value.isArabicMode
+                        val strings = if (isAr) ArabicStrings else FrenchStrings
                         _filterState.update {
-                            it.copy(snackbarMessage = strings.otaUpdateBannerSnack(outcome.manifest.dataVersion))
+                            it.copy(snackbarMessage = strings.updateAvailableSnack(release.versionName))
                         }
+                        AppUpdateNotifier.showUpdateAvailableNotification(
+                            context = getApplication(),
+                            release = release,
+                            isArabic = isAr
+                        )
                     }
                 }
-                is OtaCheckOutcome.Failure -> {
-                    _otaState.update {
+                is ReleaseCheckOutcome.Failure -> {
+                    _updateState.update {
                         it.copy(
-                            status = OtaStatus.ERROR,
-                            errorCode = outcome.code,
+                            status = AppUpdateStatus.ERROR,
+                            error = outcome.error,
                             errorDetail = outcome.detail
                         )
                     }
@@ -400,77 +541,59 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun downloadAndInstallUpdate() {
-        val manifest = pendingManifest ?: return
-        val rawJson = pendingRawManifestJson ?: return
-        val current = _otaState.value
-        if (current.status == OtaStatus.DOWNLOADING ||
-            current.status == OtaStatus.VERIFYING ||
-            current.status == OtaStatus.INSTALLING
+        val release = _updateState.value.latestRelease ?: return
+        val status = _updateState.value.status
+        if (status == AppUpdateStatus.DOWNLOADING ||
+            status == AppUpdateStatus.VERIFYING ||
+            status == AppUpdateStatus.INSTALLING
         ) return
 
+        // If APK was already verified earlier, go straight to PackageInstaller
+        val cached = verifiedApkFile
+        if (cached != null && cached.exists() && _updateState.value.hasDownloadedApk) {
+            triggerAndroidPackageInstaller(cached, release)
+            return
+        }
+
         viewModelScope.launch {
-            val outcome = otaUpdater.downloadAndInstall(
-                manifest = manifest,
-                rawManifestJson = rawJson,
+            _updateState.update {
+                it.copy(
+                    status = AppUpdateStatus.DOWNLOADING,
+                    error = AppUpdateError.NONE,
+                    errorDetail = null,
+                    progress = com.example.data.update.DownloadProgress(0L, release.apkSizeBytes)
+                )
+            }
+
+            val outcome = releaseRepository.downloadAndVerifyApk(
+                release = release,
                 onProgress = { progress ->
-                    _otaState.update { it.copy(progress = progress) }
+                    _updateState.update { it.copy(progress = progress) }
                 },
-                onPhaseChanged = { phase ->
-                    _otaState.update { it.copy(status = phase, errorCode = OtaErrorCode.NONE, errorDetail = null) }
-                },
-                applyBundle = { bundle ->
-                    SntfScheduleData.applyOtaBundle(bundle)
+                verifyPackageArchive = { apkFile ->
+                    _updateState.update { it.copy(status = AppUpdateStatus.VERIFYING) }
+                    ApkPackageVerifier.verifyDownloadedApk(getApplication(), apkFile)
                 }
             )
-            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
+
             when (outcome) {
-                is OtaInstallOutcome.Installed -> {
-                    pendingManifest = null
-                    pendingRawManifestJson = null
-                    _otaState.update {
+                is ApkDownloadOutcome.Ready -> {
+                    verifiedApkFile = outcome.apkFile
+                    _updateState.update {
                         it.copy(
-                            status = OtaStatus.UPDATED,
-                            errorCode = OtaErrorCode.NONE,
-                            currentDataVersion = outcome.version,
-                            currentPublishedAt = outcome.publishedAt,
-                            isUsingOtaData = true,
-                            hasBackup = otaStorage.hasBackup(),
-                            filesToDownloadCount = 0,
-                            bytesToDownload = 0L
+                            status = AppUpdateStatus.READY_TO_INSTALL,
+                            hasDownloadedApk = true,
+                            error = AppUpdateError.NONE,
+                            errorDetail = null
                         )
                     }
-                    _filterState.update {
-                        it.copy(snackbarMessage = strings.otaUpdatedSnack(outcome.version))
-                    }
+                    triggerAndroidPackageInstaller(outcome.apkFile, outcome.release)
                 }
-                is OtaInstallOutcome.RolledBack -> {
-                    val (restoredBundle, _) = withContext(Dispatchers.IO) {
-                        otaUpdater.loadInstalledBundleSafely()
-                    }
-                    if (restoredBundle != null) {
-                        SntfScheduleData.applyOtaBundle(restoredBundle)
-                    } else {
-                        SntfScheduleData.resetToBuiltIn()
-                    }
-                    _otaState.update {
+                is ApkDownloadOutcome.Failure -> {
+                    _updateState.update {
                         it.copy(
-                            status = OtaStatus.ROLLED_BACK,
-                            currentDataVersion = otaPrefs.activeDataVersion,
-                            currentPublishedAt = otaPrefs.activePublishedAt,
-                            isUsingOtaData = otaPrefs.isUsingOtaData,
-                            hasBackup = otaStorage.hasBackup(),
-                            errorDetail = outcome.reason
-                        )
-                    }
-                    _filterState.update {
-                        it.copy(snackbarMessage = strings.otaRolledBackSnack(otaPrefs.activeDataVersion))
-                    }
-                }
-                is OtaInstallOutcome.Failure -> {
-                    _otaState.update {
-                        it.copy(
-                            status = OtaStatus.ERROR,
-                            errorCode = outcome.code,
+                            status = AppUpdateStatus.ERROR,
+                            error = outcome.error,
                             errorDetail = outcome.detail
                         )
                     }
@@ -479,37 +602,65 @@ class SntfViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun rollbackUpdate() {
-        viewModelScope.launch {
-            val restored = withContext(Dispatchers.IO) {
-                otaStorage.rollbackToPrevious()
-            }
-            if (restored != null) {
-                val (bundle, _) = withContext(Dispatchers.IO) {
-                    otaUpdater.loadInstalledBundleSafely()
-                }
-                if (bundle != null) {
-                    SntfScheduleData.applyOtaBundle(bundle)
-                } else {
-                    SntfScheduleData.resetToBuiltIn()
-                }
+    fun onUnknownSourcesPermissionResult() {
+        val app = getApplication<Application>()
+        if (ApkInstaller.canRequestPackageInstalls(app)) {
+            val apk = verifiedApkFile
+            val release = _updateState.value.latestRelease
+            if (apk != null && apk.exists() && release != null) {
+                triggerAndroidPackageInstaller(apk, release)
             } else {
-                SntfScheduleData.resetToBuiltIn()
+                _updateState.update {
+                    it.copy(status = AppUpdateStatus.UPDATE_AVAILABLE, error = AppUpdateError.NONE)
+                }
             }
-            _otaState.update {
+        } else {
+            _updateState.update {
                 it.copy(
-                    status = OtaStatus.ROLLED_BACK,
-                    errorCode = OtaErrorCode.NONE,
-                    errorDetail = null,
-                    currentDataVersion = otaPrefs.activeDataVersion,
-                    currentPublishedAt = otaPrefs.activePublishedAt,
-                    isUsingOtaData = otaPrefs.isUsingOtaData,
-                    hasBackup = otaStorage.hasBackup()
+                    status = AppUpdateStatus.ERROR,
+                    error = AppUpdateError.PERMISSION_DENIED,
+                    errorDetail = null
                 )
             }
-            val strings = if (_filterState.value.isArabicMode) ArabicStrings else FrenchStrings
-            _filterState.update {
-                it.copy(snackbarMessage = strings.otaRolledBackSnack(otaPrefs.activeDataVersion))
+        }
+    }
+
+    fun buildManageUnknownSourcesIntent(): Intent =
+        ApkInstaller.buildManageUnknownSourcesIntent(getApplication())
+
+    private fun triggerAndroidPackageInstaller(apkFile: File, release: GitHubReleaseInfo) {
+        val app = getApplication<Application>()
+        updatePrefs.pendingInstallVersionCode = release.versionCode ?: (BuildConfig.VERSION_CODE + 1L)
+        updatePrefs.pendingInstallVersionName = release.versionName
+
+        when (val result = ApkInstaller.startPackageInstallerSession(app, apkFile)) {
+            InstallSessionStartResult.NeedsUnknownSourcesPermission -> {
+                _updateState.update {
+                    it.copy(
+                        status = AppUpdateStatus.PERMISSION_REQUIRED,
+                        error = AppUpdateError.NONE,
+                        errorDetail = null
+                    )
+                }
+            }
+            is InstallSessionStartResult.SessionCommitted -> {
+                _updateState.update {
+                    it.copy(
+                        status = AppUpdateStatus.INSTALLING,
+                        error = AppUpdateError.NONE,
+                        errorDetail = null
+                    )
+                }
+            }
+            is InstallSessionStartResult.Failed -> {
+                updatePrefs.pendingInstallVersionCode = -1L
+                _updateState.update {
+                    it.copy(
+                        status = AppUpdateStatus.ERROR,
+                        error = result.error,
+                        errorDetail = result.detail
+                    )
+                }
             }
         }
     }

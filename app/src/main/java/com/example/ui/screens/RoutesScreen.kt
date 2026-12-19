@@ -66,7 +66,7 @@ fun RoutesScreen(
     onToggleLanguage: () -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
-    hasOtaUpdate: Boolean = false,
+    hasAppUpdate: Boolean = false,
     onJourneyClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -111,13 +111,8 @@ fun RoutesScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(12.dp)
                             )
-                            val dateText = if (uiState.isArabicMode) {
-                                uiState.scheduleEffectiveDateAr
-                            } else {
-                                uiState.scheduleEffectiveDateFr
-                            }
                             Text(
-                                text = dateText,
+                                text = strings.programDatePrefix,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -170,7 +165,7 @@ fun RoutesScreen(
                         ) {
                             BadgedBox(
                                 badge = {
-                                    if (hasOtaUpdate) {
+                                    if (hasAppUpdate) {
                                         Badge(containerColor = MaterialTheme.colorScheme.error)
                                     }
                                 }

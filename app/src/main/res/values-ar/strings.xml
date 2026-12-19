@@ -45,4 +45,6 @@
     <string name="switch_direction">عكس الاتجاه</string>
     <string name="action_view_timetable">عرض الخط</string>
     <string name="label_today_auto">اليوم</string>
+    <string name="notification_channel_updates_name">تحديثات التطبيق</string>
+    <string name="notification_channel_updates_desc">إشعارات عند توفر إصدار APK جديد على GitHub Releases.</string>
 </resources>

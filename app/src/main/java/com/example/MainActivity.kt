@@ -1,9 +1,14 @@
 package com.example
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -39,17 +44,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.update.AppUpdateConfig
+import com.example.data.update.AppUpdateNotifier
 import com.example.ui.AppTab
 import com.example.ui.SntfViewModel
 import com.example.ui.StationPickerTarget
+import com.example.ui.components.AppUpdateSettingsSheet
 import com.example.ui.components.JourneyDetailSheet
-import com.example.ui.components.OtaSettingsSheet
 import com.example.ui.components.StationPickerSheet
 import com.example.ui.components.TrainDetailSheet
 import com.example.ui.i18n.ArabicStrings
@@ -65,9 +73,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val openUpdateOnStart = intent?.getBooleanExtra(AppUpdateConfig.EXTRA_OPEN_UPDATE_SHEET, false) == true
         setContent {
             val viewModel: SntfViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(openUpdateOnStart) {
+                if (openUpdateOnStart) {
+                    viewModel.openSettings()
+                }
+            }
             val strings = if (uiState.isArabicMode) ArabicStrings else FrenchStrings
             val layoutDirection = if (uiState.isArabicMode) LayoutDirection.Rtl else LayoutDirection.Ltr
             SntfTheme(darkTheme = uiState.isDarkTheme) {
@@ -87,9 +101,38 @@ private fun SntfApp(
     viewModel: SntfViewModel,
     uiState: com.example.ui.SntfUiState
 ) {
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val strings = LocalAppStrings.current
-    val otaState by viewModel.otaState.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+
+    val unknownSourcesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        viewModel.onUnknownSourcesPermissionResult()
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { _ -> }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            updateState.autoCheckEnabled &&
+            !AppUpdateNotifier.hasNotificationPermission(context)
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.installPromptEvents.collect { confirmIntent ->
+            runCatching {
+                confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(confirmIntent)
+            }
+        }
+    }
 
     LaunchedEffect(uiState.snackbarMessage) {
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
@@ -205,7 +248,7 @@ private fun SntfApp(
                         onToggleLanguage = viewModel::toggleLanguage,
                         onToggleTheme = viewModel::toggleTheme,
                         onOpenSettings = viewModel::openSettings,
-                        hasOtaUpdate = otaState.hasUpdateBadge,
+                        hasAppUpdate = updateState.hasUpdateBadge,
                         onJourneyClick = viewModel::openJourneyDetail
                     )
                     tab == AppTab.FAVORITES -> FavoritesScreen(
@@ -264,22 +307,26 @@ private fun SntfApp(
         )
     }
 
-    // Modal Settings & GitHub OTA updates sheet
+    // Modal Settings & GitHub Releases APK update sheet
     if (uiState.showSettingsSheet) {
-        val effectiveDate = if (uiState.isArabicMode) {
-            uiState.scheduleEffectiveDateAr
-        } else {
-            uiState.scheduleEffectiveDateFr
-        }
-        OtaSettingsSheet(
-            otaState = otaState,
-            effectiveDateLabel = effectiveDate,
+        AppUpdateSettingsSheet(
+            updateState = updateState,
             isArabic = uiState.isArabicMode,
             onCheckUpdates = { viewModel.checkForUpdates(isManual = true) },
             onDownloadAndInstall = viewModel::downloadAndInstallUpdate,
-            onRollback = viewModel::rollbackUpdate,
-            onToggleAutoCheck = viewModel::setAutoCheckEnabled,
-            onSaveManifestUrl = viewModel::updateManifestUrl,
+            onGrantInstallPermission = {
+                unknownSourcesLauncher.launch(viewModel.buildManageUnknownSourcesIntent())
+            },
+            onToggleAutoCheck = { enabled ->
+                viewModel.setAutoCheckEnabled(enabled)
+                if (enabled &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !AppUpdateNotifier.hasNotificationPermission(context)
+                ) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onSaveRepo = viewModel::saveGitHubRepo,
             onDismiss = viewModel::closeSettings
         )
     }

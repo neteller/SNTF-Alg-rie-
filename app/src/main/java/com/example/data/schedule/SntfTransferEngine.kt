@@ -94,27 +94,14 @@ object SntfTransferEngine {
 
     private data class TrainStopRef(val train: TrainService, val stopIndex: Int)
 
-    @Volatile
-    private var cachedStopsByStation: Map<String, List<TrainStopRef>>? = null
-
-    private val stopsByStation: Map<String, List<TrainStopRef>>
-        get() {
-            cachedStopsByStation?.let { return it }
-            return synchronized(this) {
-                cachedStopsByStation ?: buildMap<String, MutableList<TrainStopRef>> {
-                    for (train in SntfScheduleData.allTrains) {
-                        train.stops.forEachIndexed { idx, stop ->
-                            getOrPut(stop.stationId) { mutableListOf() }.add(TrainStopRef(train, idx))
-                        }
-                    }
-                }.also { cachedStopsByStation = it }
+    private val stopsByStation: Map<String, List<TrainStopRef>> by lazy {
+        val map = mutableMapOf<String, MutableList<TrainStopRef>>()
+        for (train in SntfScheduleData.allTrains) {
+            train.stops.forEachIndexed { idx, stop ->
+                map.getOrPut(stop.stationId) { mutableListOf() }.add(TrainStopRef(train, idx))
             }
         }
-
-    fun invalidateCache() {
-        synchronized(this) {
-            cachedStopsByStation = null
-        }
+        map
     }
 
     /**
